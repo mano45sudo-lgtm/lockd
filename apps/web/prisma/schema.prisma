@@ -1,0 +1,108 @@
+// Core data from the brief: Freelancer, Client, Quote, Deal, Milestone, Invoice, Dispute.
+// SQLite for the prototype; switch provider to postgresql for the pilot.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Freelancer {
+  id         String    @id @default(cuid())
+  name       String
+  email      String    @unique
+  phone      String?
+  upiId      String?
+  walletAddr String?
+  createdAt  DateTime  @default(now())
+  quotes     Quote[]
+  invoices   Invoice[]
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  createdAt DateTime @default(now())
+  quotes    Quote[]
+}
+
+model Quote {
+  id           String      @id @default(cuid())
+  publicSlug   String      @unique // used in the client link /q/[slug]
+  freelancerId String
+  freelancer   Freelancer  @relation(fields: [freelancerId], references: [id])
+  clientId     String
+  client       Client      @relation(fields: [clientId], references: [id])
+  project      String
+  scope        String
+  pricePaise   Int
+  lockPaise    Int
+  deadline     DateTime
+  revisions    Int         @default(2)
+  status       String      @default("DRAFT") // JobState from @quote-lock/shared
+  quoteHash    String? // set on acceptance; also stored on-chain
+  sentAt       DateTime?
+  viewedAt     DateTime?
+  acceptedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  deal         Deal?
+  milestones   Milestone[]
+}
+
+model Deal {
+  id            String    @id @default(cuid())
+  quoteId       String    @unique
+  quote         Quote     @relation(fields: [quoteId], references: [id])
+  onchainId     String? // bytes32 deal id
+  amountPaise   Int
+  state         String    @default("ACCEPTED")
+  fundTxHash    String?
+  releaseTxHash String?
+  fundedAt      DateTime?
+  deliveredAt   DateTime?
+  releasedAt    DateTime?
+  deliveryUrl   String? // preview / files (IPFS or storage)
+  invoice       Invoice?
+  dispute       Dispute?
+}
+
+model Milestone {
+  id          String @id @default(cuid())
+  quoteId     String
+  quote       Quote  @relation(fields: [quoteId], references: [id])
+  index       Int
+  title       String
+  amountPaise Int
+  state       String @default("PENDING")
+}
+
+model Invoice {
+  id           String     @id @default(cuid())
+  number       String     @unique // e.g. INV-2027-0001
+  dealId       String     @unique
+  deal         Deal       @relation(fields: [dealId], references: [id])
+  freelancerId String
+  freelancer   Freelancer @relation(fields: [freelancerId], references: [id])
+  totalPaise   Int
+  lockedPaise  Int
+  balancePaise Int
+  issuedAt     DateTime   @default(now())
+  pdfUrl       String?
+}
+
+model Dispute {
+  id         String    @id @default(cuid())
+  dealId     String    @unique
+  deal       Deal      @relation(fields: [dealId], references: [id])
+  raisedBy   String // "FREELANCER" | "CLIENT"
+  reason     String
+  evidence   String?
+  outcome    String? // "RELEASE" | "REFUND" | "SPLIT"
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+}

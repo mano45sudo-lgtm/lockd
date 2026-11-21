@@ -1,0 +1,23 @@
+{
+  "name": "quote-lock",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Quote. Lock. Invoice. Get paid for freelance work you found yourself.",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "contracts:compile": "pnpm --filter contracts compile",
+    "contracts:test": "pnpm --filter contracts test",
+    "chain": "pnpm --filter contracts node"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^5.9.3"
+  }
+}
