@@ -6,7 +6,7 @@ import path from "node:path";
  * Production: swap for S3 / R2 with the same two functions. Files are never served
  * directly; routes check who is asking and what state the job is in first.
  */
-const ROOT = path.resolve(process.env.STORAGE_DIR ?? "storage");
+const ROOT = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.STORAGE_DIR ?? "storage");
 
 function resolveKey(key: string) {
   const full = path.resolve(ROOT, key);
@@ -16,10 +16,10 @@ function resolveKey(key: string) {
 
 export async function putFile(key: string, data: Buffer) {
   const full = resolveKey(key);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, data);
+  await mkdir(/*turbopackIgnore: true*/ path.dirname(full), { recursive: true });
+  await writeFile(/*turbopackIgnore: true*/ full, data);
 }
 
 export async function getFile(key: string): Promise<Buffer> {
-  return readFile(resolveKey(key));
+  return readFile(/*turbopackIgnore: true*/ resolveKey(key));
 }
