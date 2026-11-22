@@ -5,6 +5,8 @@ import { listJobs, moneySummary } from "@/lib/jobs";
 import { Card, LockIcon, StatusTag, btn, fmtDate } from "@/components/ui";
 import { signOutAction } from "./actions";
 import { isReviewer } from "@/lib/review";
+import { pushPublicKey } from "@/lib/notify";
+import { PushToggle } from "@/components/PushToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +39,12 @@ export default async function JobsPage() {
       </Card>
 
       <Link href="/quotes/new" className={btn}>+ New quote</Link>
+
+      {pushPublicKey() && (
+        <div className="text-center">
+          <PushToggle publicKey={pushPublicKey()!} role="freelancer" label="Notify me when money is locked or released" />
+        </div>
+      )}
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Jobs</h2>

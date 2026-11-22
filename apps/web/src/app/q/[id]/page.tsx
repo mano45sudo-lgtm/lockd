@@ -10,6 +10,8 @@ import { RaiseDispute } from "@/components/DisputeForms";
 import { Card, ErrorNote, LockIcon, Row, StatusTag, btn, btnGhost, fmtDate } from "@/components/ui";
 import { acceptAction, approveAction } from "../../actions";
 import { PayButton } from "./PayButton";
+import { pushPublicKey } from "@/lib/notify";
+import { PushToggle } from "@/components/PushToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -157,6 +159,12 @@ export default async function ClientQuotePage({ params, searchParams }: { params
         <Card className="text-sm">The locked payment was released automatically. Pay the remaining balance to unlock the original files.</Card>
       )}
       {job.status === "EXPIRED" && <Card className="text-sm text-zinc-500">This quote has expired. Ask {job.freelancer.name} for a new one.</Card>}
+
+      {pushPublicKey() && job.quoteHash && !finished && !["RESOLVED", "REFUNDED"].includes(job.status) && (
+        <div className="text-center">
+          <PushToggle publicKey={pushPublicKey()!} role="client" slug={slug} label="Notify me when the work is delivered" />
+        </div>
+      )}
 
       {deal && <OnchainProof deal={deal} />}
 

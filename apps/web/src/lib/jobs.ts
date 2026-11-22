@@ -1,9 +1,10 @@
 import { createHash, randomBytes } from "node:crypto";
-import { AUTO_RELEASE_DAYS, assertTransition, quoteFingerprint, type JobState } from "@lockd/shared";
+import { AUTO_RELEASE_DAYS, assertTransition, formatINR, quoteFingerprint, type JobState } from "@lockd/shared";
 import { db } from "./db";
 import { currentEscrowMode, getEscrow } from "./escrow";
 import { putFile } from "./storage";
 import { makePreview } from "./watermark";
+import { notifyClient, notifyFreelancer } from "./notify";
 
 /**
  * All job state changes go through this file so the rules live in one place:
@@ -68,8 +69,18 @@ async function transition(quoteId: string, from: JobState, to: JobState, data: R
 
 /** After a stage's money is paid out: finish the job, or move on to the next milestone. */
 async function finishStage(job: Job, finalState: "RELEASED" | "AUTO_RELEASED") {
-  if (isLastStage(job)) await transition(job.id, "DELIVERED", finalState);
-  else await transition(job.id, "DELIVERED", "ACCEPTED", { currentStage: job.currentStage + 1 });
+  const amount = formatINR(job.deal?.amountPaise ?? 0);
+  const auto = finalState === "AUTO_RELEASED";
+  if (isLastStage(job)) {
+    await transition(job.id, "DELIVERED", finalState);
+    notifyFreelancer(job, { title: `✅ ${amount} released`, body: `"${job.project}" is paid${auto ? " — released automatically after 7 days" : ""}.`, tag: `job-${job.id}` });
+    if (auto) notifyClient(job, { title: "Payment released automatically", body: `7 days passed with no response, so ${amount} was released to ${job.freelancer.name}.`, tag: `job-${job.id}` });
+  } else {
+    await transition(job.id, "DELIVERED", "ACCEPTED", { currentStage: job.currentStage + 1 });
+    const next = job.currentStage + 1;
+    notifyFreelancer(job, { title: `✅ Milestone ${job.currentStage + 1} released (${amount})`, body: `Next: ${job.client.name} locks milestone ${next + 1}. Don't start it yet.`, tag: `job-${job.id}` });
+    notifyClient(job, { title: `Milestone ${next + 1} is ready to lock`, body: `Lock ${formatINR(stageAmount(job, next))} so ${job.freelancer.name} can start "${stageTitle(job, next)}".`, tag: `job-${job.id}` });
+  }
 }
 
 /** Applies time-based rules (expiry, auto-release) whenever a job is read. */
@@ -168,7 +179,9 @@ export async function createQuote(freelancerId: string, input: NewQuoteInput) {
 // ---------- 2. Client views & accepts ----------
 
 export async function markViewed(job: Job) {
-  if (job.status === "SENT") await transition(job.id, "SENT", "VIEWED", { viewedAt: new Date() });
+  if (job.status !== "SENT") return;
+  await transition(job.id, "SENT", "VIEWED", { viewedAt: new Date() });
+  notifyFreelancer(job, { title: "👀 Quote opened", body: `${job.client.name} opened your quote for "${job.project}".`, tag: `job-${job.id}` });
 }
 
 /** Creates the escrow deal for a stage (DB row + on-chain record of the quote fingerprint). */
@@ -214,6 +227,11 @@ export async function acceptQuote(slug: string) {
   // Record the first stage (and the quote fingerprint) in escrow first; only then mark the quote accepted.
   await ensureStageDeal(job, 0, quoteHash);
   await transition(job.id, from, "ACCEPTED", { acceptedAt: new Date(), quoteHash });
+  notifyFreelancer(job, {
+    title: "Quote accepted",
+    body: `${job.client.name} accepted "${job.project}". Waiting for them to lock ${formatINR(stageAmount(job, 0))} — don't start yet.`,
+    tag: `job-${job.id}`,
+  });
 }
 
 // ---------- 3. Lock (simulated UPI) ----------
@@ -230,6 +248,8 @@ export async function payAndLock(slug: string) {
   const { txHash } = await getEscrow(deal.escrowMode).fund(deal.id, deal.amountPaise);
   await transition(job.id, "ACCEPTED", "FUNDED");
   await db.deal.update({ where: { id: deal.id }, data: { fundedAt: new Date(), fundTxHash: txHash } });
+  const what = isMilestoneJob(job) ? ` for milestone ${job.currentStage + 1} (${stageTitle(job, job.currentStage)})` : "";
+  notifyFreelancer(job, { title: "🔒 Money locked — you can start", body: `${formatINR(deal.amountPaise)} is locked for "${job.project}"${what}.`, tag: `job-${job.id}` });
 }
 
 // ---------- 4. Deliver (auto-watermark) + invoice ----------
@@ -278,6 +298,11 @@ export async function deliver(quoteId: string, freelancerId: string, files: Uplo
     data: { deliveredAt: new Date(), deliverTxHash: txHash, deliveryNote: note || null, deliveryUrl: url || null },
   });
   await createInvoice(job, deal.id);
+  notifyClient(job, {
+    title: "Work delivered",
+    body: `${job.freelancer.name} delivered "${job.project}". Check the preview and approve to get the files.`,
+    tag: `job-${job.id}`,
+  });
 }
 
 /** One invoice per stage. Single-stage jobs show any unlocked balance; milestones are fully locked. */
@@ -348,6 +373,9 @@ export async function raiseDispute(job: Job, by: Party, input: { reason: string;
       freezeTxHash: txHash,
     },
   });
+  const n = { title: "⚠️ Dispute raised — money frozen", body: `${input.reason}. A Lockd reviewer will decide. You can reply once.`, tag: `job-${job.id}` };
+  if (by === "CLIENT") notifyFreelancer(job, n);
+  else notifyClient(job, n);
 }
 
 /** The other side gets one reply before the reviewer decides. */
@@ -390,6 +418,9 @@ export async function resolveDispute(
   });
   if (to > 0) await db.deal.update({ where: { id: d.deal.id }, data: { releasedAt: new Date(), releaseTxHash: txHash } });
   await transition(job.id, "DISPUTED", to > 0 ? "RESOLVED" : "REFUNDED");
+  const body = `Reviewer's decision: ${formatINR(to)} to ${job.freelancer.name}, ${formatINR(d.deal.amountPaise - to)} back to ${job.client.name}.`;
+  notifyFreelancer(job, { title: "Dispute decided", body, tag: `job-${job.id}` });
+  notifyClient(job, { title: "Dispute decided", body, tag: `job-${job.id}` });
 }
 
 // ---------- access to original files ----------

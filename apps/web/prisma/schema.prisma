@@ -143,3 +143,17 @@ model Dispute {
   createdAt         DateTime  @default(now())
   resolvedAt        DateTime?
 }
+
+// Browser push subscription. Freelancers subscribe in the app; clients can opt in on a quote link.
+model PushSubscription {
+  id           String   @id @default(cuid())
+  endpoint     String   @unique
+  p256dh       String
+  auth         String
+  freelancerId String? // set for freelancer subscriptions
+  quoteId      String? // set for client subscriptions (one job)
+  createdAt    DateTime @default(now())
+
+  @@index([freelancerId])
+  @@index([quoteId])
+}
