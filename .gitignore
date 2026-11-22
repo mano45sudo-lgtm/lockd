@@ -29,3 +29,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# uploaded files (prototype local storage)
+apps/web/storage/

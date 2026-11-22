@@ -10,3 +10,8 @@ export function formatINR(p: Paise): string {
 /** Platform fee charged to the freelancer on protected (locked) amounts. Basis points: 150 = 1.5%. */
 export const PLATFORM_FEE_BPS = 150;
 export const feeFor = (locked: Paise, bps = PLATFORM_FEE_BPS): Paise => Math.round((locked * bps) / 10_000);
+
+/** ASCII-only formatting for PDFs (standard PDF fonts have no ₹ glyph). */
+export function formatINRPlain(p: Paise): string {
+  return "Rs. " + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(p / 100);
+}

@@ -44,3 +44,24 @@ export function assertTransition(from: JobState, to: JobState): void {
 
 /** Days of client silence after delivery before funds auto-release. */
 export const AUTO_RELEASE_DAYS = 7;
+
+/** What users see. Users never see crypto words: FUNDED is shown as "Locked". */
+export const STATUS_LABEL: Record<JobState, string> = {
+  DRAFT: "Draft",
+  SENT: "Sent",
+  VIEWED: "Viewed",
+  ACCEPTED: "Accepted",
+  FUNDED: "Locked",
+  DELIVERED: "Delivered",
+  RELEASED: "Released",
+  AUTO_RELEASED: "Auto-released",
+  EXPIRED: "Expired",
+  DISPUTED: "Disputed",
+  RESOLVED: "Resolved",
+  REFUNDED: "Refunded",
+};
+
+/** States in which the client's money is held by escrow. */
+export const LOCKED_STATES: readonly JobState[] = ["FUNDED", "DELIVERED", "DISPUTED"];
+/** States in which money has been paid out to the freelancer. */
+export const PAID_OUT_STATES: readonly JobState[] = ["RELEASED", "AUTO_RELEASED", "RESOLVED"];

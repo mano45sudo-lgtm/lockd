@@ -1,37 +1,35 @@
 import type { EscrowService } from "./types";
 
-/** Phase 1 stand-in for the smart contract. Holds state in memory; fake tx hashes. */
+/**
+ * Phase 1 stand-in for the smart contract. The database is the source of truth for job state,
+ * so this only logs and returns fake transaction hashes. Phase 2 replaces it with ChainEscrow.
+ */
 export class MockEscrow implements EscrowService {
-  private deals = new Map<string, { state: string }>();
-  private tx = () => `0xmock${Date.now().toString(16)}`;
+  private tx(action: string, dealId: string) {
+    const hash = `0xmock${Date.now().toString(16)}${Math.random().toString(16).slice(2, 10)}`;
+    console.log(`[mock-escrow] ${action} ${dealId} ${hash}`);
+    return { txHash: hash };
+  }
 
   async createDeal({ dealId }: { dealId: string }) {
-    this.deals.set(dealId, { state: "Created" });
+    this.tx("createDeal", dealId);
   }
   async fund(dealId: string) {
-    this.set(dealId, "Funded");
-    return { txHash: this.tx() };
+    return this.tx("fund", dealId);
   }
   async markDelivered(dealId: string) {
-    this.set(dealId, "Delivered");
+    this.tx("markDelivered", dealId);
   }
   async approve(dealId: string) {
-    this.set(dealId, "Released");
-    return { txHash: this.tx() };
+    return this.tx("approve", dealId);
   }
   async autoRelease(dealId: string) {
-    this.set(dealId, "AutoReleased");
-    return { txHash: this.tx() };
+    return this.tx("autoRelease", dealId);
   }
   async raiseDispute(dealId: string) {
-    this.set(dealId, "Disputed");
+    this.tx("raiseDispute", dealId);
   }
   async resolveDispute(dealId: string) {
-    this.set(dealId, "Resolved");
-  }
-
-  private set(id: string, state: string) {
-    if (!this.deals.has(id)) throw new Error(`Unknown deal ${id}`);
-    this.deals.set(id, { state });
+    this.tx("resolveDispute", dealId);
   }
 }

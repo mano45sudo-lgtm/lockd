@@ -46,6 +46,7 @@ model Quote {
   status       String      @default("DRAFT") // JobState from @lockd/shared
   quoteHash    String? // set on acceptance; also stored on-chain
   sentAt       DateTime?
+  expiresAt    DateTime? // quote link expires if not accepted by then
   viewedAt     DateTime?
   acceptedAt   DateTime?
   createdAt    DateTime    @default(now())
@@ -55,20 +56,37 @@ model Quote {
 }
 
 model Deal {
-  id            String    @id @default(cuid())
-  quoteId       String    @unique
-  quote         Quote     @relation(fields: [quoteId], references: [id])
+  id            String         @id @default(cuid())
+  quoteId       String         @unique
+  quote         Quote          @relation(fields: [quoteId], references: [id])
   onchainId     String? // bytes32 deal id
-  amountPaise   Int
-  state         String    @default("ACCEPTED")
+  amountPaise   Int // amount locked in escrow
+  // Job status lives on Quote.status; the Deal holds the escrow facts.
   fundTxHash    String?
   releaseTxHash String?
   fundedAt      DateTime?
   deliveredAt   DateTime?
   releasedAt    DateTime?
-  deliveryUrl   String? // preview / files (IPFS or storage)
+  deliveryNote  String?
+  deliveryUrl   String? // optional link (live site, drive folder) for work that can't be uploaded
+  files         DeliveryFile[]
   invoice       Invoice?
   dispute       Dispute?
+}
+
+// A delivered file. The original is private until funds are released;
+// the client only ever sees the auto-watermarked preview before that.
+model DeliveryFile {
+  id           String   @id @default(cuid())
+  dealId       String
+  deal         Deal     @relation(fields: [dealId], references: [id])
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  sha256       String // fingerprint of the original, recorded at delivery
+  originalKey  String // storage key (private)
+  previewKey   String? // storage key of the watermarked preview; null if the type can't be previewed
+  createdAt    DateTime @default(now())
 }
 
 model Milestone {
@@ -82,17 +100,18 @@ model Milestone {
 }
 
 model Invoice {
-  id           String     @id @default(cuid())
-  number       String     @unique // e.g. INV-2027-0001
-  dealId       String     @unique
-  deal         Deal       @relation(fields: [dealId], references: [id])
-  freelancerId String
-  freelancer   Freelancer @relation(fields: [freelancerId], references: [id])
-  totalPaise   Int
-  lockedPaise  Int
-  balancePaise Int
-  issuedAt     DateTime   @default(now())
-  pdfUrl       String?
+  id            String     @id @default(cuid())
+  number        String     @unique // e.g. INV-2027-0001
+  dealId        String     @unique
+  deal          Deal       @relation(fields: [dealId], references: [id])
+  freelancerId  String
+  freelancer    Freelancer @relation(fields: [freelancerId], references: [id])
+  totalPaise    Int
+  lockedPaise   Int
+  balancePaise  Int // part of the price that was not locked
+  balancePaidAt DateTime? // when the client paid that balance (at approval)
+  issuedAt      DateTime   @default(now())
+  pdfUrl        String?
 }
 
 model Dispute {
