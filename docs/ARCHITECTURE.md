@@ -34,6 +34,10 @@
 | One escrow deal per stage | Milestone jobs have a `Deal` per stage (`stageIndex`); `Quote.currentStage` points at the active one and `job.deal` is that stage's deal. Each stage locks, delivers, releases and invoices on its own. |
 | Disputes end the job | A dispute freezes the current stage's deal; the reviewer's decision (`resolveDispute`) pays out and closes the job. File access after a dispute follows the reviewer's "release files" choice. |
 | Previews by type | Images (sharp), PDFs (pdf-lib), Word `.docx` (mammoth text → PDF), video (ffmpeg 480p with burned-in tile). Anything else stays hidden until release. |
+| Timers run twice over | `instrumentation.ts` checks every few minutes on long-running servers; `/api/cron/auto-release` lets an external scheduler do it (serverless). Reading a job still applies them too. |
+| Notifications never block money | Push sends are fire-and-forget after the state change; dead subscriptions are removed. |
+| Service worker never caches pages | Only the offline screen and icons are cached, so a phone can never show stale "Locked"/"Released" state. |
+| One container, one volume | SQLite + uploads under `/data`; the schema is applied at start. Moving to Postgres + object storage is the step before serverless hosting or multiple instances. |
 | Always-on auto-watermark | Every delivery: original stored privately + SHA-256 recorded; images/PDFs get a watermarked preview (`lib/watermark.ts`). The client sees previews; originals unlock only after release. |
 | Link = client access | The client link's random slug is the client's key (no login). File and invoice routes check: owner cookie, or matching slug, plus job state. |
 | Private file storage behind routes | `lib/storage.ts` (local disk now, S3/R2 later). Files are never served directly. |

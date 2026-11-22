@@ -88,13 +88,22 @@ prototype email list, not a role with its own login; the Word preview keeps text
 images); `.doc` (old Word) and other types still have no preview (hidden until release); videos over
 ~3 minutes of processing get no preview.
 
-## Phase 4 — Demo hardening (target: 8 Jan)
+## Phase 4 — Demo hardening ✅ (22 Nov 2026, hosting + Amoy pending)
 
-- [ ] PWA install (icons, offline shell), mobile polish of the client link
-- [ ] Deploy web (Vercel or similar) + contracts on Amoy; env per environment
-- [ ] Web push notification: "Money locked" / "Released"
-- [ ] One-click demo reset + scripted pitch flow (freelancer phone + client phone)
-- [ ] Hackathon-day task split and fallback plan (mock mode if the testnet is down)
+- [x] **Installable app:** icons (incl. maskable + Apple), manifest with a "New quote" shortcut, service worker with an offline screen (pages are never cached, so money state is always fresh), safe-area layout for notched phones
+- [x] **Scheduled auto-release + quote expiry:** a background check every `TIMERS_INTERVAL_MINUTES` on long-running servers, plus `/api/cron/auto-release` (Bearer `CRON_SECRET`) for external schedulers
+- [x] **Push notifications** (Web Push / VAPID, no third-party account): freelancer and client, for quote opened/accepted, locked, delivered, released/auto-released, next milestone, dispute raised/decided
+- [x] **Demo tools:** `/demo` (only with `DEMO_MODE=true`) — reset, one-tap sign-in, QR per client link; [pitch script](PITCH_DEMO.md); [hackathon-day plan](HACKATHON_PLAN.md) with fallbacks
+- [x] **Deploy-ready container:** `Dockerfile` + `docker-compose.yml` (persistent `/data` volume for SQLite + uploads, schema applied at start, health check)
+- [ ] **Container build not yet tested** — Docker Desktop's engine didn't start on this machine ([#22](https://github.com/mano45sudo-lgtm/lockd/issues/22))
+- [ ] **Host it** — needs an account on a container host with a persistent disk (Railway, Render, Fly.io or a VPS). Vercel isn't a fit until Postgres + cloud storage
+- [ ] **Contracts on Amoy** — needs a funded testnet wallet ([#13](https://github.com/mano45sudo-lgtm/lockd/issues/13))
+
+Verified on a local production build: app files and icons served; cron URL refuses missing/wrong
+secrets; the background timer auto-released a back-dated delivery and expired a stale quote with no
+page open; push sign-up refuses anonymous and non-HTTPS subscriptions; encrypted pushes reached a
+local test push service and a "gone" subscription was removed; `/demo` renders a QR per job.
+Not verified: notification delivery to a real phone (needs a real device and the hosted HTTPS app).
 
 ## Phase 5 — After the hackathon
 

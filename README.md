@@ -19,7 +19,8 @@ is released, the original files unlock and an invoice is generated.
 | 1 · Clickable prototype (off-chain, mock escrow) | ✅ Done — 22 Nov 2026 |
 | 2 · Real smart-contract escrow | ✅ Done on a local chain — 22 Nov 2026. Polygon Amoy deploy waiting on a funded testnet wallet ([#13](https://github.com/mano45sudo-lgtm/lockd/issues/13)) |
 | 3 · Disputes, reviewer, milestones, video/Word previews | ✅ Done — 22 Nov 2026 |
-| 4 · Demo hardening (deploy, PWA, notifications) | Next |
+| 4 · Demo hardening: installable app, notifications, timers, demo tools, Docker | ✅ Done — 22 Nov 2026. Container build untested ([#22](https://github.com/mano45sudo-lgtm/lockd/issues/22)); hosting needs your account |
+| 5 · Pilot with real freelancers | Next |
 
 ## What the prototype does
 
@@ -52,7 +53,14 @@ is released, the original files unlock and an invoice is generated.
 - Each milestone is its own on-chain deal, so the contract never holds more than one stage per job.
 - Disputes freeze the money in the contract; only the appointed arbiter key can release, refund or split it.
 
-Not built yet: real UPI, real sign-in, deployment, notifications.
+**App & notifications**
+- Installable on phones (home-screen icon, opens full screen, offline screen).
+- Push notifications (freelancer: on the Jobs screen; client: on the link) for: quote opened/accepted, money locked, work delivered, released / auto-released, next milestone ready, dispute raised/decided.
+- The 7-day auto-release and quote expiry run on a timer, so nobody needs to open the job.
+
+**Demo tools** (only with `DEMO_MODE=true`): `/demo` resets the demo data, signs you in as the freelancer or reviewer in one tap, and shows a QR code per client link for the second phone. Pitch script: [`docs/PITCH_DEMO.md`](docs/PITCH_DEMO.md). Event plan: [`docs/HACKATHON_PLAN.md`](docs/HACKATHON_PLAN.md).
+
+Not built yet: real UPI, real sign-in (password/OTP), Postgres + cloud file storage.
 
 ## Repo layout
 
@@ -115,10 +123,28 @@ The local chain forgets everything when stopped: redeploy and reseed after resta
 3. `pnpm --filter contracts deploy:amoy` → writes `packages/contracts/deployments/amoy.json` and prints the addresses.
 4. In `apps/web/.env`: `ESCROW_MODE="chain"`, `CHAIN_RPC_URL` = the Amoy URL, the same `RELAYER_PRIVATE_KEY`, the two addresses, and `CHAIN_EXPLORER_URL="https://amoy.polygonscan.com"`.
 
+### Deploy (Docker)
+
+Lockd runs as one container. The database (SQLite) and uploaded files live in `/data`, so the host
+must give it a **persistent disk** (e.g. Railway, Render, Fly.io, or any VPS with Docker).
+Serverless hosts like Vercel don't keep files between requests and aren't a fit until Postgres +
+cloud storage are added.
+
+```bash
+cp .env.example apps/web/.env.production     # fill in: VAPID keys, CRON_SECRET, chain settings, DEMO_MODE
+docker compose up -d --build                 # http://localhost:3000, data in the lockd-data volume
+```
+
+On a host: build from the `Dockerfile`, mount a volume at `/data`, set the variables from
+`.env.example` (leave `APP_URL` empty or set it to the public URL). The schema is applied at start,
+and auto-release runs every `TIMERS_INTERVAL_MINUTES`. Health check: `/api/health`.
+
 ### Other commands
 
 ```bash
 pnpm test                    # shared + contract tests
 pnpm build
 pnpm contracts:compile
+pnpm --filter web vapid      # new push-notification keys
+pnpm --filter web icons      # regenerate app icons
 ```

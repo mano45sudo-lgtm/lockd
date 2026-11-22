@@ -1,0 +1,20 @@
+# Run Lockd with a persistent volume for the database and uploads:
+#   cp .env.example apps/web/.env.production   (then fill it in)
+#   docker compose up -d --build
+services:
+  web:
+    build: .
+    image: lockd-web
+    ports:
+      - "3000:3000"
+    env_file:
+      - apps/web/.env.production
+    environment:
+      DATABASE_URL: "file:/data/lockd.db"
+      STORAGE_DIR: "/data/storage"
+    volumes:
+      - lockd-data:/data
+    restart: unless-stopped
+
+volumes:
+  lockd-data:
