@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { AUTO_RELEASE_DAYS, assertTransition, quoteFingerprint, type JobState } from "@lockd/shared";
 import { db } from "./db";
-import { getEscrow } from "./escrow";
+import { currentEscrowMode, getEscrow } from "./escrow";
 import { putFile } from "./storage";
 import { makePreview } from "./watermark";
 
@@ -45,10 +45,17 @@ async function applyTimers(job: Job): Promise<boolean> {
   // Auto-release pays out the locked amount. Any unlocked balance stays unpaid, so originals stay locked.
   if (status === "DELIVERED" && job.deal?.deliveredAt) {
     if (job.deal.deliveredAt.getTime() + AUTO_RELEASE_DAYS * DAY_MS < now) {
-      const { txHash } = await getEscrow().autoRelease(job.deal.id);
-      await transition(job.id, "DELIVERED", "AUTO_RELEASED");
-      await db.deal.update({ where: { id: job.deal.id }, data: { releasedAt: new Date(), releaseTxHash: txHash } });
-      return true;
+      try {
+        const res = await getEscrow(job.deal.escrowMode).autoRelease(job.deal.id);
+        if (!res) return false; // chain clock says not yet; try again next time
+        await transition(job.id, "DELIVERED", "AUTO_RELEASED");
+        await db.deal.update({ where: { id: job.deal.id }, data: { releasedAt: new Date(), releaseTxHash: res.txHash } });
+        return true;
+      } catch (e) {
+        // Never break a page view because the chain is unreachable; the next read retries.
+        console.error("auto-release failed", e);
+        return false;
+      }
     }
   }
   return false;
@@ -127,9 +134,24 @@ export async function acceptQuote(slug: string) {
     deadline: job.deadline.toISOString().slice(0, 10),
     revisions: job.revisions,
   });
+  assertTransition(from, "ACCEPTED");
+
+  // Record the deal (and quote fingerprint) in escrow first; only then mark the quote accepted.
+  const escrowMode = currentEscrowMode();
+  const deal = job.deal ?? (await db.deal.create({ data: { quoteId: job.id, amountPaise: job.lockPaise, escrowMode } }));
+  try {
+    const { txHash, onchainId } = await getEscrow(deal.escrowMode).createDeal({
+      dealId: deal.id,
+      payee: job.freelancer.walletAddr,
+      amountPaise: job.lockPaise,
+      quoteHash,
+    });
+    await db.deal.update({ where: { id: deal.id }, data: { onchainId, createTxHash: txHash } });
+  } catch (e) {
+    await db.deal.delete({ where: { id: deal.id } }).catch(() => {});
+    throw e;
+  }
   await transition(job.id, from, "ACCEPTED", { acceptedAt, quoteHash });
-  const deal = await db.deal.create({ data: { quoteId: job.id, amountPaise: job.lockPaise } });
-  await getEscrow().createDeal({ dealId: deal.id, freelancer: job.freelancerId, amountPaise: job.lockPaise, quoteHash });
 }
 
 // ---------- 3. Lock (simulated UPI) ----------
@@ -137,7 +159,8 @@ export async function acceptQuote(slug: string) {
 export async function payAndLock(slug: string) {
   const job = await getJob({ publicSlug: slug });
   if (!job?.deal) throw new Error("Accept the quote first");
-  const { txHash } = await getEscrow().fund(job.deal.id);
+  assertTransition(job.status as JobState, "FUNDED");
+  const { txHash } = await getEscrow(job.deal.escrowMode).fund(job.deal.id, job.deal.amountPaise);
   await transition(job.id, "ACCEPTED", "FUNDED");
   await db.deal.update({ where: { id: job.deal.id }, data: { fundedAt: new Date(), fundTxHash: txHash } });
 }
@@ -180,11 +203,11 @@ export async function deliver(quoteId: string, freelancerId: string, files: Uplo
     });
   }
 
-  await getEscrow().markDelivered(job.deal.id);
+  const { txHash } = await getEscrow(job.deal.escrowMode).markDelivered(job.deal.id);
   await transition(job.id, "FUNDED", "DELIVERED");
   await db.deal.update({
     where: { id: job.deal.id },
-    data: { deliveredAt: new Date(), deliveryNote: note || null, deliveryUrl: url || null },
+    data: { deliveredAt: new Date(), deliverTxHash: txHash, deliveryNote: note || null, deliveryUrl: url || null },
   });
   await createInvoice(job);
 }
@@ -210,7 +233,8 @@ async function createInvoice(job: Job) {
 export async function approve(slug: string) {
   const job = await getJob({ publicSlug: slug });
   if (!job?.deal?.invoice) throw new Error("Nothing to approve yet");
-  const { txHash } = await getEscrow().approve(job.deal.id);
+  assertTransition(job.status as JobState, "RELEASED");
+  const { txHash } = await getEscrow(job.deal.escrowMode).approve(job.deal.id);
   await transition(job.id, "DELIVERED", "RELEASED");
   await db.deal.update({ where: { id: job.deal.id }, data: { releasedAt: new Date(), releaseTxHash: txHash } });
   if (job.deal.invoice.balancePaise > 0) {

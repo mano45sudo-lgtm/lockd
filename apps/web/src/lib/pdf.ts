@@ -120,6 +120,17 @@ export async function invoicePdf(job: Job) {
     w.text("Generated automatically from the accepted quote. Quote fingerprint (SHA-256):", { size: 9, color: GREY });
     w.text(job.quoteHash, { size: 8, color: GREY });
   }
-  if (deal.fundTxHash) w.text(`Escrow reference: ${deal.fundTxHash}`, { size: 8, color: GREY });
+  if (deal.escrowMode === "chain") {
+    w.gap(4);
+    w.text("Deposit held by the Lockd smart contract. On-chain transactions:", { size: 9, color: GREY });
+    const refs: [string, string | null][] = [
+      ["Quote recorded", deal.createTxHash],
+      ["Locked", deal.fundTxHash],
+      ["Released", deal.releaseTxHash],
+    ];
+    for (const [label, hash] of refs) if (hash) w.text(`${label}: ${hash}`, { size: 8, color: GREY });
+  } else if (deal.fundTxHash) {
+    w.text(`Escrow reference (simulated): ${deal.fundTxHash}`, { size: 8, color: GREY });
+  }
   return Buffer.from(await doc.save());
 }

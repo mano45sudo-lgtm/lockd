@@ -59,10 +59,13 @@ model Deal {
   id            String         @id @default(cuid())
   quoteId       String         @unique
   quote         Quote          @relation(fields: [quoteId], references: [id])
-  onchainId     String? // bytes32 deal id
+  onchainId     String? // bytes32 deal id (keccak256 of this id)
+  escrowMode    String         @default("mock") // "mock" or "chain": where this deal's money is held
   amountPaise   Int // amount locked in escrow
   // Job status lives on Quote.status; the Deal holds the escrow facts.
+  createTxHash  String? // on-chain quote record (fingerprint + timestamp)
   fundTxHash    String?
+  deliverTxHash String?
   releaseTxHash String?
   fundedAt      DateTime?
   deliveredAt   DateTime?

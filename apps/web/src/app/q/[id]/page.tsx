@@ -3,6 +3,7 @@ import { AUTO_RELEASE_DAYS, formatINR } from "@lockd/shared";
 import { getJob, markViewed, originalsUnlocked } from "@/lib/jobs";
 import { currentFreelancer } from "@/lib/session";
 import { DeliveryFiles } from "@/components/DeliveryFiles";
+import { OnchainProof } from "@/components/OnchainProof";
 import { Card, ErrorNote, LockIcon, Row, StatusTag, btn, btnGhost, fmtDate } from "@/components/ui";
 import { acceptAction, approveAction } from "../../actions";
 import { PayButton } from "./PayButton";
@@ -127,6 +128,8 @@ export default async function ClientQuotePage({ params, searchParams }: { params
         <Card className="text-sm">The locked payment was released automatically. Pay the remaining balance to unlock the original files.</Card>
       )}
       {job.status === "EXPIRED" && <Card className="text-sm text-zinc-500">This quote has expired. Ask {job.freelancer.name} for a new one.</Card>}
+
+      {deal && <OnchainProof deal={deal} />}
 
       {job.quoteHash && <p className="break-all text-center text-xs text-zinc-400">Quote fingerprint: {job.quoteHash}</p>}
     </div>

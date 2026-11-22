@@ -7,6 +7,7 @@ import { baseUrl } from "@/lib/url";
 import { CopyLink } from "@/components/CopyLink";
 import { Timeline } from "@/components/Timeline";
 import { DeliveryFiles } from "@/components/DeliveryFiles";
+import { OnchainProof } from "@/components/OnchainProof";
 import { Card, LockIcon, Row, StatusTag, btnGhost, fmtDate } from "@/components/ui";
 import { DeliverForm } from "./DeliverForm";
 
@@ -113,6 +114,8 @@ export default async function JobPage({ params, searchParams }: { params: Promis
           <a href={`/api/invoices/${deal.invoice.id}/pdf`} className={`${btnGhost} mt-3 text-sm`}>Download invoice PDF</a>
         </Card>
       )}
+
+      {deal && <OnchainProof deal={deal} />}
 
       <Timeline job={job} />
     </div>
