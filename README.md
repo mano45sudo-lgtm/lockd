@@ -17,8 +17,8 @@ is released, the original files unlock and an invoice is generated.
 |---|---|
 | 0 · Repo & foundations | ✅ Done |
 | 1 · Clickable prototype (off-chain, mock escrow) | ✅ Done — 22 Nov 2026 |
-| 2 · Real smart-contract escrow (Hardhat → Polygon Amoy) | Next |
-| 3 · Disputes, milestones, more watermark types | Planned |
+| 2 · Real smart-contract escrow | ✅ Done on a local chain — 22 Nov 2026. Polygon Amoy deploy waiting on a funded testnet wallet ([#13](https://github.com/mano45sudo-lgtm/lockd/issues/13)) |
+| 3 · Disputes, milestones, more watermark types | Next |
 | 4 · Demo hardening (deploy, PWA, notifications) | Planned |
 
 ## What the prototype does
@@ -39,7 +39,13 @@ is released, the original files unlock and an invoice is generated.
 5. **Approve** (and pay any unlocked balance) → payment released → **original files unlock**.
 6. If the client does nothing for 7 days after delivery, the locked amount is released automatically.
 
-Not in the prototype yet: real UPI, on-chain escrow, disputes, milestones, video/Word previews.
+**On-chain escrow (blockchain mode)**
+- The money is held by the `LockdEscrow` smart contract, not by Lockd or either side.
+- The quote fingerprint, lock, delivery and release are each recorded on-chain and shown as **Verified on-chain** (with explorer links on Amoy), also in the invoice PDF.
+- Users never see crypto or need a wallet: Lockd's server wallet sends the transactions. After the (simulated) UPI payment it mints the same amount of a demo rupee token (`MockINR`) and locks it.
+- Disputes freeze the money in the contract; only the appointed arbiter can split it (screens come in Phase 3).
+
+Not built yet: real UPI, dispute screens, milestones, video/Word previews.
 
 ## Repo layout
 
@@ -50,9 +56,9 @@ apps/web/                Next.js PWA – freelancer app + public client link
   src/lib/jobs.ts          All job rules: quote → accept → lock → deliver → approve, timers
   src/lib/watermark.ts     Auto-watermark previews (images: sharp, PDFs: pdf-lib)
   src/lib/pdf.ts           Quote + invoice PDFs
-  src/lib/escrow/          EscrowService interface, MockEscrow (Phase 1), ChainEscrow (Phase 2)
+  src/lib/escrow/          EscrowService interface, MockEscrow, ChainEscrow (server wallet → contract)
   src/app/                 Screens (/, /quotes/new, /jobs/[id], /q/[slug]) and API routes
-packages/contracts/      Hardhat – LockdEscrow.sol, MockINR.sol, tests, deploy script
+packages/contracts/      Hardhat – LockdEscrow.sol, MockINR.sol, 15 tests, deploy + fast-forward scripts
 packages/shared/         Job state machine, money (paise), quote fingerprint, ghosting rule
 docs/                    Brief, phases, architecture
 ```
@@ -74,13 +80,37 @@ pnpm dev                       # http://localhost:3000
 Sign in with **demo@lockd.app** to see the demo jobs. To try the client side, open a job's link
 in a private window (or sign out), so you're not recognised as the freelancer.
 
-Other commands:
+This runs in **mock mode** (no blockchain). To run with the real contract:
+
+### Blockchain mode on your computer
 
 ```bash
-pnpm --filter web db:reset   # reset DB + reseed
+pnpm chain                     # terminal 1: local blockchain on :8545 (keep it running)
+pnpm chain:deploy              # terminal 2: deploys and prints the contract addresses
+```
+
+In `apps/web/.env` set `ESCROW_MODE="chain"`, paste the two printed addresses, and set
+`RELAYER_PRIVATE_KEY` to Hardhat's public test key #0 (it's in `.env.example`). Then:
+
+```bash
+pnpm --filter web db:reset     # demo data, now recorded on-chain
+pnpm dev
+pnpm chain:fast-forward        # demo: move the chain 8 days ahead to show auto-release
+```
+
+The local chain forgets everything when stopped: redeploy and reseed after restarting it.
+
+### Polygon Amoy (public testnet)
+
+1. Create a **new** wallet used only for testing (never a real wallet) and get free test POL from the Polygon or Alchemy faucet.
+2. In `packages/contracts/.env` set `RELAYER_PRIVATE_KEY` (and optionally `AMOY_RPC_URL` from Alchemy/Infura).
+3. `pnpm --filter contracts deploy:amoy` → writes `packages/contracts/deployments/amoy.json` and prints the addresses.
+4. In `apps/web/.env`: `ESCROW_MODE="chain"`, `CHAIN_RPC_URL` = the Amoy URL, the same `RELAYER_PRIVATE_KEY`, the two addresses, and `CHAIN_EXPLORER_URL="https://amoy.polygonscan.com"`.
+
+### Other commands
+
+```bash
 pnpm test                    # shared + contract tests
 pnpm build
 pnpm contracts:compile
-pnpm chain                   # local Hardhat node on :8545
-pnpm --filter contracts deploy:local
 ```

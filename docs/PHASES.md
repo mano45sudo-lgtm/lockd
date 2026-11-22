@@ -50,23 +50,30 @@ is opened, not on a schedule; UPI is simulated; video/Word files get no preview 
 
 Next: record a 60-second walkthrough for the Round 1 submission.
 
-## Phase 2 — Real smart-contract escrow (target: 20 Dec)
+## Phase 2 — Real smart-contract escrow ✅ (22 Nov 2026, Amoy deploy pending)
 
 Swap the mock for the chain without changing the UI (`ESCROW_MODE=chain`).
 
-- [ ] Implement `LockdEscrow`: createDeal, fund, markDelivered, approve, autoRelease (7 days), raiseDispute, resolveDispute, refund
-- [ ] Full Hardhat tests incl. time travel for auto-release and access control
-- [ ] `ChainEscrow` adapter (viem or ethers) using a server **relayer wallet** — users never see crypto
-- [ ] Simulated UPI → backend mints `MockINR` → funds the deal on-chain
-- [ ] Store quote hash on-chain at acceptance; show "Verified on-chain" link to the explorer
-- [ ] Auto-release job (cron / route hit on page load) calling `autoRelease` for expired deals
-- [ ] Deploy to local Hardhat node, then **Polygon Amoy** (chainId 80002)
+- [x] `LockdEscrow`: createDeal (quote fingerprint + timestamp on-chain), fund, markDelivered, approve, autoRelease (7 days, anyone can call), raiseDispute (freeze), resolveDispute (arbiter split; full refund = split of 0)
+- [x] 15 Hardhat tests: access control, state rules, balances, fee, time travel, disputes
+- [x] `ChainEscrow` adapter (ethers v6) using a server **relayer wallet** — users never see crypto; transactions serialised with a nonce manager
+- [x] Simulated UPI → server mints `MockINR` → funds the deal on-chain
+- [x] "Verified on-chain" panel (quote record, lock, delivery, release) with explorer links; on-chain refs in the invoice PDF
+- [x] Auto-release on page load, checked against the contract's own clock
+- [x] Each deal remembers its escrow mode, so switching modes never strands deals
+- [x] Deployed and verified end to end on a local Hardhat chain
+- [ ] **Deploy to Polygon Amoy** (chainId 80002) — needs a funded testnet wallet ([issue #13](https://github.com/mano45sudo-lgtm/lockd/issues/13))
+
+**Known limits:** the relayer key sits in `.env` (production: cloud KMS or managed signer); the
+operator approves on the client's behalf (the client's tap in the app is the authorisation);
+released money goes to a Lockd payout address unless the freelancer has a wallet; auto-release still
+needs someone to open the job (Phase 4: scheduled job).
 
 ## Phase 3 — Disputes & the ghosting rule (target: 31 Dec)
 
-- [ ] Dispute button (either side) → freeze funds; evidence text/link
-- [ ] Arbiter page (appointed reviewer) → release / refund / split
-- [ ] Partial-lock warning ("₹4,000 is not protected")
+- [ ] Dispute button (either side) → freeze funds; evidence text/link (contract support done in Phase 2)
+- [ ] Arbiter page (appointed reviewer) → release / refund / split (contract support done in Phase 2)
+- [x] Partial-lock warning ("₹4,000 is not protected") — done in Phase 1
 - [ ] Milestones for jobs over ~₹10,000 (lock one stage at a time)
 - [ ] Watermarked previews for video (ffmpeg) and Word documents (convert to PDF)
 

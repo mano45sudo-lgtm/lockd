@@ -27,6 +27,10 @@
 | All job changes in `lib/jobs.ts` | One place enforces the state machine, escrow calls and timers. Pages and actions only call it. |
 | Job status on `Quote.status` | One source of truth; the `Deal` holds escrow facts (amount, tx refs, dates). |
 | Lazy timers | Quote expiry and 7-day auto-release are applied whenever a job is read. Phase 4 adds a scheduled job so it also happens with nobody looking. |
+| Escrow call first, then DB | The contract transaction runs before the database records the new state, so the app never shows "Locked" for money that isn't. |
+| Deal remembers its escrow mode | `Deal.escrowMode` is set at acceptance; switching `ESCROW_MODE` affects only new deals. |
+| Contract clock decides auto-release | The app asks `releasableAt` and the latest block time before calling `autoRelease`; a page view never fails because of the chain. |
+| Operator-only writes, arbiter-only resolution | The server wallet can create, fund, deliver, approve and freeze deals, but can only ever pay the deal's fixed payee/payer/fee recipient, and cannot resolve disputes. |
 | Always-on auto-watermark | Every delivery: original stored privately + SHA-256 recorded; images/PDFs get a watermarked preview (`lib/watermark.ts`). The client sees previews; originals unlock only after release. |
 | Link = client access | The client link's random slug is the client's key (no login). File and invoice routes check: owner cookie, or matching slug, plus job state. |
 | Private file storage behind routes | `lib/storage.ts` (local disk now, S3/R2 later). Files are never served directly. |
@@ -39,6 +43,9 @@
 | Server actions used by forms | `apps/web/src/app/actions.ts` |
 | Freelancer screens | `app/page.tsx` (Jobs), `app/quotes/new`, `app/jobs/[id]` |
 | Client link | `app/q/[id]` |
+| Escrow contract + tests | `packages/contracts/contracts/LockdEscrow.sol`, `packages/contracts/test/LockdEscrow.test.ts` |
+| App ↔ contract | `apps/web/src/lib/escrow/chain.ts` (ChainEscrow), `mock.ts`, `index.ts` |
+| On-chain proof UI | `apps/web/src/components/OnchainProof.tsx` |
 | Files / PDFs | `app/api/files/[id]`, `app/api/invoices/[id]/pdf`, `app/api/quotes/[slug]/pdf`, `lib/pdf.ts` |
 
 ## Job states
