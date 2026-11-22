@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { rupeesToPaise } from "@lockd/shared";
 import { db } from "@/lib/db";
 import { requireFreelancer, signInAs, signOut } from "@/lib/session";
-import { acceptQuote, approve, createQuote, deliver, getJob, markViewed, payAndLock, type UploadedFile } from "@/lib/jobs";
+import { acceptQuote, approve, createQuote, deliver, payAndLock, type UploadedFile } from "@/lib/jobs";
 
 export type FormState = { error?: string } | undefined;
 
@@ -81,11 +81,6 @@ export async function deliverAction(_: FormState, fd: FormData): Promise<FormSta
 }
 
 // ---------- Client (public link, no login) ----------
-
-export async function viewQuoteAction(slug: string) {
-  const job = await getJob({ publicSlug: slug });
-  if (job) await markViewed(job);
-}
 
 async function clientStep(slug: string, step: (slug: string) => Promise<void>) {
   try {
