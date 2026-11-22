@@ -1,0 +1,60 @@
+/* Landing-page motion. Everything is visible by default; motion only adds. */
+
+@keyframes lk-shackle {
+  0% { transform: translateY(-34px); }
+  55% { transform: translateY(-34px); }
+  82% { transform: translateY(5px); }
+  100% { transform: translateY(0); }
+}
+@keyframes lk-chip {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lk-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes lk-coin {
+  0% { left: 0%; }
+  22% { left: 33.33%; }
+  30% { left: 33.33%; }
+  52% { left: 66.66%; }
+  60% { left: 66.66%; }
+  82% { left: 100%; }
+  100% { left: 100%; }
+}
+@keyframes lk-coin-y {
+  0% { top: 0%; }
+  22% { top: 33.33%; }
+  30% { top: 33.33%; }
+  52% { top: 66.66%; }
+  60% { top: 66.66%; }
+  82% { top: 100%; }
+  100% { top: 100%; }
+}
+@keyframes lk-days {
+  0%, 10% { opacity: 0.25; }
+  20%, 100% { opacity: 1; }
+}
+@keyframes lk-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--chakra-colors-accent-solid) 45%, transparent); }
+  50% { box-shadow: 0 0 0 10px transparent; }
+}
+
+.lk-shackle { animation: lk-shackle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lk-chip { animation: lk-chip 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lk-float { animation: lk-float 6s ease-in-out infinite; }
+.lk-coin { animation: lk-coin 7s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.lk-coin-y { animation: lk-coin-y 7s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.lk-pulse { animation: lk-pulse 2.4s ease-out infinite; }
+
+/* Watermark reveal: hover or focus the tile to "release" the original. */
+.lk-wm-cover { transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1); clip-path: inset(0 0 0 0); }
+.lk-wm:hover .lk-wm-cover, .lk-wm:focus-within .lk-wm-cover { clip-path: inset(0 0 0 100%); }
+
+.lk-day { animation: lk-days 4s ease-out infinite both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-shackle, .lk-chip, .lk-float, .lk-coin, .lk-coin-y, .lk-pulse, .lk-day { animation: none !important; }
+  .lk-wm-cover { transition: none; }
+}
