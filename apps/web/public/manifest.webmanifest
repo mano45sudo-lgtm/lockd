@@ -1,6 +1,6 @@
 {
-  "name": "QuoteLock",
-  "short_name": "QuoteLock",
+  "name": "Lockd",
+  "short_name": "Lockd",
   "description": "Quote. Lock. Invoice.",
   "start_url": "/",
   "display": "standalone",

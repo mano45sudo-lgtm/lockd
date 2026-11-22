@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@quote-lock/shared"],
+  transpilePackages: ["@lockd/shared"],
 };
 
 export default nextConfig;

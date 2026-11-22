@@ -8,7 +8,7 @@
                  │                                     │
           Prisma (SQLite → Postgres)        EscrowService
                                              ├─ MockEscrow   (Phase 1)
-                                             └─ ChainEscrow  (Phase 2) ──► QuoteLockEscrow.sol
+                                             └─ ChainEscrow  (Phase 2) ──► LockdEscrow.sol
                                                     relayer wallet          + MockINR (demo rupee)
                                                                             on Hardhat / Polygon Amoy
 ```

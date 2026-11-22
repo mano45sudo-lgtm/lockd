@@ -3,11 +3,11 @@ pragma solidity ^0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-/// @title QuoteLockEscrow (Phase 0 skeleton)
+/// @title LockdEscrow (Phase 0 skeleton)
 /// @notice Holds a client's deposit for a freelance job and releases it by fixed rules:
 ///         approve -> release, 7 days of silence after delivery -> auto-release, dispute -> freeze.
 /// @dev Function bodies are filled in Phase 2. The interface below is the contract the web app codes against.
-contract QuoteLockEscrow {
+contract LockdEscrow {
     enum State { None, Created, Funded, Delivered, Released, AutoReleased, Disputed, Resolved, Refunded }
 
     struct Deal {

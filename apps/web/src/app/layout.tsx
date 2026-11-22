@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "QuoteLock",
+  title: "Lockd",
   description: "Quote. Lock. Invoice. Get paid for freelance work you found yourself.",
   manifest: "/manifest.webmanifest",
 };

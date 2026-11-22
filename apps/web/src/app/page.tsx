@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatINR } from "@quote-lock/shared";
+import { formatINR } from "@lockd/shared";
 
 // Screen: "Jobs" (freelancer app). Phase 1 replaces the placeholder with DB data.
 export default function JobsPage() {

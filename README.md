@@ -1,4 +1,4 @@
-# QuoteLock *(working name)*
+# Lockd
 
 **Quote. Lock. Invoice.** Get paid for freelance work you found yourself.
 
@@ -16,7 +16,7 @@ contract; on approval (or after 7 days of silence) it is released and an invoice
 apps/web/              Next.js PWA – freelancer app + public client link (/q/[id])
   prisma/schema.prisma   Freelancer, Client, Quote, Deal, Milestone, Invoice, Dispute
   src/lib/escrow/        EscrowService interface, MockEscrow (Phase 1), ChainEscrow (Phase 2)
-packages/contracts/    Hardhat – QuoteLockEscrow.sol, MockINR.sol, tests, deploy script
+packages/contracts/    Hardhat – LockdEscrow.sol, MockINR.sol, tests, deploy script
 packages/shared/       Job state machine, money (paise), quote fingerprint, ghosting rule
 docs/                  Brief, phases, architecture
 ```

@@ -1,6 +1,6 @@
 /**
  * The app talks to escrow only through this interface.
- * Phase 1 uses MockEscrow (in-memory). Phase 2 adds ChainEscrow (QuoteLockEscrow on Hardhat / Amoy).
+ * Phase 1 uses MockEscrow (in-memory). Phase 2 adds ChainEscrow (LockdEscrow on Hardhat / Amoy).
  * Users never see crypto: the UI only shows "Locked" / "Released".
  */
 export interface EscrowService {

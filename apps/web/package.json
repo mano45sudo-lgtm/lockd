@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
-    "@quote-lock/shared": "workspace:*",
+    "@lockd/shared": "workspace:*",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

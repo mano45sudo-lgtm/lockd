@@ -43,7 +43,7 @@ model Quote {
   lockPaise    Int
   deadline     DateTime
   revisions    Int         @default(2)
-  status       String      @default("DRAFT") // JobState from @quote-lock/shared
+  status       String      @default("DRAFT") // JobState from @lockd/shared
   quoteHash    String? // set on acceptance; also stored on-chain
   sentAt       DateTime?
   viewedAt     DateTime?

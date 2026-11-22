@@ -22,7 +22,7 @@ Key dates (from the brief):
 - Prisma schema for all core entities (Freelancer, Client, Quote, Deal, Milestone, Invoice, Dispute)
 - Job state machine, money-in-paise helpers, quote fingerprint (hash), ghosting-rule helper — with tests
 - `EscrowService` interface + in-memory `MockEscrow` so the app is built before the contract exists
-- `QuoteLockEscrow.sol` interface skeleton + `MockINR` token, deploy script, Amoy network config
+- `LockdEscrow.sol` interface skeleton + `MockINR` token, deploy script, Amoy network config
 - CI: typecheck, shared tests, contract tests, web build
 
 ## Phase 1 — Clickable off-chain prototype (target: 6 Dec)
@@ -45,7 +45,7 @@ Demo: record a 60-second walkthrough for the Round 1 submission.
 
 Swap the mock for the chain without changing the UI (`ESCROW_MODE=chain`).
 
-- [ ] Implement `QuoteLockEscrow`: createDeal, fund, markDelivered, approve, autoRelease (7 days), raiseDispute, resolveDispute, refund
+- [ ] Implement `LockdEscrow`: createDeal, fund, markDelivered, approve, autoRelease (7 days), raiseDispute, resolveDispute, refund
 - [ ] Full Hardhat tests incl. time travel for auto-release and access control
 - [ ] `ChainEscrow` adapter (viem or ethers) using a server **relayer wallet** — users never see crypto
 - [ ] Simulated UPI → backend mints `MockINR` → funds the deal on-chain
