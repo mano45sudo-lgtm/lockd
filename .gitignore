@@ -21,7 +21,8 @@ next-env.d.ts
 packages/contracts/artifacts/
 packages/contracts/cache/
 packages/contracts/typechain-types/
-packages/contracts/deployments/localhost/
+packages/contracts/deployments/localhost.json
+packages/contracts/deployments/hardhat.json
 
 # os / editors
 .DS_Store

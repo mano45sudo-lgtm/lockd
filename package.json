@@ -14,7 +14,9 @@
     "typecheck": "pnpm -r typecheck",
     "contracts:compile": "pnpm --filter contracts compile",
     "contracts:test": "pnpm --filter contracts test",
-    "chain": "pnpm --filter contracts node"
+    "chain": "pnpm --filter contracts node",
+    "chain:deploy": "pnpm --filter contracts deploy:local",
+    "chain:fast-forward": "pnpm --filter contracts fast-forward"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

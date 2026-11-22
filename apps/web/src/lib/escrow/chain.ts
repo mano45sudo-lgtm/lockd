@@ -1,4 +1,4 @@
-import { Contract, JsonRpcProvider, MaxUint256, Wallet, id as keccakId, isAddress, type ContractTransactionResponse } from "ethers";
+import { Contract, JsonRpcProvider, MaxUint256, NonceManager, Wallet, id as keccakId, isAddress, type ContractTransactionResponse } from "ethers";
 import type { EscrowService, TxResult } from "./types";
 
 /**
@@ -42,6 +42,7 @@ export const onchainDealId = (dealId: string) => keccakId(dealId);
 export class ChainEscrow implements EscrowService {
   readonly mode = "chain" as const;
   private wallet: Wallet;
+  private signer: NonceManager;
   private escrow: Contract;
   private token: Contract;
   private explorer: string | null;
@@ -49,10 +50,12 @@ export class ChainEscrow implements EscrowService {
   private allowanceReady = false;
 
   constructor() {
-    const provider = new JsonRpcProvider(required("CHAIN_RPC_URL"));
+    const provider = new JsonRpcProvider(required("CHAIN_RPC_URL"), undefined, { cacheTimeout: -1 });
     this.wallet = new Wallet(required("RELAYER_PRIVATE_KEY"), provider);
-    this.escrow = new Contract(required("ESCROW_CONTRACT_ADDRESS"), ESCROW_ABI, this.wallet);
-    this.token = new Contract(required("TOKEN_CONTRACT_ADDRESS"), TOKEN_ABI, this.wallet);
+    // Tracks the nonce locally: back-to-back transactions never reuse a number.
+    this.signer = new NonceManager(this.wallet);
+    this.escrow = new Contract(required("ESCROW_CONTRACT_ADDRESS"), ESCROW_ABI, this.signer);
+    this.token = new Contract(required("TOKEN_CONTRACT_ADDRESS"), TOKEN_ABI, this.signer);
     this.explorer = process.env.CHAIN_EXPLORER_URL?.replace(/\/$/, "") || null;
   }
 
@@ -65,6 +68,7 @@ export class ChainEscrow implements EscrowService {
         console.log(`[chain-escrow] ${label} ${tx.hash} block ${receipt?.blockNumber}`);
         return { txHash: tx.hash };
       } catch (e) {
+        this.signer.reset(); // re-read the nonce from the chain after any failure
         throw new Error(`Escrow ${label} failed: ${readable(e)}`);
       }
     };
