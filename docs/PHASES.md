@@ -25,21 +25,30 @@ Key dates (from the brief):
 - `LockdEscrow.sol` interface skeleton + `MockINR` token, deploy script, Amoy network config
 - CI: typecheck, shared tests, contract tests, web build
 
-## Phase 1 — Clickable off-chain prototype (target: 6 Dec)
+## Phase 1 — Clickable off-chain prototype ✅ (22 Nov 2026)
 
 The full happy path end-to-end with a database and the mock escrow. **This is the "early prototype".**
 
-- [ ] Simple freelancer sign-in (magic link or a demo user switcher — no passwords for the prototype)
-- [ ] **New quote** screen: client, project, scope, price, deadline, revisions, lock amount; ghosting-rule hints
-- [ ] Shareable client link `/q/[slug]` + status tracking: sent → viewed → accepted / expired
-- [ ] Client **Accept** → quote fingerprint (hash + timestamp) saved; quote becomes read-only
-- [ ] **Simulated UPI** pay screen → `MockEscrow.fund` → status "Locked"
-- [ ] **Jobs** dashboard: total locked, active jobs with status tags
-- [ ] **Deliver**: upload preview / link → invoice auto-generated from the quote
-- [ ] Client **Approve** → "Released"; invoice PDF download (server-side, e.g. `@react-pdf/renderer`)
-- [ ] Seed script with a demo freelancer + 3 jobs in different states
+- [x] Simple freelancer sign-in (name + email, no password — prototype only)
+- [x] **New quote** screen: client, project, scope, price, deadline, revisions, lock amount; live ghosting-rule hints (partial-lock warning, fee)
+- [x] Shareable client link `/q/[slug]` (copy / WhatsApp) + status tracking: sent → viewed → accepted / expired (14 days)
+- [x] Client **Accept** → quote fingerprint (SHA-256 + timestamp) saved
+- [x] **Simulated UPI** pay screen → `MockEscrow.fund` → status "Locked"
+- [x] **Jobs** dashboard: total locked, released so far, jobs with status tags
+- [x] **Deliver**: upload files and/or a link → invoice auto-generated from the quote
+- [x] **Auto-watermark (always on):** images (downscaled + tiled text) and PDFs get watermarked previews; originals are private, fingerprinted at delivery, and unlock for the client only after release
+- [x] Client **Approve** → "Released" (pays any unlocked balance); quote + invoice PDFs (pdf-lib)
+- [x] 7-day **auto-release** after delivery (checked whenever a job is read)
+- [x] Seed script with a demo freelancer + jobs in 4 states
 
-Demo: record a 60-second walkthrough for the Round 1 submission.
+Verified end to end in the browser on a phone-sized screen, including access rules
+(client gets 403 on originals before release, strangers get 404).
+
+**Known prototype limits** (fixed in later phases):
+sign-in has no password/OTP; files are on local disk; the auto-release timer runs when a job
+is opened, not on a schedule; UPI is simulated; video/Word files get no preview (hidden until release).
+
+Next: record a 60-second walkthrough for the Round 1 submission.
 
 ## Phase 2 — Real smart-contract escrow (target: 20 Dec)
 
@@ -59,7 +68,7 @@ Swap the mock for the chain without changing the UI (`ESCROW_MODE=chain`).
 - [ ] Arbiter page (appointed reviewer) → release / refund / split
 - [ ] Partial-lock warning ("₹4,000 is not protected")
 - [ ] Milestones for jobs over ~₹10,000 (lock one stage at a time)
-- [ ] Stretch: watermarked preview-first delivery
+- [ ] Watermarked previews for video (ffmpeg) and Word documents (convert to PDF)
 
 ## Phase 4 — Demo hardening (target: 8 Jan)
 
