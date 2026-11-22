@@ -16,3 +16,4 @@ onlyBuiltDependencies:
   - prisma
   - keccak
   - secp256k1
+  - esbuild

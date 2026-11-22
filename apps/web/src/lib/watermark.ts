@@ -43,8 +43,8 @@ function escapeXml(s: string) {
 function tiledTextSvg(w: number, h: number, label: string) {
   const text = escapeXml(label);
   const fontSize = Math.max(14, Math.round(Math.min(w, h) / 22));
-  const stepX = fontSize * 14;
-  const stepY = fontSize * 5;
+  const stepX = Math.round(label.length * fontSize * 0.62 + fontSize * 3); // text width + gap
+  const stepY = fontSize * 4;
   const rows: string[] = [];
   // Cover a larger area than the image so rotation leaves no gaps.
   for (let y = -h; y < h * 2; y += stepY) {
@@ -68,8 +68,9 @@ async function pdfPreview(original: Buffer, label: string): Promise<Preview> {
   for (const page of doc.getPages()) {
     const { width, height } = page.getSize();
     const size = Math.min(width, height) / 18;
-    for (let y = -height; y < height * 2; y += size * 6) {
-      for (let x = -width; x < width * 2; x += size * 16) {
+    const stepX = font.widthOfTextAtSize(safe, size) + size * 3;
+    for (let y = -height; y < height * 2; y += size * 5) {
+      for (let x = -width; x < width * 2; x += stepX) {
         page.drawText(safe, { x, y, size, font, color: rgb(0.5, 0.5, 0.5), opacity: 0.35, rotate: degrees(30) });
       }
     }
