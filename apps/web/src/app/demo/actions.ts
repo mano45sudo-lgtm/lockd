@@ -22,5 +22,5 @@ export async function demoSignInAction(fd: FormData) {
   const f = await db.freelancer.findUnique({ where: { email } });
   if (!f) redirect("/demo?missing=1");
   await signInAs(f.id);
-  redirect(email === "reviewer@lockd.app" ? "/review" : "/");
+  redirect(email === "reviewer@lockd.app" ? "/review" : "/app");
 }

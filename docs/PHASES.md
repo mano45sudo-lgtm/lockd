@@ -105,6 +105,22 @@ page open; push sign-up refuses anonymous and non-HTTPS subscriptions; encrypted
 local test push service and a "gone" subscription was removed; `/demo` renders a QR per job.
 Not verified: notification delivery to a real phone (needs a real device and the hosted HTTPS app).
 
+## Phase 4.5 — SaaS redesign ✅ (22 Nov 2026)
+
+The prototype's phone-column screens were replaced with a proper SaaS product look.
+
+- [x] **Saas UI** (Chakra UI v3 + `@saas-ui/chakra-preset`) set up with the Saas UI CLI; Tailwind removed
+- [x] **Landing page** at `/` (how it works, for freelancers / for clients, proof, pricing: 1.5%); the dashboard moved to `/app`
+- [x] **App shell:** sidebar (Jobs, New quote, Disputes for reviewers, Demo controls), account menu with dark mode and sign-out; drawer on phones
+- [x] **Jobs dashboard:** locked / released / awaiting-client totals, jobs table with views and a "next step" column
+- [x] **Job page:** five-step deal progress, two columns (actions and delivery on the left; quote, invoice, client link and on-chain proof on the right), drag-and-drop delivery upload
+- [x] **New quote:** sectioned form with a live summary (locked amount, fee, protection warnings)
+- [x] **Client page:** phone-first card with the amount, progress and one main action per state
+- [x] **Reviewer:** disputes table and a case page with a sticky decision panel
+- [x] Design direction chosen with the impeccable design skill (category standard; quality bar: Stripe, Razorpay, Vercel), written down in `apps/web/DESIGN.md`
+
+Verified in the browser on desktop (1440 px) and phone (375 px): create quote → accept → lock → deliver (file upload) → watermarked preview, the reviewer decision screen, dark mode, and no hydration errors in the production build.
+
 ## Phase 5 — After the hackathon
 
 Pilot with 20–30 student freelancers. Real UPI via a licensed partner or stablecoin on-ramp

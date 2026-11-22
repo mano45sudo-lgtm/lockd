@@ -1,37 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { Button, Clipboard, HStack, Input, InputGroup, Stack } from "@chakra-ui/react";
+import { Check, Copy, MessageCircle } from "lucide-react";
 
 /** Share box for the client link: copy, or open WhatsApp with a ready message. */
 export function CopyLink({ url, message }: { url: string; message: string }) {
-  const [copied, setCopied] = useState(false);
   const wa = `https://wa.me/?text=${encodeURIComponent(`${message}\n${url}`)}`;
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 rounded-xl border border-zinc-300 bg-zinc-50 p-2 dark:border-zinc-700 dark:bg-zinc-950">
-        <code className="min-w-0 flex-1 truncate text-sm" data-testid="client-link">
-          {url}
-        </code>
-        <button
-          type="button"
-          className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white dark:bg-white dark:text-zinc-900"
-          onClick={async () => {
-            await navigator.clipboard.writeText(url).catch(() => {});
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          }}
+    <Stack gap="3">
+      <Clipboard.Root value={url}>
+        <InputGroup
+          endElement={
+            <Clipboard.Trigger asChild>
+              <Button size="xs" variant="surface" me="-1.5">
+                <Clipboard.Indicator copied={<Check size={14} />}>
+                  <Copy size={14} />
+                </Clipboard.Indicator>
+                <Clipboard.Indicator copied="Copied">Copy</Clipboard.Indicator>
+              </Button>
+            </Clipboard.Trigger>
+          }
         >
-          {copied ? "Copied" : "Copy"}
-        </button>
-      </div>
-      <a
-        href={wa}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex w-full items-center justify-center rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-medium text-white"
-      >
-        Send on WhatsApp
-      </a>
-    </div>
+          <Clipboard.Input asChild>
+            <Input readOnly fontFamily="mono" fontSize="xs" data-testid="client-link" />
+          </Clipboard.Input>
+        </InputGroup>
+      </Clipboard.Root>
+      <HStack>
+        <Button asChild size="sm" variant="outline" flex="1">
+          <a href={wa} target="_blank" rel="noreferrer">
+            <MessageCircle size={16} color="#25D366" /> Send on WhatsApp
+          </a>
+        </Button>
+      </HStack>
+    </Stack>
   );
 }

@@ -37,7 +37,7 @@ export async function signInAction(_: FormState, fd: FormData): Promise<FormStat
     create: { name, email, upiId: upiId || null },
   });
   await signInAs(f.id);
-  redirect((await isReviewer()) ? "/review" : "/");
+  redirect((await isReviewer()) ? "/review" : "/app");
 }
 
 export async function signOutAction() {

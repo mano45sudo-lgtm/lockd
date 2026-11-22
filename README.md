@@ -20,15 +20,18 @@ is released, the original files unlock and an invoice is generated.
 | 2 · Real smart-contract escrow | ✅ Done on a local chain — 22 Nov 2026. Polygon Amoy deploy waiting on a funded testnet wallet ([#13](https://github.com/mano45sudo-lgtm/lockd/issues/13)) |
 | 3 · Disputes, reviewer, milestones, video/Word previews | ✅ Done — 22 Nov 2026 |
 | 4 · Demo hardening: installable app, notifications, timers, demo tools, Docker | ✅ Done — 22 Nov 2026. Container build untested ([#22](https://github.com/mano45sudo-lgtm/lockd/issues/22)); hosting needs your account |
+| 4.5 · SaaS redesign: Saas UI design system, landing page, app shell | ✅ Done — 22 Nov 2026 |
 | 5 · Pilot with real freelancers | Next |
 
 ## What the prototype does
+
+**Look and feel:** a SaaS-style product built on [Saas UI](https://saas-ui.dev) (Chakra UI v3). A public landing page at `/`; the signed-in app at `/app` with a sidebar, money totals and a jobs table you can filter (All / Locked / Awaiting client / Closed); two-column job pages with a five-step progress bar; a phone-first client page; light and dark mode. Design rules: [`apps/web/DESIGN.md`](apps/web/DESIGN.md). Product context: [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md).
 
 **Freelancer (app)**
 1. Sign in with name + email (prototype: no password).
 2. **New quote:** client, scope, price, deadline, revisions, and either **one payment** (with a lock amount; hints warn when part isn't locked) or **milestones** (2–10 stages that add up to the price).
 3. Share the client link (copy or WhatsApp). See when the client opens it.
-4. **Jobs** dashboard: total locked, released so far, each job's status.
+4. **Jobs** dashboard (`/app`): locked now, released so far, awaiting client, and a jobs table you can filter by state.
 5. When the money is **Locked**, upload the work. **Auto-watermark is always on** for images, PDFs, Word documents and videos.
 6. The invoice is created automatically from the quote (one per milestone). Quote and invoice download as PDFs.
 7. Something wrong? **Raise a dispute** — the money freezes until a reviewer decides.
@@ -73,7 +76,10 @@ apps/web/                Next.js PWA – freelancer app + public client link
   src/lib/review.ts        Dispute reviewers
   src/lib/pdf.ts           Quote + invoice PDFs
   src/lib/escrow/          EscrowService interface, MockEscrow, ChainEscrow (server wallet → contract)
-  src/app/                 Screens (/, /quotes/new, /jobs/[id], /q/[slug], /review) and API routes
+  src/app/                 Landing (/), app screens in (app)/ (/app, /quotes/new, /jobs/[id], /review), client link /q/[slug], API routes
+  src/components/lockd/    Lockd building blocks: app frame, page header, status badges, panels, deal progress
+  src/components/ui/       Saas UI components (added with the Saas UI CLI)
+  src/theme/system.ts      Design tokens (Saas UI preset + Inter, tabular figures)
 packages/contracts/      Hardhat – LockdEscrow.sol, MockINR.sol, 15 tests, deploy + fast-forward scripts
 packages/shared/         Job state machine, money (paise), quote fingerprint, ghosting rule
 docs/                    Brief, phases, architecture
@@ -90,7 +96,7 @@ cp .env.example apps/web/.env
 cp .env.example packages/contracts/.env
 pnpm --filter web db:push      # create the SQLite database
 pnpm --filter web db:seed      # demo data (wipes the local DB)
-pnpm dev                       # http://localhost:3000
+pnpm dev                       # http://localhost:3000 (landing) · /app (dashboard)
 ```
 
 Sign in with **demo@lockd.app** to see the demo jobs (including a milestone job and an open dispute), or **reviewer@lockd.app** to decide disputes. To try the client side, open a job's link

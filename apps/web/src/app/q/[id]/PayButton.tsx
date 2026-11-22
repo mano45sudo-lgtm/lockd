@@ -2,40 +2,65 @@
 
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
+import { Badge, Box, Button, HStack, Stack, Text } from "@chakra-ui/react";
+import { Lock } from "lucide-react";
 import { payAction } from "../../actions";
-import { Card, LockIcon, btn, btnGhost } from "@/components/ui";
+import { Panel } from "@/components/lockd/kit";
 
 function Submit({ amount }: { amount: string }) {
   const { pending } = useFormStatus();
-  return <button className={btn} disabled={pending}>{pending ? "Confirming payment…" : `Pay ${amount}`}</button>;
+  return (
+    <Button type="submit" colorPalette="accent" variant="solid" size="lg" w="full" loading={pending} loadingText="Confirming payment…">
+      Pay {amount}
+    </Button>
+  );
 }
 
-/** Simulated UPI checkout. Phase 2+: a real UPI collect via a licensed partner. */
+/** Simulated UPI checkout. Later: a real UPI collect via a licensed partner. */
 export function PayButton({ slug, amount, payee }: { slug: string; amount: string; payee: string }) {
   const [open, setOpen] = useState(false);
   if (!open)
     return (
-      <button className={btn} onClick={() => setOpen(true)}>
-        <LockIcon /> Lock {amount} with UPI
-      </button>
+      <Button colorPalette="accent" variant="solid" size="lg" w="full" onClick={() => setOpen(true)}>
+        <Lock size={16} /> Lock {amount} with UPI
+      </Button>
     );
   return (
-    <Card className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="font-semibold">UPI payment</p>
-        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">Simulated</span>
-      </div>
-      <div className="rounded-xl bg-zinc-50 p-3 text-sm dark:bg-zinc-950">
-        <p>Paying <b>Lockd Escrow</b></p>
-        <p className="text-zinc-500">held for {payee} · lockd.escrow@upi</p>
-        <p className="mt-2 text-2xl font-bold">{amount}</p>
-      </div>
-      <form action={payAction} className="space-y-2">
-        <input type="hidden" name="slug" value={slug} />
-        <Submit amount={amount} />
-        <button type="button" className={`${btnGhost} text-sm`} onClick={() => setOpen(false)}>Cancel</button>
-      </form>
-      <p className="text-xs text-zinc-500">Prototype: no real money moves. In the live app this opens your UPI app.</p>
-    </Card>
+    <Panel
+      title="UPI payment"
+      actions={
+        <Badge colorPalette="orange" variant="subtle">
+          Simulated
+        </Badge>
+      }
+    >
+      <Stack gap="4">
+        <Box bg="bg.muted" borderRadius="lg" p="4">
+          <Text textStyle="sm">
+            Paying <b>Lockd Escrow</b>
+          </Text>
+          <Text textStyle="xs" color="fg.muted">
+            Held for {payee} · lockd.escrow@upi
+          </Text>
+          <Text mt="3" textStyle="3xl" fontWeight="semibold" className="tabular" letterSpacing="-0.02em">
+            {amount}
+          </Text>
+        </Box>
+        <form action={payAction}>
+          <Stack gap="2">
+            <input type="hidden" name="slug" value={slug} />
+            <Submit amount={amount} />
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+          </Stack>
+        </form>
+        <HStack justify="center">
+          <Text textStyle="xs" color="fg.muted" textAlign="center">
+            Prototype: no real money moves. In the live app this opens your UPI app.
+          </Text>
+        </HStack>
+      </Stack>
+    </Panel>
   );
 }

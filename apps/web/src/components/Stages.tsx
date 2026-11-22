@@ -1,19 +1,23 @@
+import { Badge, Box, HStack, Link, Stack, Text } from "@chakra-ui/react";
+import { FileText } from "lucide-react";
 import { formatINR } from "@lockd/shared";
 import { dealFilesUnlocked, isMilestoneJob, stageAmount, stageCount, stageTitle, type Job } from "@/lib/jobs";
 import { DeliveryFiles } from "./DeliveryFiles";
-import { Card } from "./ui";
+import { Panel } from "./lockd/kit";
 
 /** Status of one stage, from its deal (or lack of one). */
-function stageState(job: Job, i: number): { label: string; tone: string } {
+function stageState(job: Job, i: number): { label: string; palette: string } {
   const d = job.deals.find((x) => x.stageIndex === i);
-  if (d?.dispute?.resolvedAt) return { label: "Decided by reviewer", tone: "text-zinc-600" };
-  if (d?.dispute) return { label: "Frozen (dispute)", tone: "text-red-600" };
-  if (d?.releasedAt) return { label: "✓ Released", tone: "text-emerald-600" };
-  if (d?.deliveredAt) return { label: "Delivered", tone: "text-amber-600" };
-  if (d?.fundedAt) return { label: "🔒 Locked", tone: "text-teal-600" };
-  if (i === job.currentStage && job.quoteHash) return { label: "Waiting to lock", tone: "text-indigo-600" };
-  return { label: "Upcoming", tone: "text-zinc-400" };
+  if (d?.dispute?.resolvedAt) return { label: "Decided by reviewer", palette: "gray" };
+  if (d?.dispute) return { label: "Frozen", palette: "red" };
+  if (d?.releasedAt) return { label: "Released", palette: "green" };
+  if (d?.deliveredAt) return { label: "Delivered", palette: "orange" };
+  if (d?.fundedAt) return { label: "Locked", palette: "accent" };
+  if (i === job.currentStage && job.quoteHash) return { label: "Waiting to lock", palette: "cyan" };
+  return { label: "Upcoming", palette: "gray" };
 }
+
+const DONE = ["RELEASED", "AUTO_RELEASED", "RESOLVED", "REFUNDED"];
 
 /**
  * Milestone list. For completed stages, shows their files (originals for the freelancer;
@@ -23,48 +27,68 @@ export function Stages({ job, viewer, slug }: { job: Job; viewer: "freelancer" |
   if (!isMilestoneJob(job)) return null;
   const n = stageCount(job);
   return (
-    <Card className="space-y-3">
-      <div>
-        <p className="font-medium">Milestones</p>
-        <p className="text-xs text-zinc-500">Each stage is locked in full before work on it starts, so no more than one stage is ever at risk.</p>
-      </div>
-      <ol className="space-y-3">
+    <Panel title="Milestones" description="Each stage is locked in full before work on it starts, so no more than one stage is ever at risk.">
+      <Stack gap="0" as="ol" listStyleType="none">
         {Array.from({ length: n }, (_, i) => {
           const st = stageState(job, i);
           const d = job.deals.find((x) => x.stageIndex === i);
           const past = i < job.currentStage && d;
+          const current = i === job.currentStage && !DONE.includes(job.status);
           return (
-            <li key={i} className="space-y-2">
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="min-w-0">
-                  <span className="text-zinc-500">{i + 1}.</span> <span className="font-medium">{stageTitle(job, i)}</span>
-                  {i === job.currentStage && !["RELEASED", "AUTO_RELEASED", "RESOLVED", "REFUNDED"].includes(job.status) && (
-                    <span className="ml-1.5 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">now</span>
+            <Box as="li" key={i} py="3" borderTopWidth={i === 0 ? "0" : "1px"}>
+              <HStack justify="space-between" gap="3">
+                <HStack gap="3" minW="0">
+                  <Box
+                    flexShrink="0"
+                    w="6"
+                    h="6"
+                    borderRadius="full"
+                    display="grid"
+                    placeItems="center"
+                    textStyle="xs"
+                    fontWeight="semibold"
+                    bg={current ? "accent.solid" : "bg.muted"}
+                    color={current ? "accent.contrast" : "fg.muted"}
+                  >
+                    {i + 1}
+                  </Box>
+                  <Text fontWeight="medium" textStyle="sm" truncate>
+                    {stageTitle(job, i)}
+                  </Text>
+                </HStack>
+                <HStack gap="3" flexShrink="0">
+                  <Badge colorPalette={st.palette} variant="subtle">
+                    {st.label}
+                  </Badge>
+                  <Text fontWeight="medium" textStyle="sm" className="tabular" minW="20" textAlign="end">
+                    {formatINR(stageAmount(job, i))}
+                  </Text>
+                </HStack>
+              </HStack>
+              {past && (d.files.length > 0 || d.invoice) && (
+                <Stack gap="2" mt="3" ps="9">
+                  {d.files.length > 0 && (
+                    <DeliveryFiles
+                      files={d.files}
+                      mode={viewer === "freelancer" ? "freelancer" : dealFilesUnlocked(d) ? "client-unlocked" : "client-locked"}
+                      slug={slug}
+                    />
                   )}
-                </span>
-                <span className="shrink-0 text-right">
-                  <span className="font-semibold">{formatINR(stageAmount(job, i))}</span>
-                  <span className={`block text-xs ${st.tone}`}>{st.label}</span>
-                </span>
-              </div>
-              {past && d.files.length > 0 && (
-                <div className="rounded-xl bg-zinc-50 p-2 dark:bg-zinc-950">
-                  <DeliveryFiles
-                    files={d.files}
-                    mode={viewer === "freelancer" ? "freelancer" : dealFilesUnlocked(d) ? "client-unlocked" : "client-locked"}
-                    slug={slug}
-                  />
-                </div>
+                  {d.invoice && (
+                    <Link
+                      href={`/api/invoices/${d.invoice.id}/pdf${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`}
+                      textStyle="xs"
+                      color="accent.fg"
+                    >
+                      <FileText size={12} /> Invoice {d.invoice.number}
+                    </Link>
+                  )}
+                </Stack>
               )}
-              {past && d.invoice && (
-                <a href={`/api/invoices/${d.invoice.id}/pdf${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`} className="text-xs text-brand underline">
-                  Invoice {d.invoice.number}
-                </a>
-              )}
-            </li>
+            </Box>
           );
         })}
-      </ol>
-    </Card>
+      </Stack>
+    </Panel>
   );
 }

@@ -1,6 +1,8 @@
 import type { Dispute } from "@prisma/client";
+import { Box, HStack, Link, Stack, Text } from "@chakra-ui/react";
+import { ExternalLink, Gavel, Snowflake } from "lucide-react";
 import { formatINR } from "@lockd/shared";
-import { Card, fmtDate } from "./ui";
+import { Facts, Panel, fmtDate } from "./lockd/kit";
 import { RespondToDispute } from "./DisputeForms";
 
 type Who = { party: "CLIENT"; slug: string } | { party: "FREELANCER"; quoteId: string };
@@ -10,6 +12,18 @@ const OUTCOME: Record<string, string> = {
   REFUND: "Full amount refunded to the client",
   SPLIT: "Split between both sides",
 };
+
+function Message({ who, at, children }: { who: string; at?: Date | null; children: React.ReactNode }) {
+  return (
+    <Box borderWidth="1px" borderRadius="lg" p="3" bg="bg.panel">
+      <Text textStyle="xs" color="fg.muted" mb="1">
+        {who}
+        {at ? ` · ${fmtDate(at)}` : ""}
+      </Text>
+      {children}
+    </Box>
+  );
+}
 
 /** Shows an open or decided dispute, and lets the other side reply once. */
 export function DisputePanel({
@@ -32,40 +46,68 @@ export function DisputePanel({
   const toF = dispute.toFreelancerPaise ?? 0;
 
   return (
-    <Card className={`space-y-3 ${decided ? "" : "border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950/40"}`}>
-      <div>
-        <p className="font-semibold">{decided ? "Dispute decided" : `🧊 ${formatINR(lockedPaise)} frozen — dispute open`}</p>
-        {!decided && <p className="text-sm text-zinc-600 dark:text-zinc-300">A Lockd reviewer will decide using the accepted quote, the delivery and both sides&apos; messages.</p>}
-      </div>
+    <Panel
+      title={
+        <HStack gap="2">
+          {decided ? <Gavel size={16} /> : <Snowflake size={16} color="var(--chakra-colors-fg-error)" />}
+          {decided ? "Dispute decided" : `${formatINR(lockedPaise)} frozen · dispute open`}
+        </HStack>
+      }
+      description={decided ? undefined : "A Lockd reviewer decides using the accepted quote, the delivery and both sides' messages."}
+      borderColor={decided ? undefined : "border.error"}
+      bg={decided ? "bg.panel" : "bg.error"}
+    >
+      <Stack gap="3">
+        <Message who={`${raiser} raised it`} at={dispute.createdAt}>
+          <Text fontWeight="medium" textStyle="sm">
+            {dispute.reason}
+          </Text>
+          <Text textStyle="sm" whiteSpace="pre-wrap">
+            {dispute.details}
+          </Text>
+          {dispute.evidenceUrl && (
+            <Link href={dispute.evidenceUrl} target="_blank" rel="noreferrer" textStyle="sm" color="accent.fg" mt="1">
+              Evidence <ExternalLink size={12} />
+            </Link>
+          )}
+        </Message>
 
-      <div className="rounded-xl bg-white/70 p-3 text-sm dark:bg-zinc-900">
-        <p className="text-xs text-zinc-500">{raiser} · {fmtDate(dispute.createdAt)}</p>
-        <p className="font-medium">{dispute.reason}</p>
-        <p className="whitespace-pre-wrap">{dispute.details}</p>
-        {dispute.evidenceUrl && (
-          <a href={dispute.evidenceUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block break-all text-brand underline">Evidence ↗</a>
+        {dispute.response ? (
+          <Message who={`${other} replied`} at={dispute.respondedAt}>
+            <Text textStyle="sm" whiteSpace="pre-wrap">
+              {dispute.response}
+            </Text>
+          </Message>
+        ) : (
+          !decided && (
+            <Text textStyle="xs" color="fg.muted">
+              Waiting for {other}&apos;s reply.
+            </Text>
+          )
         )}
-      </div>
 
-      {dispute.response ? (
-        <div className="rounded-xl bg-white/70 p-3 text-sm dark:bg-zinc-900">
-          <p className="text-xs text-zinc-500">{other} replied · {dispute.respondedAt ? fmtDate(dispute.respondedAt) : ""}</p>
-          <p className="whitespace-pre-wrap">{dispute.response}</p>
-        </div>
-      ) : (
-        !decided && <p className="text-xs text-zinc-500">Waiting for {other}&apos;s reply.</p>
-      )}
+        {canReply && <RespondToDispute who={viewer as Who} />}
 
-      {canReply && <RespondToDispute who={viewer as Who} />}
-
-      {decided && (
-        <div className="rounded-xl border border-zinc-200 p-3 text-sm dark:border-zinc-800">
-          <p className="font-medium">{OUTCOME[dispute.outcome ?? ""] ?? dispute.outcome}</p>
-          <p>To {freelancerName}: <b>{formatINR(toF)}</b> · Back to {clientName}: <b>{formatINR(lockedPaise - toF)}</b></p>
-          <p className="text-zinc-500">Original files {dispute.releaseFiles ? "released to the client" : "stay with the freelancer"}.</p>
-          {dispute.resolutionNote && <p className="mt-1 whitespace-pre-wrap">Reviewer: {dispute.resolutionNote}</p>}
-        </div>
-      )}
-    </Card>
+        {decided && (
+          <Box borderWidth="1px" borderRadius="lg" p="3">
+            <Text fontWeight="semibold" textStyle="sm" mb="2">
+              {OUTCOME[dispute.outcome ?? ""] ?? dispute.outcome}
+            </Text>
+            <Facts
+              items={[
+                [`To ${freelancerName}`, formatINR(toF)],
+                [`Back to ${clientName}`, formatINR(lockedPaise - toF)],
+                ["Original files", dispute.releaseFiles ? "Released to the client" : "Stay with the freelancer"],
+              ]}
+            />
+            {dispute.resolutionNote && (
+              <Text textStyle="sm" mt="3" whiteSpace="pre-wrap" color="fg.muted">
+                Reviewer&apos;s note: {dispute.resolutionNote}
+              </Text>
+            )}
+          </Box>
+        )}
+      </Stack>
+    </Panel>
   );
 }

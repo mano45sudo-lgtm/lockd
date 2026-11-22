@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import { Provider } from "@/components/setup/provider/provider";
 import { RegisterSW } from "@/components/RegisterSW";
-import "./globals.css";
+
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Lockd",
-  description: "Quote. Lock. Invoice. Get paid for freelance work you found yourself.",
+  title: { default: "Lockd — get paid for the work you find yourself", template: "%s · Lockd" },
+  description: "Send a quote link. Your client locks the money by UPI before you start. Deliver, get approved, get paid, with the invoice done for you.",
   manifest: "/manifest.webmanifest",
   applicationName: "Lockd",
   appleWebApp: { capable: true, title: "Lockd", statusBarStyle: "default" },
@@ -18,7 +22,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f766e",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0f" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -26,11 +33,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-dvh">
-        <main className="mx-auto max-w-md px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
-          {children}
-        </main>
+    <html lang="en-IN" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <body>
+        <Provider defaultTheme="light" enableSystem={false}>{children}</Provider>
         <RegisterSW />
       </body>
     </html>

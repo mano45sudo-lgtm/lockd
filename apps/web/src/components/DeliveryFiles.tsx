@@ -1,8 +1,10 @@
 import type { DeliveryFile } from "@prisma/client";
+import { Box, Button, HStack, Stack, Text } from "@chakra-ui/react";
+import { Download, Eye, FileText, Lock } from "lucide-react";
 
 const isVideo = (f: DeliveryFile) => f.mimeType.startsWith("video/") || /\.(mp4|mov|webm|mkv|avi)$/i.test(f.originalName);
 
-const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`);
+const size = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`);
 
 /**
  * mode "freelancer": owner sees previews and originals.
@@ -12,45 +14,69 @@ const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB
 export function DeliveryFiles({ files, mode, slug }: { files: DeliveryFile[]; mode: "freelancer" | "client-locked" | "client-unlocked"; slug?: string }) {
   const q = slug ? `&slug=${encodeURIComponent(slug)}` : "";
   return (
-    <ul className="space-y-3">
+    <Stack gap="3" as="ul" listStyleType="none">
       {files.map((f) => {
         const previewUrl = f.previewKey ? `/api/files/${f.id}?v=preview${q}` : null;
         const originalUrl = `/api/files/${f.id}?v=original${q}`;
         const showOriginal = mode !== "client-locked";
+        const media =
+          previewUrl && !showOriginal && isVideo(f) ? (
+            <video src={previewUrl} controls preload="metadata" style={{ width: "100%", display: "block" }} />
+          ) : previewUrl && f.mimeType.startsWith("image/") && !showOriginal ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={previewUrl} alt={`Watermarked preview of ${f.originalName}`} style={{ width: "100%", display: "block" }} />
+          ) : showOriginal && f.mimeType.startsWith("image/") && mode === "client-unlocked" ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={originalUrl} alt={f.originalName} style={{ width: "100%", display: "block" }} />
+          ) : null;
+
         return (
-          <li key={f.id} className="space-y-2">
-            {previewUrl && !showOriginal && isVideo(f) && (
-              <video src={previewUrl} controls preload="metadata" className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800" />
+          <Box as="li" key={f.id} borderWidth="1px" borderRadius="lg" overflow="hidden" bg="bg.panel">
+            {media && (
+              <Box bg="bg.muted" borderBottomWidth="1px">
+                {media}
+              </Box>
             )}
-            {previewUrl && f.mimeType.startsWith("image/") && !showOriginal && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={previewUrl} alt={`Watermarked preview of ${f.originalName}`} className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800" />
-            )}
-            {showOriginal && f.mimeType.startsWith("image/") && mode === "client-unlocked" && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={originalUrl} alt={f.originalName} className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800" />
-            )}
-            <div className="flex items-center justify-between gap-2 text-sm">
-              <span className="min-w-0 truncate">
-                {f.originalName} <span className="text-zinc-500">· {kb(f.sizeBytes)}</span>
-              </span>
-              <span className="flex shrink-0 gap-3">
+            <Stack direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "stretch", sm: "center" }} gap={{ base: "2", sm: "3" }} px="3" py="2.5">
+              <HStack gap="2.5" minW="0">
+                <Box color="fg.muted" flexShrink="0">
+                  <FileText size={16} aria-hidden />
+                </Box>
+                <Stack gap="0" minW="0">
+                  <Text textStyle="sm" fontWeight="medium" truncate>
+                    {f.originalName}
+                  </Text>
+                  <Text textStyle="xs" color="fg.muted">
+                    {size(f.sizeBytes)}
+                    {mode === "client-locked" && (previewUrl ? " · watermarked preview" : " · no preview for this file type")}
+                  </Text>
+                </Stack>
+              </HStack>
+              <HStack gap="1.5" flexShrink="0" justify={{ base: "flex-start", sm: "flex-end" }}>
                 {previewUrl && mode !== "client-unlocked" && (
-                  <a href={previewUrl} target="_blank" rel="noreferrer" className="text-brand underline">Preview</a>
+                  <Button asChild size="xs" variant="ghost">
+                    <a href={previewUrl} target="_blank" rel="noreferrer">
+                      <Eye size={14} /> Preview
+                    </a>
+                  </Button>
                 )}
                 {showOriginal ? (
-                  <a href={originalUrl} download={f.originalName} className="font-medium text-brand underline">Download</a>
+                  <Button asChild size="xs" variant="outline">
+                    <a href={originalUrl} download={f.originalName}>
+                      <Download size={14} /> Download
+                    </a>
+                  </Button>
                 ) : (
-                  <span className="text-zinc-400">🔒 Original after approval</span>
+                  <HStack gap="1" color="fg.muted" textStyle="xs">
+                    <Lock size={12} aria-hidden />
+                    <Text>Original after approval</Text>
+                  </HStack>
                 )}
-              </span>
-            </div>
-            {mode === "client-locked" && !previewUrl && (
-              <p className="text-xs text-zinc-500">No preview for this file type. You get it as soon as you approve.</p>
-            )}
-          </li>
+              </HStack>
+            </Stack>
+          </Box>
         );
       })}
-    </ul>
+    </Stack>
   );
 }

@@ -1,12 +1,17 @@
 import type { Deal, Dispute } from "@prisma/client";
+import { HStack, Link, Stack, Text } from "@chakra-ui/react";
+import { CircleCheck, ExternalLink } from "lucide-react";
 import { getEscrow } from "@/lib/escrow";
-import { Card } from "./ui";
+import { Panel } from "./lockd/kit";
+import { Status } from "./ui/status";
 
 /** Shows where the money is held and links each escrow step to its blockchain transaction. */
 export function OnchainProof({ deal }: { deal: Deal & { dispute?: Dispute | null } }) {
   if (deal.escrowMode !== "chain") {
     return (
-      <p className="text-center text-xs text-zinc-400">Prototype escrow (simulated). Blockchain mode records every step on-chain.</p>
+      <Text textStyle="xs" color="fg.subtle">
+        Prototype escrow (simulated). In blockchain mode every step is recorded on-chain.
+      </Text>
     );
   }
   const escrow = getEscrow("chain");
@@ -23,29 +28,37 @@ export function OnchainProof({ deal }: { deal: Deal & { dispute?: Dispute | null
   ];
   const done = rows.filter(([, h]) => h);
   return (
-    <Card className="space-y-2" >
-      <p className="flex items-center gap-1.5 font-medium">
-        <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" /> Verified on-chain
-      </p>
-      <p className="text-xs text-zinc-500">
-        The money is held by the Lockd smart contract. Nobody — not the client, the freelancer or Lockd — can move it outside these rules.
-      </p>
-      <ul className="space-y-1.5 text-sm" data-testid="onchain-proof">
+    <Panel
+      title={
+        <HStack gap="2">
+          <Status value="success" size="sm" /> Verified on-chain
+        </HStack>
+      }
+      description="The money is held by the Lockd smart contract. Nobody, not the client, the freelancer or Lockd, can move it outside these rules."
+    >
+      <Stack gap="2" as="ul" listStyleType="none" data-testid="onchain-proof">
         {done.map(([label, hash]) => {
           const url = escrow.txUrl(hash!);
           const short = `${hash!.slice(0, 10)}…${hash!.slice(-6)}`;
           return (
-            <li key={label} className="flex items-center justify-between gap-3">
-              <span>✓ {label}</span>
+            <HStack as="li" key={label} justify="space-between" gap="3" textStyle="sm">
+              <HStack gap="2" minW="0">
+                <CircleCheck size={14} color="var(--chakra-colors-fg-success)" aria-hidden />
+                <Text truncate>{label}</Text>
+              </HStack>
               {url ? (
-                <a href={url} target="_blank" rel="noreferrer" className="shrink-0 font-mono text-xs text-brand underline">{short} ↗</a>
+                <Link href={url} target="_blank" rel="noreferrer" fontFamily="mono" textStyle="xs" color="accent.fg" flexShrink="0">
+                  {short} <ExternalLink size={11} />
+                </Link>
               ) : (
-                <code className="shrink-0 text-xs text-zinc-500" title={hash!}>{short}</code>
+                <Text fontFamily="mono" textStyle="xs" color="fg.muted" flexShrink="0" title={hash!}>
+                  {short}
+                </Text>
               )}
-            </li>
+            </HStack>
           );
         })}
-      </ul>
-    </Card>
+      </Stack>
+    </Panel>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button, HStack, Text } from "@chakra-ui/react";
+import { Bell, BellOff, BellRing } from "lucide-react";
 
 type State = "loading" | "unsupported" | "denied" | "off" | "on" | "working";
 
@@ -49,11 +51,23 @@ export function PushToggle({ publicKey, role, slug, label }: { publicKey: string
   }
 
   if (state === "loading" || state === "unsupported") return null;
-  if (state === "on") return <p className="text-xs text-zinc-500">🔔 Notifications on for this device.</p>;
-  if (state === "denied") return <p className="text-xs text-zinc-500">🔕 Notifications are blocked in this browser&apos;s settings.</p>;
+  if (state === "on")
+    return (
+      <HStack gap="1.5" color="fg.muted" textStyle="xs">
+        <BellRing size={13} aria-hidden />
+        <Text>Notifications on for this device</Text>
+      </HStack>
+    );
+  if (state === "denied")
+    return (
+      <HStack gap="1.5" color="fg.muted" textStyle="xs">
+        <BellOff size={13} aria-hidden />
+        <Text>Notifications are blocked in this browser</Text>
+      </HStack>
+    );
   return (
-    <button type="button" onClick={turnOn} disabled={state === "working"} className="text-sm font-medium text-brand underline disabled:opacity-50">
-      🔔 {state === "working" ? "Turning on…" : label}
-    </button>
+    <Button variant="ghost" size="xs" px="1.5" onClick={turnOn} loading={state === "working"} loadingText="Turning on…" color="fg.muted">
+      <Bell size={13} /> {label}
+    </Button>
   );
 }

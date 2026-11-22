@@ -3,7 +3,7 @@
   "short_name": "Lockd",
   "description": "Get paid for freelance work you found yourself. Clients lock the money before you start.",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
