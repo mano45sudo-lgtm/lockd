@@ -1,12 +1,12 @@
 /**
  * Demo data: one freelancer with jobs in every main state.
  * Run: pnpm --filter web db:seed   (WIPES the local database first — dev only)
- * Then sign in with demo@lockd.app.
+ * Then sign in with demo@lockd.app (freelancer) or reviewer@lockd.app (dispute reviewer).
  */
 import sharp from "sharp";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { db } from "../src/lib/db";
-import { acceptQuote, approve, createQuote, deliver, payAndLock, type NewQuoteInput } from "../src/lib/jobs";
+import { acceptQuote, approve, createQuote, deliver, getJob, payAndLock, raiseDispute, respondToDispute, type NewQuoteInput } from "../src/lib/jobs";
 
 const DAY = 86_400_000;
 const inDays = (n: number) => new Date(Date.now() + n * DAY);
@@ -40,6 +40,7 @@ async function main() {
   await db.client.deleteMany();
   await db.freelancer.deleteMany();
 
+  await db.freelancer.create({ data: { name: "Lockd Reviewer", email: "reviewer@lockd.app" } });
   const me = await db.freelancer.create({ data: { name: "Riya Sharma", email: "demo@lockd.app", upiId: "riya@okaxis" } });
   const base = (o: Partial<NewQuoteInput>): NewQuoteInput => ({
     clientName: "Client",
@@ -76,8 +77,39 @@ async function main() {
   await deliver(q4.id, me.id, [{ name: "thumbnail-1.png", type: "image/png", data: await sampleLogo("Ep. 1", "#1d4ed8") }], "", "");
   await approve(q4.publicSlug);
 
+  // 5. Milestones: stage 1 approved and released, stage 2 locked and in progress
+  const q5 = await createQuote(me.id, base({
+    clientName: "Kaveri Foods",
+    project: "Website redesign",
+    scope: "5-page website (Home, Menu, About, Order, Contact)\nMobile-first, hand-off in Figma + built in Webflow",
+    pricePaise: 3000000,
+    lockPaise: 3000000,
+    deadline: inDays(21),
+    milestones: [
+      { title: "Design (Figma)", amountPaise: 1000000 },
+      { title: "Build (Webflow)", amountPaise: 1500000 },
+      { title: "Launch & handover", amountPaise: 500000 },
+    ],
+  }));
+  await acceptQuote(q5.publicSlug);
+  await payAndLock(q5.publicSlug);
+  await deliver(q5.id, me.id, [{ name: "homepage-design.png", type: "image/png", data: await sampleLogo("Kaveri Foods", "#047857") }], "Homepage + menu page designs.", "");
+  await approve(q5.publicSlug);
+  await payAndLock(q5.publicSlug);
+
+  // 6. Dispute: delivered, client says it doesn't match the quote, freelancer replied
+  const q6 = await createQuote(me.id, base({ clientName: "Urban Threads", project: "Product photo edits (20)", scope: "Background removal + colour correction for 20 product photos\nWhite background, 2000x2000 px", pricePaise: 600000, lockPaise: 600000, deadline: inDays(2) }));
+  await acceptQuote(q6.publicSlug);
+  await payAndLock(q6.publicSlug);
+  await deliver(q6.id, me.id, [{ name: "product-01.png", type: "image/png", data: await sampleLogo("Product 01", "#334155") }], "All 20 edited photos in the attached folder.", "");
+  await raiseDispute((await getJob({ id: q6.id }))!, "CLIENT", {
+    reason: "Work not as agreed in the quote",
+    details: "Only 12 of the 20 photos were edited and the background is light grey, not white as agreed.",
+  });
+  await respondToDispute((await getJob({ id: q6.id }))!, "FREELANCER", "All 20 are in the shared folder link. The grey is a preview effect; the originals are pure white (#FFFFFF).");
+
   const jobs = await db.quote.findMany({ select: { project: true, status: true, publicSlug: true } });
-  console.log("Seeded. Sign in as demo@lockd.app");
+  console.log("Seeded. Sign in as demo@lockd.app (freelancer) or reviewer@lockd.app (reviewer)");
   for (const j of jobs) console.log(`  ${j.status.padEnd(10)} ${j.project.padEnd(28)} /q/${j.publicSlug}`);
 }
 

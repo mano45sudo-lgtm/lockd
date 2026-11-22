@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { LOCKED_STATES, PAID_OUT_STATES, formatINR, type JobState } from "@lockd/shared";
+import { formatINR } from "@lockd/shared";
 import { requireFreelancer } from "@/lib/session";
-import { listJobs } from "@/lib/jobs";
+import { listJobs, moneySummary } from "@/lib/jobs";
 import { Card, LockIcon, StatusTag, btn, fmtDate } from "@/components/ui";
 import { signOutAction } from "./actions";
+import { isReviewer } from "@/lib/review";
 
 export const dynamic = "force-dynamic";
 
@@ -11,18 +12,17 @@ export const dynamic = "force-dynamic";
 export default async function JobsPage() {
   const me = await requireFreelancer();
   const jobs = await listJobs(me.id);
-  const locked = jobs
-    .filter((j) => LOCKED_STATES.includes(j.status as JobState))
-    .reduce((s, j) => s + (j.deal?.amountPaise ?? 0), 0);
-  const earned = jobs
-    .filter((j) => PAID_OUT_STATES.includes(j.status as JobState))
-    .reduce((s, j) => s + (j.deal?.amountPaise ?? 0), 0);
+  // Summed per escrow deal, so milestone jobs count each stage correctly.
+  const totals = jobs.map(moneySummary);
+  const locked = totals.reduce((s, t) => s + t.lockedPaise, 0);
+  const earned = totals.reduce((s, t) => s + t.releasedPaise, 0);
 
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between">
         <p className="text-xl font-bold text-brand">Lockd</p>
         <form action={signOutAction} className="flex items-center gap-3 text-sm text-zinc-500">
+          {(await isReviewer()) && <Link href="/review" className="font-medium text-brand">Disputes</Link>}
           <span>{me.name}</span>
           <button className="underline">Sign out</button>
         </form>
@@ -50,6 +50,7 @@ export default async function JobsPage() {
                 <p className="truncate font-medium">{j.project}</p>
                 <p className="truncate text-sm text-zinc-500">
                   {j.client.name} · due {fmtDate(j.deadline)}
+                  {j.milestones.length > 0 && ` · milestone ${Math.min(j.currentStage + 1, j.milestones.length)}/${j.milestones.length}`}
                 </p>
               </div>
               <div className="shrink-0 text-right">

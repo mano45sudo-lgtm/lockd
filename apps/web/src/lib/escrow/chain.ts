@@ -121,7 +121,17 @@ export class ChainEscrow implements EscrowService {
     return this.send("raiseDispute", () => this.escrow.raiseDispute(onchainDealId(dealId)));
   }
 
+  /**
+   * Only the contract's arbiter can resolve. ARBITER_PRIVATE_KEY lets a separate reviewer wallet sign;
+   * if it's unset (local demos), the server wallet is also the arbiter (deploy default).
+   */
   resolveDispute(dealId: string, toFreelancerPaise: number) {
+    const key = process.env.ARBITER_PRIVATE_KEY;
+    if (key && new Wallet(key).address !== this.wallet.address) {
+      const arbiter = new Wallet(key, this.wallet.provider);
+      const escrow = new Contract(this.escrow.target, ESCROW_ABI, arbiter);
+      return this.send("resolveDispute", () => escrow.resolveDispute(onchainDealId(dealId), toFreelancerPaise));
+    }
     return this.send("resolveDispute", () => this.escrow.resolveDispute(onchainDealId(dealId), toFreelancerPaise));
   }
 

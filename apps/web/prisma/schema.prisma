@@ -51,14 +51,17 @@ model Quote {
   acceptedAt   DateTime?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
-  deal         Deal?
-  milestones   Milestone[]
+  // Stage being worked on. 0 for single-stage jobs; milestone jobs move 0 -> 1 -> ...
+  currentStage Int         @default(0)
+  deals        Deal[] // one escrow deal per stage
+  milestones   Milestone[] // empty = one stage covering the whole job
 }
 
 model Deal {
   id            String         @id @default(cuid())
-  quoteId       String         @unique
+  quoteId       String
   quote         Quote          @relation(fields: [quoteId], references: [id])
+  stageIndex    Int            @default(0) // which milestone this deal locks (0 for single-stage jobs)
   onchainId     String? // bytes32 deal id (keccak256 of this id)
   escrowMode    String         @default("mock") // "mock" or "chain": where this deal's money is held
   amountPaise   Int // amount locked in escrow
@@ -75,6 +78,8 @@ model Deal {
   files         DeliveryFile[]
   invoice       Invoice?
   dispute       Dispute?
+
+  @@unique([quoteId, stageIndex])
 }
 
 // A delivered file. The original is private until funds are released;
@@ -99,7 +104,8 @@ model Milestone {
   index       Int
   title       String
   amountPaise Int
-  state       String @default("PENDING")
+
+  @@unique([quoteId, index])
 }
 
 model Invoice {
@@ -118,13 +124,22 @@ model Invoice {
 }
 
 model Dispute {
-  id         String    @id @default(cuid())
-  dealId     String    @unique
-  deal       Deal      @relation(fields: [dealId], references: [id])
-  raisedBy   String // "FREELANCER" | "CLIENT"
-  reason     String
-  evidence   String?
-  outcome    String? // "RELEASE" | "REFUND" | "SPLIT"
-  createdAt  DateTime  @default(now())
-  resolvedAt DateTime?
+  id                String    @id @default(cuid())
+  dealId            String    @unique
+  deal              Deal      @relation(fields: [dealId], references: [id])
+  raisedBy          String // "FREELANCER" | "CLIENT"
+  reason            String // short category, e.g. "Work not as agreed"
+  details           String
+  evidenceUrl       String?
+  response          String? // the other side's reply (once)
+  respondedAt       DateTime?
+  outcome           String? // "RELEASE" | "REFUND" | "SPLIT"
+  toFreelancerPaise Int? // reviewer's decision; the rest goes back to the client
+  releaseFiles      Boolean   @default(false) // reviewer lets the client download the originals
+  resolutionNote    String?
+  resolvedBy        String? // reviewer's email
+  resolveTxHash     String?
+  freezeTxHash      String?
+  createdAt         DateTime  @default(now())
+  resolvedAt        DateTime?
 }

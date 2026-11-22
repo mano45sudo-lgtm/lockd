@@ -11,6 +11,8 @@ export interface QuoteTerms {
   lockPaise: number;
   deadline: string; // ISO date
   revisions: number;
+  /** Stages for milestone jobs, in order. Omitted for single-stage jobs (keeps old fingerprints stable). */
+  milestones?: { title: string; amountPaise: number }[];
 }
 
 /** Deterministic JSON: keys sorted, so the same terms always hash the same. */

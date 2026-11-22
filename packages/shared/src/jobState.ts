@@ -25,7 +25,8 @@ const T: Record<JobState, readonly JobState[]> = {
   VIEWED: ["ACCEPTED", "EXPIRED"],
   ACCEPTED: ["FUNDED", "EXPIRED"],
   FUNDED: ["DELIVERED", "DISPUTED"],
-  DELIVERED: ["RELEASED", "AUTO_RELEASED", "DISPUTED"],
+  // DELIVERED -> ACCEPTED: a milestone was released and the next stage is waiting to be locked.
+  DELIVERED: ["RELEASED", "AUTO_RELEASED", "DISPUTED", "ACCEPTED"],
   DISPUTED: ["RESOLVED", "REFUNDED"],
   RELEASED: [],
   AUTO_RELEASED: [],

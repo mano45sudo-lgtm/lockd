@@ -10,7 +10,7 @@ export type Preview = { data: Buffer; mimeType: string; ext: string };
 
 const PREVIEW_MAX_PX = 1200;
 
-export async function makePreview(original: Buffer, mimeType: string, label: string): Promise<Preview | null> {
+export async function makePreview(original: Buffer, mimeType: string, label: string, _fileName = ""): Promise<Preview | null> {
   try {
     if (mimeType.startsWith("image/") && mimeType !== "image/svg+xml") return await imagePreview(original, label);
     if (mimeType === "application/pdf") return await pdfPreview(original, label);

@@ -9,22 +9,54 @@ import { makePreview } from "./watermark";
  * All job state changes go through this file so the rules live in one place:
  * the state machine from @lockd/shared, the escrow calls, and the lazy timers
  * (quote expiry, 7-day auto-release).
+ *
+ * Stages: a job has one stage, or several milestones. Each stage is its own escrow deal
+ * (lock -> deliver -> approve/auto-release -> invoice). Quote.currentStage points at the stage
+ * being worked on; `job.deal` is that stage's deal (null until the stage is set up).
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const QUOTE_VALID_DAYS = 14;
-export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 const jobInclude = {
   freelancer: true,
   client: true,
-  deal: { include: { files: { orderBy: { createdAt: "asc" as const } }, invoice: true } },
+  milestones: { orderBy: { index: "asc" as const } },
+  deals: {
+    orderBy: { stageIndex: "asc" as const },
+    include: { files: { orderBy: { createdAt: "asc" as const } }, invoice: true, dispute: true },
+  },
 };
 
-export type Job = NonNullable<Awaited<ReturnType<typeof loadJob>>>;
+async function loadJob(where: { id: string } | { publicSlug: string }) {
+  const q = await db.quote.findUnique({ where: where as { id: string }, include: jobInclude });
+  if (!q) return null;
+  return { ...q, deal: q.deals.find((d) => d.stageIndex === q.currentStage) ?? null };
+}
 
-function loadJob(where: { id: string } | { publicSlug: string }) {
-  return db.quote.findUnique({ where: where as { id: string }, include: jobInclude });
+export type Job = NonNullable<Awaited<ReturnType<typeof loadJob>>>;
+export type JobDeal = Job["deals"][number];
+
+// ---------- stage helpers ----------
+
+export const isMilestoneJob = (job: Pick<Job, "milestones">) => job.milestones.length > 0;
+export const stageCount = (job: Pick<Job, "milestones">) => Math.max(1, job.milestones.length);
+export const stageAmount = (job: Pick<Job, "milestones" | "lockPaise">, i: number) =>
+  job.milestones.length ? job.milestones[i].amountPaise : job.lockPaise;
+export const stageTitle = (job: Pick<Job, "milestones" | "project">, i: number) => job.milestones[i]?.title ?? job.project;
+const isLastStage = (job: Job) => job.currentStage >= stageCount(job) - 1;
+
+/** Money currently held in escrow and money paid out to the freelancer, across all stages. */
+export function moneySummary(job: Job) {
+  let lockedPaise = 0;
+  let releasedPaise = 0;
+  for (const d of job.deals) {
+    if (d.dispute?.resolvedAt) releasedPaise += d.dispute.toFreelancerPaise ?? 0;
+    else if (d.releasedAt) releasedPaise += d.amountPaise;
+    else if (d.fundedAt) lockedPaise += d.amountPaise;
+  }
+  return { lockedPaise, releasedPaise };
 }
 
 /** Moves a quote between states, refusing illegal or concurrent transitions. */
@@ -32,6 +64,12 @@ async function transition(quoteId: string, from: JobState, to: JobState, data: R
   assertTransition(from, to);
   const res = await db.quote.updateMany({ where: { id: quoteId, status: from }, data: { status: to, ...data } });
   if (res.count !== 1) throw new Error(`Job changed state, expected ${from}`);
+}
+
+/** After a stage's money is paid out: finish the job, or move on to the next milestone. */
+async function finishStage(job: Job, finalState: "RELEASED" | "AUTO_RELEASED") {
+  if (isLastStage(job)) await transition(job.id, "DELIVERED", finalState);
+  else await transition(job.id, "DELIVERED", "ACCEPTED", { currentStage: job.currentStage + 1 });
 }
 
 /** Applies time-based rules (expiry, auto-release) whenever a job is read. */
@@ -48,8 +86,8 @@ async function applyTimers(job: Job): Promise<boolean> {
       try {
         const res = await getEscrow(job.deal.escrowMode).autoRelease(job.deal.id);
         if (!res) return false; // chain clock says not yet; try again next time
-        await transition(job.id, "DELIVERED", "AUTO_RELEASED");
         await db.deal.update({ where: { id: job.deal.id }, data: { releasedAt: new Date(), releaseTxHash: res.txHash } });
+        await finishStage(job, "AUTO_RELEASED");
         return true;
       } catch (e) {
         // Never break a page view because the chain is unreachable; the next read retries.
@@ -75,6 +113,8 @@ export async function listJobs(freelancerId: string) {
 
 // ---------- 1. Quote ----------
 
+export type MilestoneInput = { title: string; amountPaise: number };
+
 export type NewQuoteInput = {
   clientName: string;
   clientPhone?: string;
@@ -85,11 +125,22 @@ export type NewQuoteInput = {
   lockPaise: number;
   deadline: Date;
   revisions: number;
+  /** Two or more stages that add up to the price. Each stage is locked in full before it starts. */
+  milestones?: MilestoneInput[];
 };
 
 export async function createQuote(freelancerId: string, input: NewQuoteInput) {
   if (input.pricePaise <= 0) throw new Error("Price must be more than zero");
-  if (input.lockPaise <= 0 || input.lockPaise > input.pricePaise) throw new Error("Lock amount must be between 1 and the price");
+  const milestones = input.milestones ?? [];
+  if (milestones.length) {
+    if (milestones.length < 2) throw new Error("Add at least two milestones, or use a single payment");
+    if (milestones.length > 10) throw new Error("Use at most 10 milestones");
+    if (milestones.some((m) => !m.title.trim() || m.amountPaise <= 0)) throw new Error("Each milestone needs a name and an amount");
+    const sum = milestones.reduce((s, m) => s + m.amountPaise, 0);
+    if (sum !== input.pricePaise) throw new Error("Milestone amounts must add up to the price");
+  } else if (input.lockPaise <= 0 || input.lockPaise > input.pricePaise) {
+    throw new Error("Lock amount must be between 1 and the price");
+  }
   const client = await db.client.create({
     data: { name: input.clientName, phone: input.clientPhone || null, email: input.clientEmail || null },
   });
@@ -102,12 +153,14 @@ export async function createQuote(freelancerId: string, input: NewQuoteInput) {
       project: input.project,
       scope: input.scope,
       pricePaise: input.pricePaise,
-      lockPaise: input.lockPaise,
+      // Milestone jobs lock everything, one stage at a time.
+      lockPaise: milestones.length ? input.pricePaise : input.lockPaise,
       deadline: input.deadline,
       revisions: input.revisions,
       status: "SENT", // creating the link is sending it; there is no separate draft step yet
       sentAt: now,
       expiresAt: new Date(now.getTime() + QUOTE_VALID_DAYS * DAY_MS),
+      milestones: { create: milestones.map((m, index) => ({ index, title: m.title.trim(), amountPaise: m.amountPaise })) },
     },
   });
 }
@@ -118,11 +171,34 @@ export async function markViewed(job: Job) {
   if (job.status === "SENT") await transition(job.id, "SENT", "VIEWED", { viewedAt: new Date() });
 }
 
+/** Creates the escrow deal for a stage (DB row + on-chain record of the quote fingerprint). */
+async function ensureStageDeal(job: Job, stage: number, quoteHash: string): Promise<JobDeal | { id: string; escrowMode: string; amountPaise: number }> {
+  const existing = job.deals.find((d) => d.stageIndex === stage);
+  if (existing) return existing;
+  // All stages of a job use the same escrow (the one the first stage was created with).
+  const escrowMode = job.deals[0]?.escrowMode ?? currentEscrowMode();
+  const amountPaise = stageAmount(job, stage);
+  const deal = await db.deal.create({ data: { quoteId: job.id, stageIndex: stage, amountPaise, escrowMode } });
+  try {
+    const { txHash, onchainId } = await getEscrow(escrowMode).createDeal({
+      dealId: deal.id,
+      payee: job.freelancer.walletAddr,
+      amountPaise,
+      quoteHash,
+    });
+    await db.deal.update({ where: { id: deal.id }, data: { onchainId, createTxHash: txHash } });
+  } catch (e) {
+    await db.deal.delete({ where: { id: deal.id } }).catch(() => {});
+    throw e;
+  }
+  return deal;
+}
+
 export async function acceptQuote(slug: string) {
   const job = await getJob({ publicSlug: slug });
   if (!job) throw new Error("Quote not found");
   const from = job.status as JobState;
-  const acceptedAt = new Date();
+  assertTransition(from, "ACCEPTED");
   const quoteHash = quoteFingerprint({
     quoteId: job.id,
     freelancerName: job.freelancer.name,
@@ -133,36 +209,27 @@ export async function acceptQuote(slug: string) {
     lockPaise: job.lockPaise,
     deadline: job.deadline.toISOString().slice(0, 10),
     revisions: job.revisions,
+    milestones: job.milestones.length ? job.milestones.map((m) => ({ title: m.title, amountPaise: m.amountPaise })) : undefined,
   });
-  assertTransition(from, "ACCEPTED");
-
-  // Record the deal (and quote fingerprint) in escrow first; only then mark the quote accepted.
-  const escrowMode = currentEscrowMode();
-  const deal = job.deal ?? (await db.deal.create({ data: { quoteId: job.id, amountPaise: job.lockPaise, escrowMode } }));
-  try {
-    const { txHash, onchainId } = await getEscrow(deal.escrowMode).createDeal({
-      dealId: deal.id,
-      payee: job.freelancer.walletAddr,
-      amountPaise: job.lockPaise,
-      quoteHash,
-    });
-    await db.deal.update({ where: { id: deal.id }, data: { onchainId, createTxHash: txHash } });
-  } catch (e) {
-    await db.deal.delete({ where: { id: deal.id } }).catch(() => {});
-    throw e;
-  }
-  await transition(job.id, from, "ACCEPTED", { acceptedAt, quoteHash });
+  // Record the first stage (and the quote fingerprint) in escrow first; only then mark the quote accepted.
+  await ensureStageDeal(job, 0, quoteHash);
+  await transition(job.id, from, "ACCEPTED", { acceptedAt: new Date(), quoteHash });
 }
 
 // ---------- 3. Lock (simulated UPI) ----------
 
 export async function payAndLock(slug: string) {
-  const job = await getJob({ publicSlug: slug });
-  if (!job?.deal) throw new Error("Accept the quote first");
+  let job = await getJob({ publicSlug: slug });
+  if (!job?.quoteHash) throw new Error("Accept the quote first");
   assertTransition(job.status as JobState, "FUNDED");
-  const { txHash } = await getEscrow(job.deal.escrowMode).fund(job.deal.id, job.deal.amountPaise);
+  if (!job.deal) {
+    await ensureStageDeal(job, job.currentStage, job.quoteHash); // next milestone
+    job = (await getJob({ publicSlug: slug }))!;
+  }
+  const deal = job.deal!;
+  const { txHash } = await getEscrow(deal.escrowMode).fund(deal.id, deal.amountPaise);
   await transition(job.id, "ACCEPTED", "FUNDED");
-  await db.deal.update({ where: { id: job.deal.id }, data: { fundedAt: new Date(), fundTxHash: txHash } });
+  await db.deal.update({ where: { id: deal.id }, data: { fundedAt: new Date(), fundTxHash: txHash } });
 }
 
 // ---------- 4. Deliver (auto-watermark) + invoice ----------
@@ -174,25 +241,26 @@ export async function deliver(quoteId: string, freelancerId: string, files: Uplo
   if (!job?.deal || job.freelancerId !== freelancerId) throw new Error("Job not found");
   if (job.status !== "FUNDED") throw new Error("You can deliver once the money is locked");
   if (files.length === 0 && !url) throw new Error("Upload at least one file or add a link");
+  const deal = job.deal;
 
   const label = `LOCKD PREVIEW - ${job.client.name}`;
   for (const f of files) {
-    if (f.data.length > MAX_UPLOAD_BYTES) throw new Error(`${f.name} is larger than 25 MB`);
+    if (f.data.length > MAX_UPLOAD_BYTES) throw new Error(`${f.name} is larger than 50 MB`);
     const sha256 = createHash("sha256").update(f.data).digest("hex");
     const fileId = randomBytes(8).toString("hex");
     const ext = (f.name.split(".").pop() ?? "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "bin";
-    const originalKey = `deals/${job.deal.id}/original/${fileId}.${ext}`;
+    const originalKey = `deals/${deal.id}/original/${fileId}.${ext}`;
     await putFile(originalKey, f.data);
 
-    const preview = await makePreview(f.data, f.type, label);
+    const preview = await makePreview(f.data, f.type, label, f.name);
     let previewKey: string | null = null;
     if (preview) {
-      previewKey = `deals/${job.deal.id}/preview/${fileId}.${preview.ext}`;
+      previewKey = `deals/${deal.id}/preview/${fileId}.${preview.ext}`;
       await putFile(previewKey, preview.data);
     }
     await db.deliveryFile.create({
       data: {
-        dealId: job.deal.id,
+        dealId: deal.id,
         originalName: f.name,
         mimeType: f.type || "application/octet-stream",
         sizeBytes: f.data.length,
@@ -203,49 +271,137 @@ export async function deliver(quoteId: string, freelancerId: string, files: Uplo
     });
   }
 
-  const { txHash } = await getEscrow(job.deal.escrowMode).markDelivered(job.deal.id);
+  const { txHash } = await getEscrow(deal.escrowMode).markDelivered(deal.id);
   await transition(job.id, "FUNDED", "DELIVERED");
   await db.deal.update({
-    where: { id: job.deal.id },
+    where: { id: deal.id },
     data: { deliveredAt: new Date(), deliverTxHash: txHash, deliveryNote: note || null, deliveryUrl: url || null },
   });
-  await createInvoice(job);
+  await createInvoice(job, deal.id);
 }
 
-async function createInvoice(job: Job) {
+/** One invoice per stage. Single-stage jobs show any unlocked balance; milestones are fully locked. */
+async function createInvoice(job: Job, dealId: string) {
   const year = new Date().getFullYear();
   const count = await db.invoice.count({ where: { number: { startsWith: `INV-${year}-` } } });
+  const milestone = isMilestoneJob(job);
+  const amount = stageAmount(job, job.currentStage);
   await db.invoice.create({
     data: {
       number: `INV-${year}-${String(count + 1).padStart(4, "0")}`,
-      dealId: job.deal!.id,
+      dealId,
       freelancerId: job.freelancerId,
-      totalPaise: job.pricePaise,
-      lockedPaise: job.lockPaise,
-      balancePaise: job.pricePaise - job.lockPaise,
+      totalPaise: milestone ? amount : job.pricePaise,
+      lockedPaise: amount,
+      balancePaise: milestone ? 0 : job.pricePaise - job.lockPaise,
     },
   });
 }
 
 // ---------- 5. Approve -> release ----------
 
-/** Client approves. If part of the price was never locked, the client pays that balance here too. */
+/** Client approves the current stage. If part of the price was never locked, the client pays that balance here too. */
 export async function approve(slug: string) {
   const job = await getJob({ publicSlug: slug });
   if (!job?.deal?.invoice) throw new Error("Nothing to approve yet");
-  assertTransition(job.status as JobState, "RELEASED");
-  const { txHash } = await getEscrow(job.deal.escrowMode).approve(job.deal.id);
-  await transition(job.id, "DELIVERED", "RELEASED");
-  await db.deal.update({ where: { id: job.deal.id }, data: { releasedAt: new Date(), releaseTxHash: txHash } });
-  if (job.deal.invoice.balancePaise > 0) {
+  if (job.status !== "DELIVERED") throw new Error("Nothing to approve right now");
+  const deal = job.deal;
+  const { txHash } = await getEscrow(deal.escrowMode).approve(deal.id);
+  await db.deal.update({ where: { id: deal.id }, data: { releasedAt: new Date(), releaseTxHash: txHash } });
+  if (deal.invoice!.balancePaise > 0) {
     // Balance paid via (simulated) UPI at approval time.
-    await db.invoice.update({ where: { id: job.deal.invoice.id }, data: { balancePaidAt: new Date() } });
+    await db.invoice.update({ where: { id: deal.invoice!.id }, data: { balancePaidAt: new Date() } });
   }
+  await finishStage(job, "RELEASED");
 }
 
-/** Originals reach the client only once the money is paid out and any unlocked balance is paid. */
+// ---------- 6. Disputes ----------
+
+export type Party = "FREELANCER" | "CLIENT";
+export const DISPUTE_REASONS = [
+  "Work not delivered",
+  "Work not as agreed in the quote",
+  "Client is asking for work outside the scope",
+  "Other side stopped responding",
+  "Other",
+] as const;
+
+/** Either side can freeze the locked money while it's held (before or after delivery). */
+export async function raiseDispute(job: Job, by: Party, input: { reason: string; details: string; evidenceUrl?: string }) {
+  const status = job.status as JobState;
+  if (status !== "FUNDED" && status !== "DELIVERED") throw new Error("A dispute can only be raised while money is locked");
+  const deal = job.deal;
+  if (!deal) throw new Error("No locked money for this job");
+  if (deal.dispute) throw new Error("A dispute is already open");
+  if (!input.details.trim()) throw new Error("Explain what went wrong");
+  if (input.evidenceUrl && !/^https?:\/\//i.test(input.evidenceUrl)) throw new Error("Evidence links must start with http:// or https://");
+
+  const { txHash } = await getEscrow(deal.escrowMode).raiseDispute(deal.id);
+  await transition(job.id, status, "DISPUTED");
+  await db.dispute.create({
+    data: {
+      dealId: deal.id,
+      raisedBy: by,
+      reason: input.reason || "Other",
+      details: input.details.trim(),
+      evidenceUrl: input.evidenceUrl || null,
+      freezeTxHash: txHash,
+    },
+  });
+}
+
+/** The other side gets one reply before the reviewer decides. */
+export async function respondToDispute(job: Job, by: Party, response: string) {
+  const dispute = job.deal?.dispute;
+  if (job.status !== "DISPUTED" || !dispute || dispute.resolvedAt) throw new Error("There is no open dispute");
+  if (dispute.raisedBy === by) throw new Error("Only the other side can reply");
+  if (dispute.response) throw new Error("A reply was already sent");
+  if (!response.trim()) throw new Error("Write a reply");
+  await db.dispute.update({ where: { id: dispute.id }, data: { response: response.trim(), respondedAt: new Date() } });
+}
+
+/** Reviewer's decision: pay the freelancer 0..locked amount; the rest goes back to the client. Ends the job. */
+export async function resolveDispute(
+  disputeId: string,
+  reviewerEmail: string,
+  input: { toFreelancerPaise: number; releaseFiles: boolean; note: string },
+) {
+  const d = await db.dispute.findUnique({ where: { id: disputeId }, include: { deal: true } });
+  if (!d || d.resolvedAt) throw new Error("This dispute is already closed");
+  const job = await getJob({ id: d.deal.quoteId });
+  if (!job || job.status !== "DISPUTED") throw new Error("Job is not in dispute");
+  const to = Math.round(input.toFreelancerPaise);
+  if (!(to >= 0 && to <= d.deal.amountPaise)) throw new Error("Amount must be between ₹0 and the locked amount");
+  if (!input.note.trim()) throw new Error("Write a short reason for the decision");
+
+  const { txHash } = await getEscrow(d.deal.escrowMode).resolveDispute(d.deal.id, to);
+  const outcome = to === d.deal.amountPaise ? "RELEASE" : to === 0 ? "REFUND" : "SPLIT";
+  await db.dispute.update({
+    where: { id: d.id },
+    data: {
+      outcome,
+      toFreelancerPaise: to,
+      releaseFiles: input.releaseFiles,
+      resolutionNote: input.note.trim(),
+      resolvedBy: reviewerEmail,
+      resolveTxHash: txHash,
+      resolvedAt: new Date(),
+    },
+  });
+  if (to > 0) await db.deal.update({ where: { id: d.deal.id }, data: { releasedAt: new Date(), releaseTxHash: txHash } });
+  await transition(job.id, "DISPUTED", to > 0 ? "RESOLVED" : "REFUNDED");
+}
+
+// ---------- access to original files ----------
+
+/** Whether the client may download a stage's original files. */
+export function dealFilesUnlocked(deal: JobDeal) {
+  if (deal.dispute) return !!deal.dispute.resolvedAt && deal.dispute.releaseFiles;
+  const inv = deal.invoice;
+  return !!deal.releasedAt && !!inv && (inv.balancePaise === 0 || inv.balancePaidAt !== null);
+}
+
+/** Originals of the current stage. */
 export function originalsUnlocked(job: Job) {
-  const paidOut = job.status === "RELEASED" || job.status === "AUTO_RELEASED" || job.status === "RESOLVED";
-  const inv = job.deal?.invoice;
-  return paidOut && !!inv && (inv.balancePaise === 0 || inv.balancePaidAt !== null);
+  return job.deal ? dealFilesUnlocked(job.deal) : false;
 }

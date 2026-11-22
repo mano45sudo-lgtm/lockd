@@ -20,3 +20,19 @@ test("ghosting rule", () => {
   assert.deepEqual(adviseLock(800000, 400000), { kind: "partial-warning", unprotected: 400000 });
   assert.equal(feeFor(800000), 12000);
 });
+
+test("milestones: delivered stage can move to the next stage; disputes resolve or refund", () => {
+  assert.ok(canTransition("DELIVERED", "ACCEPTED"));
+  assert.ok(canTransition("FUNDED", "DISPUTED"));
+  assert.ok(canTransition("DISPUTED", "RESOLVED"));
+  assert.ok(canTransition("DISPUTED", "REFUNDED"));
+  assert.ok(!canTransition("DISPUTED", "RELEASED"));
+});
+
+test("fingerprint covers milestones but is unchanged for single-stage quotes", () => {
+  const base = { quoteId: "q1", freelancerName: "A", clientName: "B", project: "App", scope: "s", pricePaise: 3000000, lockPaise: 3000000, deadline: "2027-01-10", revisions: 2 };
+  assert.equal(quoteFingerprint(base), quoteFingerprint({ ...base, milestones: undefined }));
+  const a = quoteFingerprint({ ...base, milestones: [{ title: "Design", amountPaise: 1000000 }, { title: "Build", amountPaise: 2000000 }] });
+  const b = quoteFingerprint({ ...base, milestones: [{ title: "Design", amountPaise: 1500000 }, { title: "Build", amountPaise: 1500000 }] });
+  assert.notEqual(a, b);
+});
