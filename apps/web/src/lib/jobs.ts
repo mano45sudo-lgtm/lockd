@@ -405,3 +405,22 @@ export function dealFilesUnlocked(deal: JobDeal) {
 export function originalsUnlocked(job: Job) {
   return job.deal ? dealFilesUnlocked(job.deal) : false;
 }
+
+// ---------- scheduled timers ----------
+
+/**
+ * Applies quote expiry and the 7-day auto-release to every job that could need it, without anyone
+ * opening the job. Called by the in-process scheduler (instrumentation.ts) and /api/cron/auto-release.
+ */
+export async function runTimers() {
+  const candidates = await db.quote.findMany({
+    where: { status: { in: ["SENT", "VIEWED", "DELIVERED"] } },
+    select: { id: true, status: true },
+  });
+  let changed = 0;
+  for (const c of candidates) {
+    const job = await getJob({ id: c.id });
+    if (job && job.status !== c.status) changed++;
+  }
+  return { checked: candidates.length, changed };
+}
