@@ -15,7 +15,7 @@ export function DeliverForm({ quoteId, clientName }: { quoteId: string; clientNa
           <label className={labelCls} htmlFor="files">Files</label>
           <input id="files" name="files" type="file" multiple className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-900 file:px-3 file:py-2 file:text-white dark:file:bg-white dark:file:text-zinc-900" />
           <p className="mt-1 text-xs text-zinc-500">
-            🛡️ Auto-watermark is always on. {clientName} sees a watermarked preview of images and PDFs, and gets the originals only after the money is released. Max 25 MB per file.
+            🛡️ Auto-watermark is always on. {clientName} sees watermarked previews of images, PDFs, Word documents and videos, and gets the originals only after the money is released. Max 50 MB per file.
           </p>
         </div>
         <div>

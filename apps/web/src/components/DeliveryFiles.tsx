@@ -1,5 +1,7 @@
 import type { DeliveryFile } from "@prisma/client";
 
+const isVideo = (f: DeliveryFile) => f.mimeType.startsWith("video/") || /\.(mp4|mov|webm|mkv|avi)$/i.test(f.originalName);
+
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`);
 
 /**
@@ -17,6 +19,9 @@ export function DeliveryFiles({ files, mode, slug }: { files: DeliveryFile[]; mo
         const showOriginal = mode !== "client-locked";
         return (
           <li key={f.id} className="space-y-2">
+            {previewUrl && !showOriginal && isVideo(f) && (
+              <video src={previewUrl} controls preload="metadata" className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800" />
+            )}
             {previewUrl && f.mimeType.startsWith("image/") && !showOriginal && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={previewUrl} alt={`Watermarked preview of ${f.originalName}`} className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800" />
