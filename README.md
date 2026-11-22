@@ -18,46 +18,54 @@ is released, the original files unlock and an invoice is generated.
 | 0 · Repo & foundations | ✅ Done |
 | 1 · Clickable prototype (off-chain, mock escrow) | ✅ Done — 22 Nov 2026 |
 | 2 · Real smart-contract escrow | ✅ Done on a local chain — 22 Nov 2026. Polygon Amoy deploy waiting on a funded testnet wallet ([#13](https://github.com/mano45sudo-lgtm/lockd/issues/13)) |
-| 3 · Disputes, milestones, more watermark types | Next |
-| 4 · Demo hardening (deploy, PWA, notifications) | Planned |
+| 3 · Disputes, reviewer, milestones, video/Word previews | ✅ Done — 22 Nov 2026 |
+| 4 · Demo hardening (deploy, PWA, notifications) | Next |
 
 ## What the prototype does
 
 **Freelancer (app)**
 1. Sign in with name + email (prototype: no password).
-2. **New quote:** client, scope, price, deadline, revisions, lock amount. Live hints warn when part of the price isn't locked.
+2. **New quote:** client, scope, price, deadline, revisions, and either **one payment** (with a lock amount; hints warn when part isn't locked) or **milestones** (2–10 stages that add up to the price).
 3. Share the client link (copy or WhatsApp). See when the client opens it.
 4. **Jobs** dashboard: total locked, released so far, each job's status.
-5. When the money is **Locked**, upload the work. **Auto-watermark is always on.**
-6. The invoice is created automatically from the quote. Quote and invoice download as PDFs.
+5. When the money is **Locked**, upload the work. **Auto-watermark is always on** for images, PDFs, Word documents and videos.
+6. The invoice is created automatically from the quote (one per milestone). Quote and invoice download as PDFs.
+7. Something wrong? **Raise a dispute** — the money freezes until a reviewer decides.
 
 **Client (link, no login)**
 1. Read the quote and why locking is safe ("held, not sent").
 2. **Accept** — the quote is fingerprinted (SHA-256) so it can't be changed later.
-3. **Lock** the amount with UPI (simulated).
+3. **Lock** the amount with UPI (simulated). For milestones: lock one stage at a time; the next stage is locked only after the previous one is approved.
 4. See a **watermarked preview** of the delivery and the invoice.
 5. **Approve** (and pay any unlocked balance) → payment released → **original files unlock**.
 6. If the client does nothing for 7 days after delivery, the locked amount is released automatically.
+7. Either side can **raise a dispute** while money is locked; the other side can reply once.
+
+**Reviewer** (sign in as an email listed in `ARBITER_EMAILS`, demo: **reviewer@lockd.app**)
+- `/review` lists open disputes. Each shows the accepted quote and fingerprint, the delivery (originals and their fingerprints), both sides' messages and the on-chain record.
+- Decide: release all, refund all, or split — and whether the client gets the original files. The decision pays out from escrow immediately.
 
 **On-chain escrow (blockchain mode)**
 - The money is held by the `LockdEscrow` smart contract, not by Lockd or either side.
 - The quote fingerprint, lock, delivery and release are each recorded on-chain and shown as **Verified on-chain** (with explorer links on Amoy), also in the invoice PDF.
 - Users never see crypto or need a wallet: Lockd's server wallet sends the transactions. After the (simulated) UPI payment it mints the same amount of a demo rupee token (`MockINR`) and locks it.
-- Disputes freeze the money in the contract; only the appointed arbiter can split it (screens come in Phase 3).
+- Each milestone is its own on-chain deal, so the contract never holds more than one stage per job.
+- Disputes freeze the money in the contract; only the appointed arbiter key can release, refund or split it.
 
-Not built yet: real UPI, dispute screens, milestones, video/Word previews.
+Not built yet: real UPI, real sign-in, deployment, notifications.
 
 ## Repo layout
 
 ```
 apps/web/                Next.js PWA – freelancer app + public client link
   prisma/schema.prisma     Freelancer, Client, Quote, Deal, DeliveryFile, Milestone, Invoice, Dispute
-  prisma/seed.ts           Demo data
-  src/lib/jobs.ts          All job rules: quote → accept → lock → deliver → approve, timers
-  src/lib/watermark.ts     Auto-watermark previews (images: sharp, PDFs: pdf-lib)
+  prisma/seed.ts           Demo data (freelancer + reviewer, jobs in every state)
+  src/lib/jobs.ts          All job rules: quote → accept → lock → deliver → approve, milestones, disputes, timers
+  src/lib/watermark.ts     Auto-watermark previews (images, PDFs, Word .docx, video)
+  src/lib/review.ts        Dispute reviewers
   src/lib/pdf.ts           Quote + invoice PDFs
   src/lib/escrow/          EscrowService interface, MockEscrow, ChainEscrow (server wallet → contract)
-  src/app/                 Screens (/, /quotes/new, /jobs/[id], /q/[slug]) and API routes
+  src/app/                 Screens (/, /quotes/new, /jobs/[id], /q/[slug], /review) and API routes
 packages/contracts/      Hardhat – LockdEscrow.sol, MockINR.sol, 15 tests, deploy + fast-forward scripts
 packages/shared/         Job state machine, money (paise), quote fingerprint, ghosting rule
 docs/                    Brief, phases, architecture
@@ -77,7 +85,7 @@ pnpm --filter web db:seed      # demo data (wipes the local DB)
 pnpm dev                       # http://localhost:3000
 ```
 
-Sign in with **demo@lockd.app** to see the demo jobs. To try the client side, open a job's link
+Sign in with **demo@lockd.app** to see the demo jobs (including a milestone job and an open dispute), or **reviewer@lockd.app** to decide disputes. To try the client side, open a job's link
 in a private window (or sign out), so you're not recognised as the freelancer.
 
 This runs in **mock mode** (no blockchain). To run with the real contract:

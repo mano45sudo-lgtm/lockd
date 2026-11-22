@@ -69,13 +69,24 @@ operator approves on the client's behalf (the client's tap in the app is the aut
 released money goes to a Lockd payout address unless the freelancer has a wallet; auto-release still
 needs someone to open the job (Phase 4: scheduled job).
 
-## Phase 3 — Disputes & the ghosting rule (target: 31 Dec)
+## Phase 3 — Disputes & the ghosting rule ✅ (22 Nov 2026)
 
-- [ ] Dispute button (either side) → freeze funds; evidence text/link (contract support done in Phase 2)
-- [ ] Arbiter page (appointed reviewer) → release / refund / split (contract support done in Phase 2)
+- [x] **Disputes:** either side can raise one while money is locked (before or after delivery) with a reason, details and an evidence link. The money freezes on-chain and auto-release stops; delivery is blocked. The other side can reply once.
+- [x] **Reviewer page** (`/review`, emails in `ARBITER_EMAILS`): the accepted quote and fingerprint, the delivery (originals + SHA-256), both sides' messages, on-chain proof and timeline. Decide release / refund / split (fee only on the freelancer's share) and whether the client gets the originals. Paid out on-chain by the arbiter key.
 - [x] Partial-lock warning ("₹4,000 is not protected") — done in Phase 1
-- [ ] Milestones for jobs over ~₹10,000 (lock one stage at a time)
-- [ ] Watermarked previews for video (ffmpeg) and Word documents (convert to PDF)
+- [x] **Milestones:** "One payment" or 2–10 milestones that must add up to the price; the fingerprint covers the stages. Each stage is its own escrow deal (lock → deliver → approve/auto-release → invoice), so the client never has more than one stage at risk.
+- [x] **Watermarked previews** for video (480p, watermark burned in, ffmpeg) and Word `.docx` (text laid out into a watermarked PDF). Upload limit 50 MB per file.
+
+Verified end to end on a local chain through the browser: a two-milestone job (Word file, then video)
+locked, delivered, approved and released stage by stage; a client-raised dispute with the
+freelancer's reply; two reviewer decisions (split, full release with files). Database and contract
+agree on all 8 deals; the contract balance equals the locked deals; client file access was checked
+per stage with no login.
+
+**Known limits:** a dispute ends the job (later milestones are not offered); reviewers are a
+prototype email list, not a role with its own login; the Word preview keeps text only (no layout or
+images); `.doc` (old Word) and other types still have no preview (hidden until release); videos over
+~3 minutes of processing get no preview.
 
 ## Phase 4 — Demo hardening (target: 8 Jan)
 

@@ -31,6 +31,9 @@
 | Deal remembers its escrow mode | `Deal.escrowMode` is set at acceptance; switching `ESCROW_MODE` affects only new deals. |
 | Contract clock decides auto-release | The app asks `releasableAt` and the latest block time before calling `autoRelease`; a page view never fails because of the chain. |
 | Operator-only writes, arbiter-only resolution | The server wallet can create, fund, deliver, approve and freeze deals, but can only ever pay the deal's fixed payee/payer/fee recipient, and cannot resolve disputes. |
+| One escrow deal per stage | Milestone jobs have a `Deal` per stage (`stageIndex`); `Quote.currentStage` points at the active one and `job.deal` is that stage's deal. Each stage locks, delivers, releases and invoices on its own. |
+| Disputes end the job | A dispute freezes the current stage's deal; the reviewer's decision (`resolveDispute`) pays out and closes the job. File access after a dispute follows the reviewer's "release files" choice. |
+| Previews by type | Images (sharp), PDFs (pdf-lib), Word `.docx` (mammoth text → PDF), video (ffmpeg 480p with burned-in tile). Anything else stays hidden until release. |
 | Always-on auto-watermark | Every delivery: original stored privately + SHA-256 recorded; images/PDFs get a watermarked preview (`lib/watermark.ts`). The client sees previews; originals unlock only after release. |
 | Link = client access | The client link's random slug is the client's key (no login). File and invoice routes check: owner cookie, or matching slug, plus job state. |
 | Private file storage behind routes | `lib/storage.ts` (local disk now, S3/R2 later). Files are never served directly. |
@@ -46,6 +49,8 @@
 | Escrow contract + tests | `packages/contracts/contracts/LockdEscrow.sol`, `packages/contracts/test/LockdEscrow.test.ts` |
 | App ↔ contract | `apps/web/src/lib/escrow/chain.ts` (ChainEscrow), `mock.ts`, `index.ts` |
 | On-chain proof UI | `apps/web/src/components/OnchainProof.tsx` |
+| Disputes + reviewer | `apps/web/src/components/Dispute*.tsx`, `apps/web/src/app/review/`, `apps/web/src/lib/review.ts` |
+| Milestones list | `apps/web/src/components/Stages.tsx` |
 | Files / PDFs | `app/api/files/[id]`, `app/api/invoices/[id]/pdf`, `app/api/quotes/[slug]/pdf`, `lib/pdf.ts` |
 
 ## Job states
