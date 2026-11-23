@@ -149,9 +149,6 @@ export function WaitlistForm({ utm }: { utm: { source: string; medium: string; c
           <Button type="submit" colorPalette="accent" variant="solid" size="lg" borderRadius="full" px="6" loading={pending} loadingText="Saving your spot…">
             Join the waitlist <ArrowRight size={16} />
           </Button>
-          <Text textStyle="sm" color={INK} opacity={0.5}>
-            Free to join · 1.5% only when you get paid
-          </Text>
         </Flex>
       </Stack>
     </form>

@@ -54,6 +54,9 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Pro
           <Text fontSize={{ base: "lg", md: "1.3rem" }} lineHeight="1.65" color={INK} opacity={0.72} letterSpacing="-0.01em">
             Send a <span style={{ whiteSpace: "nowrap" }}><LinkIcon /><CrayonWord ink="teal" seed={2}>quote link</CrayonWord></span> on WhatsApp. Your client locks the payment by <span style={{ whiteSpace: "nowrap" }}><PhoneIcon /><QrIcon /><CrayonWord ink="indigo" seed={3}>UPI</CrayonWord></span> before you start. You deliver, they approve, and it&apos;s yours, with the invoice already made. If they go quiet, it&apos;s released to you after <span style={{ whiteSpace: "nowrap" }}><CalendarIcon /><CrayonWord ink="pink" seed={4}>7 days</CrayonWord></span> anyway.
           </Text>
+          <Text textStyle="sm" color={INK} opacity={0.5} mt={{ base: "-4", md: "-5" }}>
+            Free to join · 1.5% only when you get paid
+          </Text>
           <Stack gap="4" pt="2">
             <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="600" letterSpacing="-0.02em">
               Lockd opens soon. Get early access.
