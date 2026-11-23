@@ -6,18 +6,12 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Lockd — get paid for the work you find yourself", template: "%s · Lockd" },
-  description: "Send a quote link. Your client locks the money by UPI before you start. Deliver, get approved, get paid, with the invoice done for you.",
+  title: { default: "Lockd · Join the waitlist", template: "%s · Lockd" },
+  description: "Escrow for freelancers in India: your client locks the payment by UPI before you start, and it’s released when the work is approved. Join the Lockd waitlist.",
   manifest: "/manifest.webmanifest",
   applicationName: "Lockd",
   appleWebApp: { capable: true, title: "Lockd", statusBarStyle: "default" },
-  icons: {
-    icon: [
-      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/icon.svg", type: "image/svg+xml" },
-    ],
-    apple: "/icons/apple-touch-icon.png",
-  },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }], apple: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {

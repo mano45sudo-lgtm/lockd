@@ -3,7 +3,7 @@
 Every signup on the waitlist page becomes one row in a Google Sheet. Download it any time as
 Excel: **File → Download → Microsoft Excel (.xlsx)**.
 
-Columns: submitted at (UTC), name, email, WhatsApp, "I am a", kind of work, UTM source / medium /
+Columns: submitted at (UTC), name, email, "I am a", "What would make Lockd better", UTM source / medium /
 campaign, the page they came from, country, city, device. One row per email: if someone signs up
 twice, they're told their existing place in line and no duplicate row is added.
 

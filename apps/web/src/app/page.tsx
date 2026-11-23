@@ -4,7 +4,7 @@ import { crayon, land } from "@/components/landing/fonts";
 import "@/components/landing/landing.css";
 import { WaitlistForm } from "./waitlist/WaitlistForm";
 
-export const metadata = { title: { absolute: "Lockd — get paid for the work you find yourself" } };
+export const metadata = { title: { absolute: "Lockd · Join the waitlist" } };
 
 const INK = "#1a1a1f";
 const FONT = "var(--font-land), system-ui, sans-serif";

@@ -1,10 +1,10 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Box, Button, Flex, Input, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Input, Stack, Text, Textarea } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
 import { joinWaitlist, type WaitlistState } from "./actions";
-import { ROLES, WORK } from "./options";
+import { ROLES } from "./options";
 import { CrayonWord, LockDoodle } from "@/components/landing/Marker";
 
 const INK = "#1a1a1f";
@@ -58,7 +58,6 @@ function FieldError({ msg }: { msg?: string }) {
 export function WaitlistForm({ utm }: { utm: { source: string; medium: string; campaign: string } }) {
   const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, { status: "idle" });
   const [role, setRole] = useState("");
-  const [work, setWork] = useState<string[]>([]);
   const [openedAt, setOpenedAt] = useState(0);
   const [ref, setRef] = useState("");
 
@@ -83,7 +82,6 @@ export function WaitlistForm({ utm }: { utm: { source: string; medium: string; c
   }
 
   const err = state.status === "error" ? state : null;
-  const showWork = role === "Freelancer" || role === "Agency / studio";
 
   return (
     <form action={action} noValidate>
@@ -100,7 +98,6 @@ export function WaitlistForm({ utm }: { utm: { source: string; medium: string; c
           </label>
         </Box>
 
-        <Stack gap="3">
         <Flex gap="3" direction={{ base: "column", sm: "row" }}>
           <Box flex="1">
             <Input name="name" placeholder="Your name" autoComplete="name" aria-label="Your name" aria-invalid={!!err?.fields?.name} {...inputStyle} />
@@ -112,11 +109,6 @@ export function WaitlistForm({ utm }: { utm: { source: string; medium: string; c
           </Box>
         </Flex>
 
-        <Box>
-          <Input name="whatsapp" type="tel" inputMode="tel" placeholder="WhatsApp number (optional)" autoComplete="tel" aria-label="WhatsApp number, optional" {...inputStyle} />
-          <FieldError msg={err?.fields?.whatsapp} />
-        </Box>
-        </Stack>
 
         <Box role="radiogroup" aria-label="I am a">
           <Text fontSize="sm" fontWeight="medium" color={INK} opacity={0.7} mb="2.5">
@@ -130,25 +122,22 @@ export function WaitlistForm({ utm }: { utm: { source: string; medium: string; c
           <FieldError msg={err?.fields?.role} />
         </Box>
 
-        {showWork && (
-          <Box role="group" aria-label="What kind of work do you do?">
-            <Text fontSize="sm" fontWeight="medium" color={INK} opacity={0.7} mb="2.5">
-              What kind of work? <Text as="span" opacity={0.7}>(pick any)</Text>
-            </Text>
-            <Flex gap="2" wrap="wrap">
-              {WORK.map((w) => (
-                <Pill
-                  key={w}
-                  type="checkbox"
-                  name="work"
-                  value={w}
-                  checked={work.includes(w)}
-                  onChange={() => setWork((cur) => (cur.includes(w) ? cur.filter((x) => x !== w) : [...cur, w]))}
-                />
-              ))}
-            </Flex>
-          </Box>
-        )}
+        <Box>
+          <Text asChild display="block" fontSize="sm" fontWeight="medium" color={INK} opacity={0.7} mb="2.5">
+            <label htmlFor="better">What would make Lockd better for you as a freelancer?</label>
+          </Text>
+          <Textarea
+            id="better"
+            name="better"
+            rows={3}
+            maxLength={600}
+            placeholder="E.g. clients who ghost after delivery, chasing invoices, getting paid in advance…"
+            resize="vertical"
+            {...inputStyle}
+            h="auto"
+            py="3"
+          />
+        </Box>
 
         {err && !err.fields && (
           <Text fontSize="sm" color="#c2185b" role="alert">

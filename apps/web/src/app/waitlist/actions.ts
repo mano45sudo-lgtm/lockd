@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { ROLES, WORK } from "./options";
+import { ROLES } from "./options";
 
 export type WaitlistState =
   | { status: "idle" }
@@ -10,7 +10,6 @@ export type WaitlistState =
 
 const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE = /^[+\d][\d\s-]{6,16}$/;
 
 /**
  * Records a waitlist signup as a row in the Lockd waitlist Google Sheet
@@ -24,14 +23,12 @@ export async function joinWaitlist(_prev: WaitlistState, fd: FormData): Promise<
 
   const name = clean(fd.get("name"), 80);
   const email = clean(fd.get("email"), 120).toLowerCase();
-  const whatsapp = clean(fd.get("whatsapp"), 20);
   const role = clean(fd.get("role"), 60);
-  const work = fd.getAll("work").map((w) => clean(w, 40)).filter((w) => (WORK as readonly string[]).includes(w));
+  const better = clean(fd.get("better"), 600);
 
   const fields: Record<string, string> = {};
   if (!name) fields.name = "Tell us your name.";
   if (!EMAIL.test(email)) fields.email = "Enter a valid email.";
-  if (whatsapp && !PHONE.test(whatsapp)) fields.whatsapp = "Enter a valid phone number, or leave it empty.";
   if (!(ROLES as readonly string[]).includes(role)) fields.role = "Pick one.";
   if (Object.keys(fields).length) return { status: "error", message: "A couple of things need fixing.", fields };
 
@@ -40,9 +37,8 @@ export async function joinWaitlist(_prev: WaitlistState, fd: FormData): Promise<
     submittedAt: new Date().toISOString(),
     name,
     email,
-    whatsapp,
     role,
-    work: work.join(", "),
+    better,
     utmSource: clean(fd.get("utm_source"), 80),
     utmMedium: clean(fd.get("utm_medium"), 80),
     utmCampaign: clean(fd.get("utm_campaign"), 80),

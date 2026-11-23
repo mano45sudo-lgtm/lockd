@@ -10,7 +10,7 @@
 const SECRET = "CHANGE-ME-to-a-long-random-string";
 const SHEET_NAME = "Waitlist";
 const HEADERS = [
-  "Submitted at (UTC)", "Name", "Email", "WhatsApp", "I am a", "Work",
+  "Submitted at (UTC)", "Name", "Email", "I am a", "What would make Lockd better",
   "UTM source", "UTM medium", "UTM campaign", "Came from", "Country", "City", "Device",
 ];
 
@@ -39,7 +39,7 @@ function doPost(e) {
 
     sheet.appendRow([
       r.submittedAt ? new Date(r.submittedAt) : new Date(),
-      r.name || "", email, r.whatsapp ? "'" + r.whatsapp : "", r.role || "", r.work || "",
+      r.name || "", email, r.role || "", r.better || "",
       r.utmSource || "", r.utmMedium || "", r.utmCampaign || "", r.referrer || "",
       r.country || "", r.city || "", r.device || "",
     ]);

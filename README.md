@@ -15,7 +15,7 @@ auto-releases after 7 days), and the invoice is made for you.
 
 - Page: `apps/web/src/app/page.tsx`, form + server action in `apps/web/src/app/waitlist/`.
 - Each signup is written as a row in a Google Sheet (download as Excel any time):
-  time, name, email, WhatsApp, "I am a", kind of work, UTM source/medium/campaign, the page they came
+  time, name, email, "I am a", what would make Lockd better, UTM source/medium/campaign, the page they came
   from, country, city, device. One row per email. Setup: [`docs/waitlist/SETUP.md`](docs/waitlist/SETUP.md).
 - Spam protection: a hidden trap field and a minimum time on the page.
 

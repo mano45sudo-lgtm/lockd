@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Lockd mark: a hand-drawn padlock on a soft lilac tile. -->
+  <path d="M10 6 C 26 4, 40 4, 55 6 C 59 7, 60 10, 60 14 C 61 28, 61 40, 59 54 C 58 58, 55 59, 51 59 C 37 61, 24 61, 11 59 C 7 58, 5 55, 5 51 C 3 38, 3 25, 5 12 C 6 8, 7 7, 10 6 Z" fill="#efedff"/>
+  <path d="M22 30 C 20 18, 25 11, 32.5 11 C 40.5 11.5, 44 18, 42.5 30" fill="none" stroke="#4f46e5" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M14.5 29.5 C 25 27.5, 40 27.5, 50 29.8 C 51.5 37, 51 45, 48.6 51.5 C 38 53.4, 26 53.3, 16.2 51.3 C 13.6 44.5, 13.2 37, 14.5 29.5 Z" fill="#b4b0f7" stroke="#4f46e5" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M19 34 L 27 31.5 M18.5 41 L 34 34.5 M20 47 L 42 37.5 M30 49 L 46 41.5" stroke="#4f46e5" stroke-width="1.6" stroke-linecap="round" opacity="0.35"/>
+  <path d="M32.3 36.2 C 29.6 36.2, 29.5 40.6, 32.2 40.6 M32.2 40.6 L 32.4 45.4" fill="none" stroke="#4f46e5" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
