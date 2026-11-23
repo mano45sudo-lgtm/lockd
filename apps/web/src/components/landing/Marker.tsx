@@ -28,6 +28,14 @@ export function MarkerDefs() {
           <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.65" result="holes" />
           <feComposite in="wobbly" in2="holes" operator="in" />
         </filter>
+        {/* Same wax, tuned for lettering: a smaller wobble and finer grain so words stay readable. */}
+        <filter id="wax-text" x="-5%" y="-20%" width="110%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="13" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="27" result="grain" />
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.9 1.75" result="holes" />
+          <feComposite in="wobbly" in2="holes" operator="in" />
+        </filter>
       </defs>
     </svg>
   );
@@ -153,5 +161,14 @@ export function HeartDoodle({ width = 80 }: { width?: number }) {
       <S ink="pink" d={heart} w={4.4} />
       <S ink="teal" d="M56 8 L 58 18 M51 13 L 63 13" w={3.6} />
     </svg>
+  );
+}
+
+/** Words written in oil pastel: the letters themselves get waxy, broken, slightly wobbly edges. */
+export function CrayonWord({ children, ink = "indigo" }: { children: React.ReactNode; ink?: Ink; seed?: number }) {
+  return (
+    <span style={{ color: C[ink], filter: "url(#wax-text)", WebkitTextStroke: `0.6px ${C[ink]}`, paddingInline: "0.04em" }}>
+      {children}
+    </span>
   );
 }
