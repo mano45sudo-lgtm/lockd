@@ -1,20 +1,8 @@
 packages:
   - "apps/*"
-  - "packages/*"
 
-allowBuilds:
-  '@prisma/client': set this to true or false
-  '@prisma/engines': set this to true or false
-  keccak: set this to true or false
-  prisma: set this to true or false
-  secp256k1: set this to true or false
-
-# Packages allowed to run install scripts (Prisma engines, native crypto for Hardhat).
+# Packages allowed to run install scripts (Next/Cloudflare build tooling).
 onlyBuiltDependencies:
-  - "@prisma/client"
-  - "@prisma/engines"
-  - prisma
-  - keccak
-  - secp256k1
   - esbuild
-  - ffmpeg-static
+  - sharp
+  - workerd

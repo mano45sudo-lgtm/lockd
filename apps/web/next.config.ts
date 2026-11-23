@@ -1,11 +1,15 @@
 import type { NextConfig } from "next";
 
+// The product (dashboard, quotes, client links, reviewer) lives on the `product` branch.
+// On main, every old product URL goes back to the waitlist.
+const PRODUCT_PATHS = ["/app", "/jobs", "/quotes", "/q", "/review", "/signin", "/demo", "/api/files", "/api/invoices", "/api/quotes", "/api/push", "/api/cron"];
+
 const nextConfig: NextConfig = {
-  transpilePackages: ["@lockd/shared"],
-  serverExternalPackages: ["sharp", "ffmpeg-static", "mammoth"],
-  experimental: {
-    // Deliveries are uploaded through a server action (50 MB per file, a few files per delivery).
-    serverActions: { bodySizeLimit: "150mb" },
+  async redirects() {
+    return PRODUCT_PATHS.flatMap((p) => [
+      { source: p, destination: "/", permanent: false },
+      { source: `${p}/:path*`, destination: "/", permanent: false },
+    ]);
   },
 };
 

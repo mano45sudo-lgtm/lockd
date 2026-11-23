@@ -1,19 +1,20 @@
-import NextLink from "next/link";
-import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
-import { ArrowRight } from "lucide-react";
+import { Box, Flex, Stack, Text } from "@chakra-ui/react";
 import { CalendarIcon, CoinDoodle, CrayonWord, LinkIcon, PhoneIcon, QrIcon, HeartDoodle, LockDoodle, MarkerDefs, PlaneDoodle, SparkleDoodle, SunDoodle, Underline } from "@/components/landing/Marker";
 import { crayon, land } from "@/components/landing/fonts";
 import "@/components/landing/landing.css";
+import { WaitlistForm } from "./waitlist/WaitlistForm";
 
 export const metadata = { title: { absolute: "Lockd — get paid for the work you find yourself" } };
-
-// Where the main button goes. Switch to the waitlist when it exists.
-const CTA = { href: "/app", label: "Enter dashboard" };
 
 const INK = "#1a1a1f";
 const FONT = "var(--font-land), system-ui, sans-serif";
 
-export default function LandingPage() {
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v ?? "").slice(0, 80);
+
+// The public site on main is the waitlist. The product lives on the `product` branch.
+export default async function WaitlistPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const utm = { source: one(sp.utm_source), medium: one(sp.utm_medium), campaign: one(sp.utm_campaign) };
   return (
     <Box
       className={`chakra-theme light ${land.variable} ${crayon.variable}`}
@@ -53,16 +54,12 @@ export default function LandingPage() {
           <Text fontSize={{ base: "lg", md: "1.3rem" }} lineHeight="1.65" color={INK} opacity={0.72} letterSpacing="-0.01em">
             Send a <span style={{ whiteSpace: "nowrap" }}><LinkIcon /><CrayonWord ink="teal" seed={2}>quote link</CrayonWord></span> on WhatsApp. Your client locks the payment by <span style={{ whiteSpace: "nowrap" }}><PhoneIcon /><QrIcon /><CrayonWord ink="indigo" seed={3}>UPI</CrayonWord></span> before you start. You deliver, they approve, and it&apos;s yours, with the invoice already made. If they go quiet, it&apos;s released to you after <span style={{ whiteSpace: "nowrap" }}><CalendarIcon /><CrayonWord ink="pink" seed={4}>7 days</CrayonWord></span> anyway.
           </Text>
-          <Flex align="center" gap="4" wrap="wrap">
-            <Button asChild colorPalette="accent" variant="solid" size="lg" borderRadius="full" px="6">
-              <NextLink href={CTA.href}>
-                {CTA.label} <ArrowRight size={16} />
-              </NextLink>
-            </Button>
-            <Text textStyle="sm" opacity={0.5}>
-              1.5% only when you get paid
+          <Stack gap="4" pt="2">
+            <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="600" letterSpacing="-0.02em">
+              Lockd opens soon. Get early access.
             </Text>
-          </Flex>
+            <WaitlistForm utm={utm} />
+          </Stack>
         </Stack>
       </Flex>
 

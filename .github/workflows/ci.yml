@@ -9,7 +9,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: file:./ci.db
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v4
@@ -19,10 +18,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter web exec prisma generate
-      - name: Shared tests
-        run: pnpm --filter @lockd/shared test
-      - name: Contract tests
-        run: pnpm --filter contracts test
+      - name: Typecheck
+        run: pnpm --filter web typecheck
       - name: Web build
         run: pnpm --filter web build

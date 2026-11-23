@@ -33,3 +33,9 @@ Thumbs.db
 
 # uploaded files (prototype local storage)
 apps/web/storage/
+
+# cloudflare (OpenNext / wrangler)
+.open-next/
+.wrangler/
+.dev.vars
+cloudflare-env.d.ts

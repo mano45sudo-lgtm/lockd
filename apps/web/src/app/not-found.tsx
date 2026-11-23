@@ -7,9 +7,9 @@ export default function NotFound() {
   return (
     <Center minH="70dvh" px="4">
       <Stack align="center">
-        <EmptyState icon={<SearchX />} title="Page not found" description="This link doesn't exist, or it belongs to another account.">
+        <EmptyState icon={<SearchX />} title="Page not found" description="This page doesn&apos;t exist.">
           <Button asChild variant="outline" size="sm">
-            <NextLink href="/app">Go to your jobs</NextLink>
+            <NextLink href="/">Back to Lockd</NextLink>
           </Button>
         </EmptyState>
       </Stack>

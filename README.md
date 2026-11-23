@@ -1,156 +1,47 @@
 # Lockd
 
-**Quote. Lock. Invoice.** Get paid for freelance work you found yourself.
+**Get paid for the work you find yourself.** Lockd holds your client's money until the work is
+done: send a quote link, the client locks the payment by UPI, you deliver, they approve (or it
+auto-releases after 7 days), and the invoice is made for you.
 
-Freelancers in India find clients on WhatsApp, Instagram and LinkedIn, where nothing protects them.
-The freelancer sends a quote link; the client accepts and pays by UPI; the money is locked in escrow;
-the client sees a watermarked preview of the work; on approval (or after 7 days of silence) the money
-is released, the original files unlock and an invoice is generated.
+## Branches
 
-- Product brief: [`docs/Product_Brief.pdf`](docs/Product_Brief.pdf)
-- Build plan: [`docs/PHASES.md`](docs/PHASES.md)
-- Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-
-## Status
-
-| Phase | State |
+| Branch | What it is |
 |---|---|
-| 0 · Repo & foundations | ✅ Done |
-| 1 · Clickable prototype (off-chain, mock escrow) | ✅ Done — 22 Nov 2026 |
-| 2 · Real smart-contract escrow | ✅ Done on a local chain — 22 Nov 2026. Polygon Amoy deploy waiting on a funded testnet wallet ([#13](https://github.com/mano45sudo-lgtm/lockd/issues/13)) |
-| 3 · Disputes, reviewer, milestones, video/Word previews | ✅ Done — 22 Nov 2026 |
-| 4 · Demo hardening: installable app, notifications, timers, demo tools, Docker | ✅ Done — 22 Nov 2026. Container build untested ([#22](https://github.com/mano45sudo-lgtm/lockd/issues/22)); hosting needs your account |
-| 4.5 · SaaS redesign: Saas UI design system, landing page, app shell | ✅ Done — 22 Nov 2026 |
-| 5 · Pilot with real freelancers | Next |
+| `main` | **The public waitlist site.** One page with the waitlist form; deployed to Cloudflare. No product code: old product URLs (`/app`, `/q/…`, `/review`, …) redirect to the waitlist. |
+| `product` | **The full product**, kept safe: freelancer dashboard, quotes, UPI lock (simulated), smart-contract escrow, disputes, watermarking, invoices, demo tools, Docker setup, contracts and docs. Nothing from it is merged into `main` until we decide to launch. |
 
-## What the prototype does
+## Waitlist
 
-**Look and feel:** a SaaS-style product built on [Saas UI](https://saas-ui.dev) (Chakra UI v3). A public landing page at `/`; the signed-in app at `/app` with a sidebar, money totals and a jobs table you can filter (All / Locked / Awaiting client / Closed); two-column job pages with a five-step progress bar; a phone-first client page; light and dark mode. Design rules: [`apps/web/DESIGN.md`](apps/web/DESIGN.md). Product context: [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md).
+- Page: `apps/web/src/app/page.tsx`, form + server action in `apps/web/src/app/waitlist/`.
+- Each signup is written as a row in a Google Sheet (download as Excel any time):
+  time, name, email, WhatsApp, "I am a", kind of work, UTM source/medium/campaign, the page they came
+  from, country, city, device. One row per email. Setup: [`docs/waitlist/SETUP.md`](docs/waitlist/SETUP.md).
+- Spam protection: a hidden trap field and a minimum time on the page.
 
-**Freelancer (app)**
-1. Sign in with name + email (prototype: no password).
-2. **New quote:** client, scope, price, deadline, revisions, and either **one payment** (with a lock amount; hints warn when part isn't locked) or **milestones** (2–10 stages that add up to the price).
-3. Share the client link (copy or WhatsApp). See when the client opens it.
-4. **Jobs** dashboard (`/app`): locked now, released so far, awaiting client, and a jobs table you can filter by state.
-5. When the money is **Locked**, upload the work. **Auto-watermark is always on** for images, PDFs, Word documents and videos.
-6. The invoice is created automatically from the quote (one per milestone). Quote and invoice download as PDFs.
-7. Something wrong? **Raise a dispute** — the money freezes until a reviewer decides.
+## Run locally
 
-**Client (link, no login)**
-1. Read the quote and why locking is safe ("held, not sent").
-2. **Accept** — the quote is fingerprinted (SHA-256) so it can't be changed later.
-3. **Lock** the amount with UPI (simulated). For milestones: lock one stage at a time; the next stage is locked only after the previous one is approved.
-4. See a **watermarked preview** of the delivery and the invoice.
-5. **Approve** (and pay any unlocked balance) → payment released → **original files unlock**.
-6. If the client does nothing for 7 days after delivery, the locked amount is released automatically.
-7. Either side can **raise a dispute** while money is locked; the other side can reply once.
-
-**Reviewer** (sign in as an email listed in `ARBITER_EMAILS`, demo: **reviewer@lockd.app**)
-- `/review` lists open disputes. Each shows the accepted quote and fingerprint, the delivery (originals and their fingerprints), both sides' messages and the on-chain record.
-- Decide: release all, refund all, or split — and whether the client gets the original files. The decision pays out from escrow immediately.
-
-**On-chain escrow (blockchain mode)**
-- The money is held by the `LockdEscrow` smart contract, not by Lockd or either side.
-- The quote fingerprint, lock, delivery and release are each recorded on-chain and shown as **Verified on-chain** (with explorer links on Amoy), also in the invoice PDF.
-- Users never see crypto or need a wallet: Lockd's server wallet sends the transactions. After the (simulated) UPI payment it mints the same amount of a demo rupee token (`MockINR`) and locks it.
-- Each milestone is its own on-chain deal, so the contract never holds more than one stage per job.
-- Disputes freeze the money in the contract; only the appointed arbiter key can release, refund or split it.
-
-**App & notifications**
-- Installable on phones (home-screen icon, opens full screen, offline screen).
-- Push notifications (freelancer: on the Jobs screen; client: on the link) for: quote opened/accepted, money locked, work delivered, released / auto-released, next milestone ready, dispute raised/decided.
-- The 7-day auto-release and quote expiry run on a timer, so nobody needs to open the job.
-
-**Demo tools** (only with `DEMO_MODE=true`): `/demo` resets the demo data, signs you in as the freelancer or reviewer in one tap, and shows a QR code per client link for the second phone. Pitch script: [`docs/PITCH_DEMO.md`](docs/PITCH_DEMO.md). Event plan: [`docs/HACKATHON_PLAN.md`](docs/HACKATHON_PLAN.md).
-
-Not built yet: real UPI, real sign-in (password/OTP), Postgres + cloud file storage.
-
-## Repo layout
-
-```
-apps/web/                Next.js PWA – freelancer app + public client link
-  prisma/schema.prisma     Freelancer, Client, Quote, Deal, DeliveryFile, Milestone, Invoice, Dispute
-  prisma/seed.ts           Demo data (freelancer + reviewer, jobs in every state)
-  src/lib/jobs.ts          All job rules: quote → accept → lock → deliver → approve, milestones, disputes, timers
-  src/lib/watermark.ts     Auto-watermark previews (images, PDFs, Word .docx, video)
-  src/lib/review.ts        Dispute reviewers
-  src/lib/pdf.ts           Quote + invoice PDFs
-  src/lib/escrow/          EscrowService interface, MockEscrow, ChainEscrow (server wallet → contract)
-  src/app/                 Landing (/), app screens in (app)/ (/app, /quotes/new, /jobs/[id], /review), client link /q/[slug], API routes
-  src/components/lockd/    Lockd building blocks: app frame, page header, status badges, panels, deal progress
-  src/components/ui/       Saas UI components (added with the Saas UI CLI)
-  src/theme/system.ts      Design tokens (Saas UI preset + Inter, tabular figures)
-packages/contracts/      Hardhat – LockdEscrow.sol, MockINR.sol, 15 tests, deploy + fast-forward scripts
-packages/shared/         Job state machine, money (paise), quote fingerprint, ghosting rule
-docs/                    Brief, phases, architecture
-```
-
-## Getting started
-
-Requires Node 20+ (24 recommended) and pnpm 10 (`corepack enable` picks the pinned version).
-On Windows, keep the repo in a short folder path (e.g. `C:\dev\lockd`): Windows can't launch tools from paths over 260 characters.
+Requires Node 20+ (24 recommended) and pnpm 10.
 
 ```bash
 pnpm install
-cp .env.example apps/web/.env
-cp .env.example packages/contracts/.env
-pnpm --filter web db:push      # create the SQLite database
-pnpm --filter web db:seed      # demo data (wipes the local DB)
-pnpm dev                       # http://localhost:3000 (landing) · /app (dashboard)
+cp .env.example apps/web/.env.local   # optional: connect a real sheet
+pnpm dev                              # http://localhost:3000
 ```
 
-Sign in with **demo@lockd.app** to see the demo jobs (including a milestone job and an open dispute), or **reviewer@lockd.app** to decide disputes. To try the client side, open a job's link
-in a private window (or sign out), so you're not recognised as the freelancer.
+Without a sheet connected, `pnpm dev` accepts signups and prints them to the terminal.
 
-This runs in **mock mode** (no blockchain). To run with the real contract:
+## Deploy (Cloudflare Workers)
 
-### Blockchain mode on your computer
+Built with the OpenNext Cloudflare adapter (`apps/web/open-next.config.ts`, `apps/web/wrangler.jsonc`).
 
 ```bash
-pnpm chain                     # terminal 1: local blockchain on :8545 (keep it running)
-pnpm chain:deploy              # terminal 2: deploys and prints the contract addresses
+cd apps/web
+npx wrangler login                          # once, in your browser
+npx wrangler secret put WAITLIST_WEBHOOK_URL
+npx wrangler secret put WAITLIST_SECRET
+pnpm deploy                                 # builds and deploys "lockd-waitlist"
 ```
 
-In `apps/web/.env` set `ESCROW_MODE="chain"`, paste the two printed addresses, and set
-`RELAYER_PRIVATE_KEY` to Hardhat's public test key #0 (it's in `.env.example`). Then:
-
-```bash
-pnpm --filter web db:reset     # demo data, now recorded on-chain
-pnpm dev
-pnpm chain:fast-forward        # demo: move the chain 8 days ahead to show auto-release
-```
-
-The local chain forgets everything when stopped: redeploy and reseed after restarting it.
-
-### Polygon Amoy (public testnet)
-
-1. Create a **new** wallet used only for testing (never a real wallet) and get free test POL from the Polygon or Alchemy faucet.
-2. In `packages/contracts/.env` set `RELAYER_PRIVATE_KEY` (and optionally `AMOY_RPC_URL` from Alchemy/Infura).
-3. `pnpm --filter contracts deploy:amoy` → writes `packages/contracts/deployments/amoy.json` and prints the addresses.
-4. In `apps/web/.env`: `ESCROW_MODE="chain"`, `CHAIN_RPC_URL` = the Amoy URL, the same `RELAYER_PRIVATE_KEY`, the two addresses, and `CHAIN_EXPLORER_URL="https://amoy.polygonscan.com"`.
-
-### Deploy (Docker)
-
-Lockd runs as one container. The database (SQLite) and uploaded files live in `/data`, so the host
-must give it a **persistent disk** (e.g. Railway, Render, Fly.io, or any VPS with Docker).
-Serverless hosts like Vercel don't keep files between requests and aren't a fit until Postgres +
-cloud storage are added.
-
-```bash
-cp .env.example apps/web/.env.production     # fill in: VAPID keys, CRON_SECRET, chain settings, DEMO_MODE
-docker compose up -d --build                 # http://localhost:3000, data in the lockd-data volume
-```
-
-On a host: build from the `Dockerfile`, mount a volume at `/data`, set the variables from
-`.env.example` (leave `APP_URL` empty or set it to the public URL). The schema is applied at start,
-and auto-release runs every `TIMERS_INTERVAL_MINUTES`. Health check: `/api/health`.
-
-### Other commands
-
-```bash
-pnpm test                    # shared + contract tests
-pnpm build
-pnpm contracts:compile
-pnpm --filter web vapid      # new push-notification keys
-pnpm --filter web icons      # regenerate app icons
-```
+`pnpm preview` runs the same Worker locally (put the two values in `apps/web/.dev.vars`).
+`.npmrc` uses `node-linker=hoisted` so the Cloudflare build also works on Windows.

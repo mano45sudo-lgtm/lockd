@@ -2,21 +2,17 @@
   "name": "lockd",
   "private": true,
   "version": "0.0.0",
-  "description": "Quote. Lock. Invoice. Get paid for freelance work you found yourself.",
+  "description": "Lockd waitlist. The product lives on the product branch.",
   "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "dev": "pnpm --filter web dev",
-    "build": "pnpm -r build",
-    "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck",
-    "contracts:compile": "pnpm --filter contracts compile",
-    "contracts:test": "pnpm --filter contracts test",
-    "chain": "pnpm --filter contracts node",
-    "chain:deploy": "pnpm --filter contracts deploy:local",
-    "chain:fast-forward": "pnpm --filter contracts fast-forward"
+    "build": "pnpm --filter web build",
+    "typecheck": "pnpm --filter web typecheck",
+    "preview": "pnpm --filter web preview",
+    "deploy": "pnpm --filter web deploy"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

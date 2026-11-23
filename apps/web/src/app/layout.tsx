@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Provider } from "@/components/setup/provider/provider";
-import { RegisterSW } from "@/components/RegisterSW";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
@@ -36,7 +35,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body>
         <Provider defaultTheme="light" enableSystem={false}>{children}</Provider>
-        <RegisterSW />
       </body>
     </html>
   );
