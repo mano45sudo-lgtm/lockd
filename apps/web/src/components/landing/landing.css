@@ -1,18 +1,17 @@
-/* Landing page: a gentle sway on the hand-drawn sprigs. Visible by default; motion only adds. */
+/* Landing page: small, hand-made motion. Visible by default; motion only adds. */
 
-@keyframes lk-sway {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-2.5deg); }
+@keyframes lk-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-5px) rotate(calc(var(--r, 0deg) + 1.5deg)); }
 }
 @keyframes lk-rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
 
-.lk-sway { transform-origin: 0% 100%; animation: lk-sway 7s ease-in-out infinite; }
-.lk-sway-r { transform-origin: 100% 100%; animation: lk-sway 8s ease-in-out infinite reverse; }
-.lk-rise { animation: lk-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lk-bob { animation: lk-bob 6s ease-in-out infinite; }
+.lk-rise { animation: lk-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lk-sway, .lk-sway-r, .lk-rise { animation: none !important; }
+  .lk-bob, .lk-rise { animation: none !important; }
 }
