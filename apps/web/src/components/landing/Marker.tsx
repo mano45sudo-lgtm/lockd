@@ -4,15 +4,22 @@
  * a paper grain that breaks the wax up. Mount <MarkerDefs /> once.
  */
 
+/**
+ * One colour family on purpose: indigo for lines and lettering, lilac for the
+ * coloured-in parts. The old names are kept so each drawing still says what
+ * role a stroke plays, but they all resolve to these two.
+ */
+const INDIGO = "#4f46e5";
+const LILAC = "#b4b0f7";
 const C = {
-  indigo: "#4f46e5",
-  lilac: "#a5b4fc",
-  pink: "#ec4899",
-  rose: "#f9a8d4",
-  teal: "#14b8a6",
-  mint: "#99f6e4",
-  amber: "#f59e0b",
-  yellow: "#fde047",
+  indigo: INDIGO,
+  lilac: LILAC,
+  pink: INDIGO,
+  rose: LILAC,
+  teal: INDIGO,
+  mint: LILAC,
+  amber: INDIGO,
+  yellow: LILAC,
 };
 type Ink = keyof typeof C;
 
