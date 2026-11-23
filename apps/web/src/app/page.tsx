@@ -2,7 +2,7 @@ import NextLink from "next/link";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
 import { CoinDoodle, CrayonWord, HeartDoodle, LockDoodle, MarkerDefs, PlaneDoodle, SparkleDoodle, SunDoodle, Underline } from "@/components/landing/Marker";
-import { land } from "@/components/landing/fonts";
+import { crayon, land } from "@/components/landing/fonts";
 import "@/components/landing/landing.css";
 
 export const metadata = { title: { absolute: "Lockd — get paid for the work you find yourself" } };
@@ -16,7 +16,7 @@ const FONT = "var(--font-land), system-ui, sans-serif";
 export default function LandingPage() {
   return (
     <Box
-      className={`chakra-theme light ${land.variable}`}
+      className={`chakra-theme light ${land.variable} ${crayon.variable}`}
       bg="white"
       color={INK}
       minH="100dvh"
@@ -41,7 +41,7 @@ export default function LandingPage() {
         <Stack gap={{ base: "7", md: "8" }} maxW="720px" mx={{ base: "0", lg: "auto" }} w="full" className="lk-rise">
           <LockDoodle size={84} />
           <Text as="h1" fontSize={{ base: "2rem", md: "2.75rem" }} lineHeight="1.15" letterSpacing="-0.03em" fontWeight="600" textWrap="pretty">
-            Lockd holds <CrayonWord ink="indigo">your client&apos;s money</CrayonWord> until the work is done, so you never have to chase a{" "}
+            Lockd holds <CrayonWord ink="indigo" seed={1}>your client&apos;s money</CrayonWord> until the work is done, so you never have to chase a{" "}
             <Box as="span" position="relative" display="inline-block" whiteSpace="nowrap">
               payment
               <Box position="absolute" left="-1" right="-1" bottom="-1.5" aria-hidden>
@@ -51,7 +51,7 @@ export default function LandingPage() {
             again.
           </Text>
           <Text fontSize={{ base: "lg", md: "1.3rem" }} lineHeight="1.65" color={INK} opacity={0.72} letterSpacing="-0.01em">
-            Send a <CrayonWord ink="teal">quote link</CrayonWord> on WhatsApp. Your client locks the payment by <CrayonWord ink="indigo">UPI</CrayonWord> before you start. You deliver, they approve, and it&apos;s yours, with the invoice already made. If they go quiet, it&apos;s released to you after <CrayonWord ink="pink">7 days</CrayonWord> anyway.
+            Send a <CrayonWord ink="teal" seed={2}>quote link</CrayonWord> on WhatsApp. Your client locks the payment by <CrayonWord ink="indigo" seed={3}>UPI</CrayonWord> before you start. You deliver, they approve, and it&apos;s yours, with the invoice already made. If they go quiet, it&apos;s released to you after <CrayonWord ink="pink" seed={4}>7 days</CrayonWord> anyway.
           </Text>
           <Flex align="center" gap="4" wrap="wrap">
             <Button asChild colorPalette="accent" variant="solid" size="lg" borderRadius="full" px="6">

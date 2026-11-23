@@ -1,4 +1,4 @@
-import { Onest } from "next/font/google";
+import { Gaegu, Onest } from "next/font/google";
 
 /**
  * Landing-page typeface. The reference look uses Saans (Displaay, a paid font);
@@ -6,3 +6,6 @@ import { Onest } from "next/font/google";
  * with next/font/local here and keep the same `--font-land` variable.
  */
 export const land = Onest({ subsets: ["latin"], variable: "--font-land", display: "swap" });
+
+/** Crayon lettering: a rounded, kid-like handwriting face, roughened per letter in CrayonWord. */
+export const crayon = Gaegu({ subsets: ["latin"], weight: "700", variable: "--font-crayon", display: "swap" });

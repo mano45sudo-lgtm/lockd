@@ -164,11 +164,37 @@ export function HeartDoodle({ width = 80 }: { width?: number }) {
   );
 }
 
-/** Words written in oil pastel: the letters themselves get waxy, broken, slightly wobbly edges. */
-export function CrayonWord({ children, ink = "indigo" }: { children: React.ReactNode; ink?: Ink; seed?: number }) {
+/**
+ * Words written by hand in crayon: a handwriting face, every letter nudged a
+ * little (tilt, baseline, size) the way a hand drifts, then the waxy grain.
+ */
+export function CrayonWord({ children, ink = "indigo", seed = 1 }: { children: string; ink?: Ink; seed?: number }) {
+  // Small deterministic "random" so server and browser draw the same wobble.
+  const rand = (n: number) => {
+    const x = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
   return (
-    <span style={{ color: C[ink], filter: "url(#wax-text)", WebkitTextStroke: `0.6px ${C[ink]}`, paddingInline: "0.04em" }}>
-      {children}
+    <span
+      aria-label={children}
+      style={{ color: C[ink], filter: "url(#wax-text)", fontFamily: "var(--font-crayon), cursive", fontWeight: 700, fontSize: "1.25em", lineHeight: 1, letterSpacing: "-0.045em", WebkitTextStroke: `1.1px ${C[ink]}`, whiteSpace: "nowrap", paddingInline: "0.06em" }}
+    >
+      {Array.from(children).map((ch, i) =>
+        ch === " " ? (
+          <span key={i} aria-hidden> </span>
+        ) : (
+          <span
+            key={i}
+            aria-hidden
+            style={{
+              display: "inline-block",
+              transform: `rotate(${(rand(i) - 0.5) * 9}deg) translateY(${(rand(i + 50) - 0.5) * 0.14}em) scale(${0.94 + rand(i + 100) * 0.14})`,
+            }}
+          >
+            {ch}
+          </span>
+        ),
+      )}
     </span>
   );
 }
