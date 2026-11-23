@@ -9,9 +9,27 @@
   to { opacity: 1; transform: none; }
 }
 
+/* The padlock: shackle lifts, swings open, waits, then snaps shut with a little bounce. */
+@keyframes lk-shackle {
+  0%, 16% { transform: translateY(0) rotate(0deg); }
+  24% { transform: translateY(-9px) rotate(0deg); }
+  32%, 56% { transform: translateY(-9px) rotate(-24deg); }
+  64% { transform: translateY(-9px) rotate(0deg); }
+  70% { transform: translateY(1.5px) rotate(0deg); }
+  76%, 100% { transform: translateY(0) rotate(0deg); }
+}
+@keyframes lk-body {
+  0%, 69% { transform: translateY(0) scale(1, 1); }
+  72% { transform: translateY(1.5px) scale(1.04, 0.95); }
+  78% { transform: translateY(-1px) scale(0.99, 1.02); }
+  84%, 100% { transform: translateY(0) scale(1, 1); }
+}
+.lk-shackle { transform-box: fill-box; transform-origin: 100% 100%; animation: lk-shackle 3.6s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+.lk-body { transform-box: fill-box; transform-origin: 50% 100%; animation: lk-body 3.6s ease-out infinite; }
+
 .lk-bob { animation: lk-bob 6s ease-in-out infinite; }
 .lk-rise { animation: lk-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lk-bob, .lk-rise { animation: none !important; }
+  .lk-bob, .lk-rise, .lk-shackle, .lk-body { animation: none !important; }
 }

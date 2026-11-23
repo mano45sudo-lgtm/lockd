@@ -91,10 +91,15 @@ export function LockDoodle({ size = 72 }: { size?: number }) {
   const body = "M14 33 C 26 30, 44 30, 56 33 C 58 42, 57 53, 54 60 C 42 63, 27 63, 16 60 C 13 52, 12 42, 14 34 Z";
   return (
     <svg viewBox="0 0 70 70" width={size} height={size} aria-hidden style={{ overflow: "visible" }}>
-      <Scribble id="sc-lock" shape={body} box={[12, 30, 58, 63]} ink="lilac" />
-      <S ink="pink" d="M22 32 C 20 18, 26 9, 35 10 C 45 11, 49 19, 47 33" />
-      <S ink="indigo" d={body} w={4.4} />
-      <S ink="teal" d="M35 41 C 31 41, 31 47, 35 47 M35 47 L 35 53" w={3.6} />
+      {/* Shackle drawn first so the body hides its legs; it pops open and snaps shut on a loop. */}
+      <g className="lk-shackle">
+        <S ink="pink" d="M22 36 C 20 18, 26 9, 35 10 C 45 11, 49 19, 47 36" />
+      </g>
+      <g className="lk-body">
+        <Scribble id="sc-lock" shape={body} box={[12, 30, 58, 63]} ink="lilac" />
+        <S ink="indigo" d={body} w={4.4} />
+        <S ink="teal" d="M35 41 C 31 41, 31 47, 35 47 M35 47 L 35 53" w={3.6} />
+      </g>
     </svg>
   );
 }
