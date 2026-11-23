@@ -17,8 +17,8 @@ export const TONE = {
 };
 type Tone = keyof typeof TONE;
 
-const SERIF = "var(--font-serif), Georgia, serif";
-const SANS = "var(--font-grotesk), system-ui, sans-serif";
+const SERIF = "var(--font-host), system-ui, sans-serif";
+const SANS = SERIF;
 const OFF = { x: 5, y: 4 };
 
 export function RisoDefs() {

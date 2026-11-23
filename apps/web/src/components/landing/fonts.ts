@@ -1,5 +1,4 @@
-import { Schibsted_Grotesk, Young_Serif } from "next/font/google";
+import { Host_Grotesk } from "next/font/google";
 
-/** Landing-page pairing: a warm, slightly soft serif for headlines; a sturdy editorial grotesk for everything else. */
-export const serif = Young_Serif({ subsets: ["latin"], weight: "400", variable: "--font-serif", display: "swap" });
-export const grotesk = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
+/** Landing-page typeface: Host Grotesk for everything (chosen by the user from specimens, 23 Nov 2026). */
+export const host = Host_Grotesk({ subsets: ["latin"], variable: "--font-host", display: "swap" });

@@ -3,7 +3,7 @@ import { Box, Button, Container, Flex, Grid, Stack, Text } from "@chakra-ui/reac
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/lockd/Logo";
 import { DeliverArt, INK, InkArrow, LockArt, PaidArt, QuoteArt, RisoDefs, SparkCluster, Swash, Spark } from "@/components/landing/Riso";
-import { grotesk, serif } from "@/components/landing/fonts";
+import { host } from "@/components/landing/fonts";
 import "@/components/landing/landing.css";
 
 export const metadata = { title: { absolute: "Lockd — get paid for the work you find yourself" } };
@@ -12,8 +12,7 @@ export const metadata = { title: { absolute: "Lockd — get paid for the work yo
 const CTA = { href: "/app", label: "Enter dashboard" };
 
 const PAPER = "#fffcf6";
-const SERIF = "var(--font-serif), Georgia, serif";
-const SANS = "var(--font-grotesk), system-ui, sans-serif";
+const SANS = "var(--font-host), system-ui, sans-serif";
 
 const SCENES = [
   { art: <QuoteArt />, title: "Send a quote", text: "One link on WhatsApp with the scope, price and deadline." },
@@ -25,7 +24,7 @@ const SCENES = [
 export default function LandingPage() {
   return (
     <Box
-      className={`chakra-theme light ${serif.variable} ${grotesk.variable}`}
+      className={`chakra-theme light ${host.variable}`}
       bg={PAPER}
       color={INK}
       minH="100dvh"
@@ -62,7 +61,7 @@ export default function LandingPage() {
           <Text textStyle="xs" fontWeight="600" letterSpacing="0.18em" textTransform="uppercase" color="#6b62c9">
             Escrow for freelancers who find their own clients
           </Text>
-          <Text as="h1" fontFamily={SERIF} fontWeight="400" fontSize={{ base: "2.5rem", md: "4.3rem" }} lineHeight="1.04" letterSpacing="-0.02em" textWrap="balance">
+          <Text as="h1" fontWeight="600" fontSize={{ base: "2.5rem", md: "4.2rem" }} lineHeight="1.04" letterSpacing="-0.035em" textWrap="balance">
             Start work only on money that&apos;s already{" "}
             <Box as="span" position="relative" display="inline-block" whiteSpace="nowrap">
               <Box position="absolute" inset={{ base: "-12px -14px -6px", md: "-20px -24px -10px" }} aria-hidden>
@@ -101,7 +100,7 @@ export default function LandingPage() {
                 <Text textStyle="xs" fontWeight="600" letterSpacing="0.16em" color="#6b62c9" mt="2">
                   0{i + 1}
                 </Text>
-                <Text fontFamily={SERIF} fontSize={{ base: "xl", md: "1.45rem" }} lineHeight="1.15">
+                <Text fontWeight="600" fontSize={{ base: "lg", md: "1.3rem" }} lineHeight="1.2" letterSpacing="-0.02em">
                   {s.title}
                 </Text>
                 <Text textStyle="sm" lineHeight="1.55" color={INK} opacity={0.68} maxW="15rem">
