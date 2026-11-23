@@ -40,7 +40,7 @@ cd apps/web
 npx wrangler login                          # once, in your browser
 npx wrangler secret put WAITLIST_WEBHOOK_URL
 npx wrangler secret put WAITLIST_SECRET
-pnpm deploy                                 # builds and deploys "lockd-waitlist"
+pnpm deploy                                 # builds and deploys the "join" Worker (join.lockdd.workers.dev)
 ```
 
 `pnpm preview` runs the same Worker locally (put the two values in `apps/web/.dev.vars`).
