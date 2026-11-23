@@ -205,3 +205,63 @@ export function CrayonWord({ children, ink = "indigo", seed = 1 }: { children: s
     </span>
   );
 }
+
+/** Small crayon icons that sit inline beside a word. */
+function InlineIcon({ children, label }: { children: React.ReactNode; label?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      aria-hidden={label ? undefined : true}
+      aria-label={label}
+      style={{ width: "1.35em", height: "1.35em", verticalAlign: "-0.32em", marginInline: "0.12em", overflow: "visible", display: "inline-block" }}
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** A phone, for paying by UPI. */
+export function PhoneIcon() {
+  const body = "M10 3 C 15 2, 19 2, 23 3 C 24 12, 24 20, 23 29 C 18 30, 14 30, 9 29 C 8 20, 8 12, 10 3 Z";
+  return (
+    <InlineIcon>
+      <Scribble id="ic-phone" shape={body} box={[8, 2, 24, 30]} ink="lilac" step={3.4} />
+      <S ink="indigo" d={body} w={2.4} />
+      <S ink="indigo" d="M14 25 L 18 25" w={2.2} />
+    </InlineIcon>
+  );
+}
+
+/** A QR code, scanned to pay. */
+export function QrIcon() {
+  return (
+    <InlineIcon>
+      <S ink="indigo" d="M4 4 L 12 4 L 12 12 L 4 12 Z M20 4 L 28 4 L 28 12 L 20 12 Z M4 20 L 12 20 L 12 28 L 4 28 Z" w={2.3} />
+      <S ink="indigo" d="M7 7 L 9 9 M23 7 L 25 9 M7 23 L 9 25 M18 18 L 21 18 M24 18 L 28 19 M19 23 L 19 27 M23 23 L 28 28 M16 6 L 16 9" w={2.1} />
+    </InlineIcon>
+  );
+}
+
+/** Two linked loops, for the quote link. */
+export function LinkIcon() {
+  return (
+    <InlineIcon>
+      <S ink="indigo" d="M14 18 C 11 21, 8 24, 6 22 C 3 19, 6 16, 9 13 C 11 11, 13 11, 15 13" w={2.6} />
+      <S ink="indigo" d="M18 14 C 21 11, 24 8, 26 10 C 29 13, 26 16, 23 19 C 21 21, 19 21, 17 19" w={2.6} />
+      <S ink="lilac" d="M12 20 L 20 12" w={2.4} />
+    </InlineIcon>
+  );
+}
+
+/** A little calendar, for the 7-day auto-release. */
+export function CalendarIcon() {
+  const page = "M4 8 C 12 7, 20 7, 28 8 C 29 15, 29 22, 28 29 C 20 30, 12 30, 4 29 C 3 22, 3 15, 4 8 Z";
+  return (
+    <InlineIcon>
+      <Scribble id="ic-cal" shape="M4 8 C 12 7, 20 7, 28 8 L 28 14 L 4 14 Z" box={[3, 7, 29, 14]} ink="lilac" step={3.2} />
+      <S ink="indigo" d={page} w={2.4} />
+      <S ink="indigo" d="M4 14 L 28 14 M10 4 L 10 10 M22 4 L 22 10" w={2.3} />
+      <S ink="indigo" d="M13 18 L 19 18 L 15 26" w={2.4} />
+    </InlineIcon>
+  );
+}

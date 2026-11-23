@@ -1,7 +1,7 @@
 import NextLink from "next/link";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
-import { CoinDoodle, CrayonWord, HeartDoodle, LockDoodle, MarkerDefs, PlaneDoodle, SparkleDoodle, SunDoodle, Underline } from "@/components/landing/Marker";
+import { CalendarIcon, CoinDoodle, CrayonWord, LinkIcon, PhoneIcon, QrIcon, HeartDoodle, LockDoodle, MarkerDefs, PlaneDoodle, SparkleDoodle, SunDoodle, Underline } from "@/components/landing/Marker";
 import { crayon, land } from "@/components/landing/fonts";
 import "@/components/landing/landing.css";
 
@@ -51,7 +51,7 @@ export default function LandingPage() {
             again.
           </Text>
           <Text fontSize={{ base: "lg", md: "1.3rem" }} lineHeight="1.65" color={INK} opacity={0.72} letterSpacing="-0.01em">
-            Send a <CrayonWord ink="teal" seed={2}>quote link</CrayonWord> on WhatsApp. Your client locks the payment by <CrayonWord ink="indigo" seed={3}>UPI</CrayonWord> before you start. You deliver, they approve, and it&apos;s yours, with the invoice already made. If they go quiet, it&apos;s released to you after <CrayonWord ink="pink" seed={4}>7 days</CrayonWord> anyway.
+            Send a <span style={{ whiteSpace: "nowrap" }}><LinkIcon /><CrayonWord ink="teal" seed={2}>quote link</CrayonWord></span> on WhatsApp. Your client locks the payment by <span style={{ whiteSpace: "nowrap" }}><PhoneIcon /><QrIcon /><CrayonWord ink="indigo" seed={3}>UPI</CrayonWord></span> before you start. You deliver, they approve, and it&apos;s yours, with the invoice already made. If they go quiet, it&apos;s released to you after <span style={{ whiteSpace: "nowrap" }}><CalendarIcon /><CrayonWord ink="pink" seed={4}>7 days</CrayonWord></span> anyway.
           </Text>
           <Flex align="center" gap="4" wrap="wrap">
             <Button asChild colorPalette="accent" variant="solid" size="lg" borderRadius="full" px="6">
