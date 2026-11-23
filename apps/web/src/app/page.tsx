@@ -1,8 +1,7 @@
 import NextLink from "next/link";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
-import { Logo } from "@/components/lockd/Logo";
-import { CoinDoodle, HeartDoodle, LockDoodle, MarkerDefs, PlaneDoodle, Underline } from "@/components/landing/Marker";
+import { CoinDoodle, HeartDoodle, LockDoodle, MarkerDefs, PlaneDoodle, SparkleDoodle, SunDoodle, Underline } from "@/components/landing/Marker";
 import { land } from "@/components/landing/fonts";
 import "@/components/landing/landing.css";
 
@@ -30,18 +29,17 @@ export default function LandingPage() {
     >
       <MarkerDefs />
 
-      <Flex as="header" justify="space-between" align="center" px={{ base: "5", md: "10" }} pt={{ base: "5", md: "7" }}>
-        <NextLink href="/" aria-label="Lockd home">
-          <Logo color={INK} />
-        </NextLink>
-        <Button asChild colorPalette="accent" variant="solid" size="sm" borderRadius="full" px="4">
-          <NextLink href={CTA.href}>{CTA.label}</NextLink>
-        </Button>
-      </Flex>
+      {/* Crayon doodles up top */}
+      <Box position="absolute" top={{ base: "4", md: "8" }} right={{ base: "-4", md: "16" }} aria-hidden transform="rotate(10deg)">
+        <SunDoodle width={110} />
+      </Box>
+      <Box position="absolute" top={{ base: "10", md: "16" }} left={{ base: "auto", md: "20" }} right={{ base: "32", md: "auto" }} aria-hidden hideBelow="md">
+        <SparkleDoodle width={44} ink="teal" />
+      </Box>
 
-      <Flex flex="1" px={{ base: "5", md: "10" }} pt={{ base: "14", md: "16" }} pb={{ base: "40", md: "44" }}>
+      <Flex flex="1" px={{ base: "5", md: "10" }} pt={{ base: "24", md: "28" }} pb={{ base: "40", md: "44" }}>
         <Stack gap={{ base: "7", md: "8" }} maxW="720px" mx={{ base: "0", lg: "auto" }} w="full" className="lk-rise">
-          <LockDoodle size={60} />
+          <LockDoodle size={84} />
           <Text as="h1" fontSize={{ base: "2rem", md: "2.75rem" }} lineHeight="1.15" letterSpacing="-0.03em" fontWeight="600" textWrap="pretty">
             Lockd holds your client&apos;s money until the work is done, so you never have to chase a{" "}
             <Box as="span" position="relative" display="inline-block" whiteSpace="nowrap">
@@ -70,13 +68,13 @@ export default function LandingPage() {
 
       {/* A few doodles along the bottom edge */}
       <Box position="absolute" left={{ base: "4", md: "10" }} bottom={{ base: "8", md: "10" }} aria-hidden transform="rotate(-4deg)">
-        <PlaneDoodle width={130} />
+        <PlaneDoodle width={150} />
       </Box>
       <Box position="absolute" left="50%" bottom={{ base: "10", md: "12" }} transform="translateX(-50%) rotate(8deg)" aria-hidden hideBelow="md">
-        <CoinDoodle width={58} />
+        <CoinDoodle width={70} />
       </Box>
       <Box position="absolute" right={{ base: "5", md: "12" }} bottom={{ base: "9", md: "11" }} aria-hidden transform="rotate(6deg)">
-        <HeartDoodle width={70} />
+        <HeartDoodle width={84} />
       </Box>
     </Box>
   );
