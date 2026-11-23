@@ -1,9 +1,9 @@
 import NextLink from "next/link";
-import { Box, Button, Container, Flex, Grid, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/lockd/Logo";
-import { DeliverArt, INK, InkArrow, LockArt, PaidArt, QuoteArt, RisoDefs, SparkCluster, Swash, Spark } from "@/components/landing/Riso";
-import { host } from "@/components/landing/fonts";
+import { CoinDoodle, HeartDoodle, LockDoodle, MarkerDefs, PlaneDoodle, Underline } from "@/components/landing/Marker";
+import { land } from "@/components/landing/fonts";
 import "@/components/landing/landing.css";
 
 export const metadata = { title: { absolute: "Lockd — get paid for the work you find yourself" } };
@@ -11,118 +11,72 @@ export const metadata = { title: { absolute: "Lockd — get paid for the work yo
 // Where the main button goes. Switch to the waitlist when it exists.
 const CTA = { href: "/app", label: "Enter dashboard" };
 
-const PAPER = "#fffcf6";
-const SANS = "var(--font-host), system-ui, sans-serif";
-
-const SCENES = [
-  { art: <QuoteArt />, title: "Send a quote", text: "One link on WhatsApp with the scope, price and deadline." },
-  { art: <LockArt />, title: "They lock the money", text: "Your client pays by UPI. Lockd holds it, not them, not you." },
-  { art: <DeliverArt />, title: "Deliver the work", text: "They see a watermarked preview until they approve." },
-  { art: <PaidArt />, title: "Get paid", text: "On approval, or after 7 quiet days. Invoice included." },
-];
+const INK = "#1a1a1f";
+const FONT = "var(--font-land), system-ui, sans-serif";
 
 export default function LandingPage() {
   return (
     <Box
-      className={`chakra-theme light ${host.variable}`}
-      bg={PAPER}
+      className={`chakra-theme light ${land.variable}`}
+      bg="white"
       color={INK}
       minH="100dvh"
       position="relative"
-      overflowX="clip"
-      fontFamily={SANS}
-      css={{ "& button, & a": { fontFamily: SANS } }}
+      overflow="hidden"
+      display="flex"
+      flexDirection="column"
+      fontFamily={FONT}
+      css={{ "& button, & a": { fontFamily: FONT } }}
     >
-      <RisoDefs />
+      <MarkerDefs />
 
-      {/* Top bar */}
       <Flex as="header" justify="space-between" align="center" px={{ base: "5", md: "10" }} pt={{ base: "5", md: "7" }}>
         <NextLink href="/" aria-label="Lockd home">
           <Logo color={INK} />
         </NextLink>
-        <Button asChild size="sm" bg={INK} color={PAPER} borderRadius="full" px="4" _hover={{ bg: "#4a43a8" }}>
+        <Button asChild colorPalette="accent" variant="solid" size="sm" borderRadius="full" px="4">
           <NextLink href={CTA.href}>{CTA.label}</NextLink>
         </Button>
       </Flex>
 
-      {/* Margin prints */}
-      <Box position="absolute" top="28" left="16" className="lk-bob" aria-hidden hideBelow="md">
-        <SparkCluster width={84} />
-      </Box>
-      <Box position="absolute" top={{ base: "auto", md: "44" }} bottom={{ base: "auto" }} right={{ base: "2", md: "24" }} hideBelow="md" className="lk-bob" style={{ ["--r" as string]: "10deg", animationDelay: "1.2s" }} aria-hidden opacity={{ base: 0.6, md: 1 }}>
-        <svg viewBox="0 0 40 40" width="38" style={{ overflow: "visible" }}>
-          <Spark x={20} y={20} s={1.4} tone="mint" />
-        </svg>
-      </Box>
-
-      {/* Hero */}
-      <Container maxW="4xl" px={{ base: "5", md: "8" }} pt={{ base: "16", md: "24" }} pb={{ base: "14", md: "20" }} position="relative" textAlign="center">
-        <Stack gap="7" align="center" className="lk-rise">
-          <Text textStyle="xs" fontWeight="600" letterSpacing="0.18em" textTransform="uppercase" color="#6b62c9">
-            Escrow for freelancers who find their own clients
-          </Text>
-          <Text as="h1" fontWeight="600" fontSize={{ base: "2.5rem", md: "4.2rem" }} lineHeight="1.04" letterSpacing="-0.035em" textWrap="balance">
-            Start work only on money that&apos;s already{" "}
+      <Flex flex="1" px={{ base: "5", md: "10" }} pt={{ base: "14", md: "16" }} pb={{ base: "40", md: "44" }}>
+        <Stack gap={{ base: "7", md: "8" }} maxW="720px" mx={{ base: "0", lg: "auto" }} w="full" className="lk-rise">
+          <LockDoodle size={60} />
+          <Text as="h1" fontSize={{ base: "2rem", md: "2.75rem" }} lineHeight="1.15" letterSpacing="-0.03em" fontWeight="600" textWrap="pretty">
+            Lockd holds your client&apos;s money until the work is done, so you never have to chase a{" "}
             <Box as="span" position="relative" display="inline-block" whiteSpace="nowrap">
-              <Box position="absolute" inset={{ base: "-12px -14px -6px", md: "-20px -24px -10px" }} aria-hidden>
-                <Swash />
+              payment
+              <Box position="absolute" left="-1" right="-1" bottom="-1.5" aria-hidden>
+                <Underline />
               </Box>
-              <Box as="span" position="relative">
-                locked.
-              </Box>
-            </Box>
+            </Box>{" "}
+            again.
           </Text>
-          <Text fontSize={{ base: "lg", md: "xl" }} lineHeight="1.6" color={INK} opacity={0.72} maxW="2xl" textWrap="pretty">
-            Your client pays by UPI before you start. Lockd holds the money until they approve the work, then it&apos;s yours, with the invoice already written.
+          <Text fontSize={{ base: "lg", md: "1.3rem" }} lineHeight="1.65" color={INK} opacity={0.72} letterSpacing="-0.01em">
+            Send a quote link on WhatsApp. Your client locks the payment by UPI before you start. You deliver, they approve, and it&apos;s yours, with the invoice already made. If they go quiet, it&apos;s released to you after 7 days anyway.
           </Text>
-          <Stack gap="3" align="center">
-            <Button asChild size="xl" bg={INK} color={PAPER} borderRadius="full" px="8" _hover={{ bg: "#4a43a8" }}>
+          <Flex align="center" gap="4" wrap="wrap">
+            <Button asChild colorPalette="accent" variant="solid" size="lg" borderRadius="full" px="6">
               <NextLink href={CTA.href}>
-                {CTA.label} <ArrowRight size={18} />
+                {CTA.label} <ArrowRight size={16} />
               </NextLink>
             </Button>
-            <Text textStyle="sm" color={INK} opacity={0.5}>
-              Free to try · 1.5% only when you get paid
+            <Text textStyle="sm" opacity={0.5}>
+              1.5% only when you get paid
             </Text>
-          </Stack>
+          </Flex>
         </Stack>
-      </Container>
+      </Flex>
 
-      {/* How it works, printed */}
-      <Container maxW="6xl" px={{ base: "5", md: "8" }} pb={{ base: "16", md: "24" }}>
-        <Grid templateColumns={{ base: "1fr 1fr", lg: "1fr auto 1fr auto 1fr auto 1fr" }} gap={{ base: "10", md: "12", lg: "3" }} alignItems="start">
-          {SCENES.flatMap((s, i) => {
-            const card = (
-              <Stack key={s.title} gap="2.5" align="center" textAlign="center">
-                <Box w="full" maxW="210px" className="lk-bob" style={{ animationDelay: `${i * 0.7}s` }}>
-                  {s.art}
-                </Box>
-                <Text textStyle="xs" fontWeight="600" letterSpacing="0.16em" color="#6b62c9" mt="2">
-                  0{i + 1}
-                </Text>
-                <Text fontWeight="600" fontSize={{ base: "lg", md: "1.3rem" }} lineHeight="1.2" letterSpacing="-0.02em">
-                  {s.title}
-                </Text>
-                <Text textStyle="sm" lineHeight="1.55" color={INK} opacity={0.68} maxW="15rem">
-                  {s.text}
-                </Text>
-              </Stack>
-            );
-            if (i === SCENES.length - 1) return [card];
-            return [
-              card,
-              <Box key={`a${i}`} hideBelow="lg" pt="20" aria-hidden opacity={0.75}>
-                <InkArrow />
-              </Box>,
-            ];
-          })}
-        </Grid>
-      </Container>
-
-      <Box as="footer" pb="8" px="5">
-        <Text textAlign="center" textStyle="xs" color={INK} opacity={0.45}>
-          Prototype · UPI payments are simulated · © 2026 Lockd
-        </Text>
+      {/* A few doodles along the bottom edge */}
+      <Box position="absolute" left={{ base: "4", md: "10" }} bottom={{ base: "8", md: "10" }} aria-hidden transform="rotate(-4deg)">
+        <PlaneDoodle width={130} />
+      </Box>
+      <Box position="absolute" left="50%" bottom={{ base: "10", md: "12" }} transform="translateX(-50%) rotate(8deg)" aria-hidden hideBelow="md">
+        <CoinDoodle width={58} />
+      </Box>
+      <Box position="absolute" right={{ base: "5", md: "12" }} bottom={{ base: "9", md: "11" }} aria-hidden transform="rotate(6deg)">
+        <HeartDoodle width={70} />
       </Box>
     </Box>
   );

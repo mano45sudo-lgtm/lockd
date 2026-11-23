@@ -1,4 +1,8 @@
-import { Host_Grotesk } from "next/font/google";
+import { Onest } from "next/font/google";
 
-/** Landing-page typeface: Host Grotesk for everything (chosen by the user from specimens, 23 Nov 2026). */
-export const host = Host_Grotesk({ subsets: ["latin"], variable: "--font-host", display: "swap" });
+/**
+ * Landing-page typeface. The reference look uses Saans (Displaay, a paid font);
+ * Onest is the closest free match. To use Saans after buying a licence, load it
+ * with next/font/local here and keep the same `--font-land` variable.
+ */
+export const land = Onest({ subsets: ["latin"], variable: "--font-land", display: "swap" });
