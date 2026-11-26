@@ -26,7 +26,7 @@ is released, the original files unlock and an invoice is generated.
 
 ## What the prototype does
 
-**Look and feel:** a SaaS-style product built on [Astryx](https://github.com/meta/astryx) (Meta's open-source design system, neutral theme, pre-built CSS; no Chakra or Emotion). A public landing page at `/`; the signed-in app at `/app` with a sidebar, money totals and a jobs table you can filter (All / Locked / Awaiting client / Closed); two-column job pages with a five-step progress bar; a phone-first client page; light and dark mode. Design rules: [`apps/web/DESIGN.md`](apps/web/DESIGN.md). Product context: [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md).
+**Look and feel:** a SaaS-style product built on [Astryx](https://github.com/meta/astryx) (Meta's open-source design system: its neutral theme with Lockd's indigo accent, built to CSS; no Chakra or Emotion). To change theme colours, edit `apps/web/src/theme/lockdTheme.ts` and rebuild it with `pnpm --filter web exec astryx theme build src/theme/lockdTheme.ts --out src/theme/dist/theme.css`. A public landing page at `/`; the signed-in app at `/app` with a sidebar, money totals and a jobs table you can filter (All / Locked / Awaiting client / Closed); two-column job pages with a five-step progress bar; a phone-first client page; light and dark mode. Design rules: [`apps/web/DESIGN.md`](apps/web/DESIGN.md). Product context: [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md).
 
 **Freelancer (app)**
 1. Sign in with your email: Lockd emails a 6-digit code (no password). New emails add their name and create an account.
