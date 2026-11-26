@@ -1,0 +1,85 @@
+/* Astryx: theme fonts, reset, component styles, then the neutral theme's tokens (order matters). */
+@import "@astryxdesign/theme-neutral/fonts.css";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+
+body {
+  font-family: var(--font-family-body);
+  background-color: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+
+/* Money and dates line up in columns. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Text that must keep its line breaks (scope, notes). */
+.prewrap {
+  white-space: pre-wrap;
+}
+
+.break-all {
+  word-break: break-all;
+}
+
+/* Width helpers for things Astryx props don't cover. */
+.hide-mobile {
+  display: revert;
+}
+.only-mobile {
+  display: none;
+}
+@media (max-width: 767px) {
+  .hide-mobile {
+    display: none !important;
+  }
+  .only-mobile {
+    display: revert;
+  }
+}
+
+/* Two-column page body: main column plus a side rail that drops below on narrow screens. */
+.with-rail {
+  width: 100%;
+  display: grid;
+  gap: var(--spacing-6);
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  .with-rail {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+/* New quote: form on the left, live preview pinned on the right (stacks below on narrow screens). */
+.quote-layout {
+  width: 100%;
+  display: grid;
+  gap: var(--spacing-6);
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1200px) {
+  .quote-layout {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+  .quote-preview {
+    position: sticky;
+    top: var(--spacing-6);
+  }
+}
+
+/* One line item: description on its own line, then unit, rate, quantity and amount. */
+.item-row {
+  width: 100%;
+  display: grid;
+  gap: var(--spacing-2);
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 90px) auto;
+}
+.item-row > :first-child {
+  grid-column: 1 / -1;
+}

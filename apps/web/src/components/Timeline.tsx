@@ -1,4 +1,4 @@
-import { Timeline as T, Text } from "@chakra-ui/react";
+import { Stepper, Step } from "@astryxdesign/core/Stepper";
 import type { Job } from "@/lib/jobs";
 import { Panel, fmtDateTime } from "./lockd/kit";
 
@@ -17,24 +17,11 @@ export function Timeline({ job }: { job: Job }) {
   if (done.length === 0) return null;
   return (
     <Panel title="Activity">
-      <T.Root size="sm" variant="subtle">
+      <Stepper activeStep={done.length} orientation="vertical" density="compact" label="Activity">
         {done.map(([label, at], i) => (
-          <T.Item key={label}>
-            <T.Connector>
-              <T.Separator />
-              <T.Indicator bg={i === done.length - 1 ? "accent.solid" : "bg.emphasized"} boxSize="2.5" borderWidth="0" />
-            </T.Connector>
-            <T.Content pb={i === done.length - 1 ? "0" : "4"}>
-              <T.Title textStyle="sm" fontWeight="medium">
-                {label}
-              </T.Title>
-              <Text textStyle="xs" color="fg.muted">
-                {fmtDateTime(at!)}
-              </Text>
-            </T.Content>
-          </T.Item>
+          <Step key={label} step={i} label={label} description={fmtDateTime(at!)} />
         ))}
-      </T.Root>
+      </Stepper>
     </Panel>
   );
 }

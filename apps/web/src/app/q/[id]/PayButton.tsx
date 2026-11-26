@@ -2,65 +2,51 @@
 
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Badge, Box, Button, HStack, Stack, Text } from "@chakra-ui/react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { VStack } from "@astryxdesign/core/Layout";
+import { Heading, Text } from "@astryxdesign/core/Text";
 import { Lock } from "lucide-react";
 import { payAction } from "../../actions";
 import { Panel } from "@/components/lockd/kit";
 
 function Submit({ amount }: { amount: string }) {
   const { pending } = useFormStatus();
-  return (
-    <Button type="submit" colorPalette="accent" variant="solid" size="lg" w="full" loading={pending} loadingText="Confirming payment…">
-      Pay {amount}
-    </Button>
-  );
+  return <Button type="submit" label={pending ? "Confirming payment…" : `Pay ${amount}`} variant="primary" size="lg" width="100%" isLoading={pending} />;
 }
 
 /** Simulated UPI checkout. Later: a real UPI collect via a licensed partner. */
 export function PayButton({ slug, amount, payee }: { slug: string; amount: string; payee: string }) {
   const [open, setOpen] = useState(false);
-  if (!open)
-    return (
-      <Button colorPalette="accent" variant="solid" size="lg" w="full" onClick={() => setOpen(true)}>
-        <Lock size={16} /> Lock {amount} with UPI
-      </Button>
-    );
+  if (!open) return <Button label={`Lock ${amount} with UPI`} variant="primary" size="lg" width="100%" icon={<Lock size={16} />} onClick={() => setOpen(true)} />;
   return (
-    <Panel
-      title="UPI payment"
-      actions={
-        <Badge colorPalette="orange" variant="subtle">
-          Simulated
-        </Badge>
-      }
-    >
-      <Stack gap="4">
-        <Box bg="bg.muted" borderRadius="lg" p="4">
-          <Text textStyle="sm">
-            Paying <b>Lockd Escrow</b>
+    <Panel title="UPI payment" actions={<Badge variant="warning" label="Simulated" />}>
+      <Card variant="muted" padding={4}>
+        <VStack gap={1}>
+          <Text>
+            Paying <strong>Lockd Escrow</strong>
           </Text>
-          <Text textStyle="xs" color="fg.muted">
+          <Text type="supporting" color="secondary">
             Held for {payee} · lockd.escrow@upi
           </Text>
-          <Text mt="3" textStyle="3xl" fontWeight="semibold" className="tabular" letterSpacing="-0.02em">
-            {amount}
-          </Text>
-        </Box>
-        <form action={payAction}>
-          <Stack gap="2">
-            <input type="hidden" name="slug" value={slug} />
-            <Submit amount={amount} />
-            <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-          </Stack>
-        </form>
-        <HStack justify="center">
-          <Text textStyle="xs" color="fg.muted" textAlign="center">
-            Prototype: no real money moves. In the live app this opens your UPI app.
-          </Text>
-        </HStack>
-      </Stack>
+          <Heading level={1} accessibilityLevel={3}>
+            <Text type="inherit" hasTabularNumbers>
+              {amount}
+            </Text>
+          </Heading>
+        </VStack>
+      </Card>
+      <form action={payAction}>
+        <VStack gap={2}>
+          <input type="hidden" name="slug" value={slug} />
+          <Submit amount={amount} />
+          <Button label="Cancel" variant="ghost" width="100%" onClick={() => setOpen(false)} />
+        </VStack>
+      </form>
+      <Text type="supporting" color="secondary" justify="center">
+        Prototype: no real money moves. In the live app this opens your UPI app.
+      </Text>
     </Panel>
   );
 }

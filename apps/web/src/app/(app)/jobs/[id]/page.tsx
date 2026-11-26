@@ -1,7 +1,11 @@
-import NextLink from "next/link";
 import { notFound } from "next/navigation";
-import { Box, Breadcrumb, Button, Grid, GridItem, HStack, Link, Stack, Text } from "@chakra-ui/react";
-import { CircleCheck, Clock, Download, ExternalLink, Eye, Hourglass, Lock, Send, TriangleAlert } from "lucide-react";
+import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { Link } from "@astryxdesign/core/Link";
+import { Text } from "@astryxdesign/core/Text";
+import { CircleCheck, Clock, Download, Eye, Hourglass, Lock, Send, TriangleAlert } from "lucide-react";
 import { AUTO_RELEASE_DAYS, formatINR } from "@lockd/shared";
 import { requireFreelancer } from "@/lib/session";
 import { DISPUTE_REASONS, getJob, isMilestoneJob, originalsUnlocked, quoteDetailsOf, stageAmount, stageCount, stageTitle } from "@/lib/jobs";
@@ -50,40 +54,24 @@ export default async function JobPage({ params, searchParams }: { params: Promis
   return (
     <AppPage
       nav={
-        <Breadcrumb.Root size="sm" mb="2">
-          <Breadcrumb.List>
-            <Breadcrumb.Item>
-              <Breadcrumb.Link asChild>
-                <NextLink href="/app">Jobs</NextLink>
-              </Breadcrumb.Link>
-            </Breadcrumb.Item>
-            <Breadcrumb.Separator />
-            <Breadcrumb.Item>
-              <Breadcrumb.CurrentLink>{job.project}</Breadcrumb.CurrentLink>
-            </Breadcrumb.Item>
-          </Breadcrumb.List>
-        </Breadcrumb.Root>
+        <Breadcrumbs>
+          <BreadcrumbItem href="/app">Jobs</BreadcrumbItem>
+          <BreadcrumbItem isCurrent>{job.project}</BreadcrumbItem>
+        </Breadcrumbs>
       }
       title={job.project}
       titleAside={<StatusBadge status={job.status} />}
       description={
-        <Text color="fg.muted" textStyle="sm">
+        <Text color="secondary">
           For {job.client.name} · {formatINR(job.pricePaise)} · due {fmtDate(job.deadline)}
           {stageLabel && ` · ${stageLabel}`}
         </Text>
       }
-      actions={
-        <Button asChild variant="outline" size="sm">
-          <a href={`/api/quotes/${job.publicSlug}/pdf`}>
-            <Download size={14} /> Quote PDF
-          </a>
-        </Button>
-      }
+      actions={<Button label="Quote PDF" variant="secondary" icon={<Download size={14} />} href={`/api/quotes/${job.publicSlug}/pdf`} />}
     >
-      <Stack gap="6">
-        <Box borderWidth="1px" borderRadius="xl" bg="bg.panel" px={{ base: "4", md: "6" }} py="5">
-          <DealProgress status={job.status} compact />
-        </Box>
+        <Card padding={5}>
+          <DealProgress status={job.status} />
+        </Card>
 
         {created && (
           <Notice tone="success" icon={<CircleCheck size={18} />} title="Quote created">
@@ -91,17 +79,18 @@ export default async function JobPage({ params, searchParams }: { params: Promis
           </Notice>
         )}
 
-        <Grid templateColumns={{ base: "1fr", lg: "minmax(0, 1fr) 340px" }} gap="6" alignItems="start">
-          <GridItem>
-            <Stack gap="6">
+        <section className="with-rail">
+            <VStack gap={6}>
               {sharing && (
                 <Panel
                   title={`Share with ${job.client.name}`}
                   description={`Link valid until ${job.expiresAt ? fmtDate(job.expiresAt) : "—"}.`}
                   actions={
-                    <HStack gap="1.5" color={job.status === "VIEWED" ? "fg.info" : "fg.muted"} textStyle="xs" flexShrink="0">
-                      {job.status === "VIEWED" ? <Eye size={14} /> : <Send size={14} />}
-                      <Text>{job.status === "VIEWED" ? "Opened by client" : "Not opened yet"}</Text>
+                    <HStack gap={1.5} vAlign="center">
+                      {job.status === "VIEWED" ? <Eye size={14} color="var(--color-text-info)" /> : <Send size={14} color="var(--color-text-secondary)" />}
+                      <Text type="supporting" color="secondary">
+                        {job.status === "VIEWED" ? "Opened by client" : "Not opened yet"}
+                      </Text>
                     </HStack>
                   }
                 >
@@ -124,8 +113,9 @@ export default async function JobPage({ params, searchParams }: { params: Promis
                   The money is held by Lockd escrow, not by the client. It&apos;s released when they approve, or automatically{" "}
                   {AUTO_RELEASE_DAYS} days after you deliver.
                   {unprotected > 0 && (
-                    <HStack as="span" display="flex" mt="2" gap="1.5" color="fg.warning">
-                      <TriangleAlert size={14} /> {formatINR(unprotected)} is not locked; the client pays it at approval.
+                    <HStack gap={1.5} vAlign="center" paddingBlockStart={2}>
+                      <TriangleAlert size={14} color="var(--color-text-warning)" />
+                      <Text>{formatINR(unprotected)} is not locked; the client pays it at approval.</Text>
                     </HStack>
                   )}
                 </Notice>
@@ -165,19 +155,19 @@ export default async function JobPage({ params, searchParams }: { params: Promis
 
               {deal && deal.files.length + (deal.deliveryUrl ? 1 : 0) > 0 && (
                 <Panel title="Delivery" description={deal.deliveredAt ? `Delivered ${fmtDate(deal.deliveredAt)}` : undefined}>
-                  <Stack gap="3">
+                  <VStack gap={3}>
                     {deal.deliveryNote && (
-                      <Text textStyle="sm" whiteSpace="pre-wrap" color="fg.muted">
+                      <Text color="secondary" className="prewrap">
                         {deal.deliveryNote}
                       </Text>
                     )}
                     <DeliveryFiles files={deal.files} mode="freelancer" />
                     {deal.deliveryUrl && (
-                      <Link href={deal.deliveryUrl} target="_blank" rel="noreferrer" textStyle="sm" color="accent.fg" truncate>
-                        {deal.deliveryUrl} <ExternalLink size={12} />
+                      <Link href={deal.deliveryUrl} isExternalLink maxLines={1}>
+                        {deal.deliveryUrl}
                       </Link>
                     )}
-                  </Stack>
+                  </VStack>
                 </Panel>
               )}
 
@@ -206,13 +196,11 @@ export default async function JobPage({ params, searchParams }: { params: Promis
               )}
 
               <Timeline job={job} />
-            </Stack>
-          </GridItem>
+            </VStack>
 
-          <GridItem>
-            <Stack gap="6">
+            <VStack gap={6}>
               <Panel title={job.number ? `Quote ${job.number}` : "Quote"}>
-                <Stack gap="4">
+                <VStack gap={4}>
                   <Facts
                     items={[
                       ["Price", formatINR(job.pricePaise)],
@@ -221,28 +209,22 @@ export default async function JobPage({ params, searchParams }: { params: Promis
                       ["Revisions", job.revisions],
                     ]}
                   />
-                  <Box bg="bg.muted" borderRadius="lg" p="3">
-                    <Text textStyle="xs" color="fg.muted" mb="1" fontWeight="medium">
-                      Scope
-                    </Text>
-                    <Text textStyle="sm" whiteSpace="pre-wrap">
-                      {job.scope}
-                    </Text>
-                  </Box>
+                  <Card variant="muted" padding={3}>
+                    <VStack gap={1}>
+                      <Text type="supporting" color="secondary" weight="medium">
+                        Scope
+                      </Text>
+                      <Text className="prewrap">{job.scope}</Text>
+                    </VStack>
+                  </Card>
                   {job.quoteHash && <Hash label="Fingerprint (can't be edited)" value={job.quoteHash} />}
-                </Stack>
+                </VStack>
               </Panel>
 
               {deal?.invoice && (
                 <Panel
                   title={`Invoice ${deal.invoice.number}`}
-                  actions={
-                    <Button asChild size="xs" variant="outline">
-                      <a href={`/api/invoices/${deal.invoice.id}/pdf`}>
-                        <Download size={12} /> PDF
-                      </a>
-                    </Button>
-                  }
+                  actions={<Button label="PDF" size="sm" variant="secondary" icon={<Download size={12} />} href={`/api/invoices/${deal.invoice.id}/pdf`} />}
                 >
                   <Facts
                     items={[
@@ -256,17 +238,15 @@ export default async function JobPage({ params, searchParams }: { params: Promis
 
               {!sharing && job.status !== "EXPIRED" && (
                 <Panel title="Client link" description="What your client sees.">
-                  <Link href={`/q/${job.publicSlug}`} target="_blank" textStyle="sm" color="accent.fg" fontFamily="mono" wordBreak="break-all">
-                    /q/{job.publicSlug} <ExternalLink size={12} />
+                  <Link href={`/q/${job.publicSlug}`} isExternalLink type="code" size="sm">
+                    /q/{job.publicSlug}
                   </Link>
                 </Panel>
               )}
 
               {deal && <OnchainProof deal={deal} />}
-            </Stack>
-          </GridItem>
-        </Grid>
-      </Stack>
+            </VStack>
+        </section>
     </AppPage>
   );
 }

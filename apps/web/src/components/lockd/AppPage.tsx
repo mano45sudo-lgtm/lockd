@@ -1,5 +1,5 @@
-import { Box, HStack, Heading } from "@chakra-ui/react";
-import { Page } from "@/components/ui/page";
+import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { Heading, Text } from "@astryxdesign/core/Text";
 
 /** Standard page frame inside the app shell: breadcrumb, header (title, description, actions) and a width-capped body. */
 export function AppPage({
@@ -8,7 +8,7 @@ export function AppPage({
   actions,
   nav,
   titleAside,
-  maxW = "1200px",
+  maxW = 1200,
   children,
 }: {
   title: React.ReactNode;
@@ -16,34 +16,39 @@ export function AppPage({
   actions?: React.ReactNode;
   nav?: React.ReactNode;
   titleAside?: React.ReactNode;
-  maxW?: string;
+  maxW?: number;
   children: React.ReactNode;
 }) {
   return (
-    <Page.Root>
-      <Box w="full" maxW={maxW} mx="auto" px={{ base: "4", md: "8" }}>
-        <Box pt={{ base: "5", md: "7" }}>{nav}</Box>
-        <Page.Header
-          title={
-            <HStack gap="3" wrap="wrap">
-              <Heading as="h1" size={{ base: "xl", md: "2xl" }} letterSpacing="-0.025em" fontWeight="semibold">
+    <VStack
+      as="main"
+      gap={6}
+      paddingInline={6}
+      paddingBlockStart={8}
+      paddingBlockEnd={10}
+      style={{ width: "100%", maxWidth: maxW, marginInline: "auto" }}
+    >
+      <VStack gap={2}>
+        {nav}
+        <HStack hAlign="between" vAlign="start" gap={4} wrap="wrap">
+          <VStack gap={1.5}>
+            <HStack gap={3} vAlign="center" wrap="wrap">
+              <Heading level={2} accessibilityLevel={1}>
                 {title}
               </Heading>
               {titleAside}
             </HStack>
-          }
-          description={description}
-          actions={actions}
-          px="0"
-          pt={nav ? "1" : "0"}
-          pb="6"
-          borderBottomWidth="0"
-          css={{ "& > div": { alignItems: "flex-start", gap: "4", flexWrap: "wrap" } }}
-        />
-        <Page.Body px="0" pb="16">
-          {children}
-        </Page.Body>
-      </Box>
-    </Page.Root>
+            {description &&
+              (typeof description === "string" ? <Text color="secondary">{description}</Text> : description)}
+          </VStack>
+          {actions && (
+            <HStack gap={2} vAlign="center">
+              {actions}
+            </HStack>
+          )}
+        </HStack>
+      </VStack>
+      {children}
+    </VStack>
   );
 }

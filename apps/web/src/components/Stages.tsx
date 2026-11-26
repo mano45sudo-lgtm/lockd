@@ -1,20 +1,23 @@
-import { Badge, Box, HStack, Link, Stack, Text } from "@chakra-ui/react";
-import { FileText } from "lucide-react";
+import { Badge, type BadgeVariant } from "@astryxdesign/core/Badge";
+import { Divider } from "@astryxdesign/core/Divider";
+import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { Link } from "@astryxdesign/core/Link";
+import { Text } from "@astryxdesign/core/Text";
 import { formatINR } from "@lockd/shared";
 import { dealFilesUnlocked, isMilestoneJob, stageAmount, stageCount, stageTitle, type Job } from "@/lib/jobs";
 import { DeliveryFiles } from "./DeliveryFiles";
 import { Panel } from "./lockd/kit";
 
 /** Status of one stage, from its deal (or lack of one). */
-function stageState(job: Job, i: number): { label: string; palette: string } {
+function stageState(job: Job, i: number): { label: string; variant: BadgeVariant } {
   const d = job.deals.find((x) => x.stageIndex === i);
-  if (d?.dispute?.resolvedAt) return { label: "Decided by reviewer", palette: "gray" };
-  if (d?.dispute) return { label: "Frozen", palette: "red" };
-  if (d?.releasedAt) return { label: "Released", palette: "green" };
-  if (d?.deliveredAt) return { label: "Delivered", palette: "orange" };
-  if (d?.fundedAt) return { label: "Locked", palette: "accent" };
-  if (i === job.currentStage && job.quoteHash) return { label: "Waiting to lock", palette: "cyan" };
-  return { label: "Upcoming", palette: "gray" };
+  if (d?.dispute?.resolvedAt) return { label: "Decided by reviewer", variant: "neutral" };
+  if (d?.dispute) return { label: "Frozen", variant: "error" };
+  if (d?.releasedAt) return { label: "Released", variant: "success" };
+  if (d?.deliveredAt) return { label: "Delivered", variant: "orange" };
+  if (d?.fundedAt) return { label: "Locked", variant: "purple" };
+  if (i === job.currentStage && job.quoteHash) return { label: "Waiting to lock", variant: "cyan" };
+  return { label: "Upcoming", variant: "neutral" };
 }
 
 const DONE = ["RELEASED", "AUTO_RELEASED", "RESOLVED", "REFUNDED"];
@@ -28,45 +31,33 @@ export function Stages({ job, viewer, slug }: { job: Job; viewer: "freelancer" |
   const n = stageCount(job);
   return (
     <Panel title="Milestones" description="Each stage is locked in full before work on it starts, so no more than one stage is ever at risk.">
-      <Stack gap="0" as="ol" listStyleType="none">
+      <VStack gap={3}>
         {Array.from({ length: n }, (_, i) => {
           const st = stageState(job, i);
           const d = job.deals.find((x) => x.stageIndex === i);
           const past = i < job.currentStage && d;
           const current = i === job.currentStage && !DONE.includes(job.status);
           return (
-            <Box as="li" key={i} py="3" borderTopWidth={i === 0 ? "0" : "1px"}>
-              <HStack justify="space-between" gap="3">
-                <HStack gap="3" minW="0">
-                  <Box
-                    flexShrink="0"
-                    w="6"
-                    h="6"
-                    borderRadius="full"
-                    display="grid"
-                    placeItems="center"
-                    textStyle="xs"
-                    fontWeight="semibold"
-                    bg={current ? "accent.solid" : "bg.muted"}
-                    color={current ? "accent.contrast" : "fg.muted"}
-                  >
-                    {i + 1}
-                  </Box>
-                  <Text fontWeight="medium" textStyle="sm" truncate>
+            <VStack key={i} gap={3}>
+              {i > 0 && <Divider />}
+              <HStack hAlign="between" vAlign="center" gap={3}>
+                <HStack gap={3} vAlign="center">
+                  <Text weight="semibold" color={current ? "accent" : "secondary"} hasTabularNumbers>
+                    {i + 1}.
+                  </Text>
+                  <Text weight="medium" maxLines={1}>
                     {stageTitle(job, i)}
                   </Text>
                 </HStack>
-                <HStack gap="3" flexShrink="0">
-                  <Badge colorPalette={st.palette} variant="subtle">
-                    {st.label}
-                  </Badge>
-                  <Text fontWeight="medium" textStyle="sm" className="tabular" minW="20" textAlign="end">
+                <HStack gap={3} vAlign="center">
+                  <Badge variant={st.variant} label={st.label} />
+                  <Text weight="medium" hasTabularNumbers>
                     {formatINR(stageAmount(job, i))}
                   </Text>
                 </HStack>
               </HStack>
               {past && (d.files.length > 0 || d.invoice) && (
-                <Stack gap="2" mt="3" ps="9">
+                <VStack gap={2}>
                   {d.files.length > 0 && (
                     <DeliveryFiles
                       files={d.files}
@@ -75,20 +66,16 @@ export function Stages({ job, viewer, slug }: { job: Job; viewer: "freelancer" |
                     />
                   )}
                   {d.invoice && (
-                    <Link
-                      href={`/api/invoices/${d.invoice.id}/pdf${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`}
-                      textStyle="xs"
-                      color="accent.fg"
-                    >
-                      <FileText size={12} /> Invoice {d.invoice.number}
+                    <Link href={`/api/invoices/${d.invoice.id}/pdf${slug ? `?slug=${encodeURIComponent(slug)}` : ""}`} type="supporting">
+                      Invoice {d.invoice.number}
                     </Link>
                   )}
-                </Stack>
+                </VStack>
               )}
-            </Box>
+            </VStack>
           );
         })}
-      </Stack>
+      </VStack>
     </Panel>
   );
 }

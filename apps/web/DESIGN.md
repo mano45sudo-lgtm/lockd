@@ -14,18 +14,18 @@ colors:
   state-viewed: "#2563eb"
 typography:
   display:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Figtree, system-ui, sans-serif"
     fontSize: "3.75rem"
     fontWeight: 600
     lineHeight: 1.05
     letterSpacing: "-0.035em"
   page-title:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Figtree, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
     letterSpacing: "-0.025em"
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Figtree, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
@@ -57,12 +57,12 @@ components:
 
 ## Overview
 
-The category standard, executed carefully: Lockd should sit next to Stripe, Razorpay and Vercel without looking out of place. Calm neutral surfaces, hairline borders, one indigo accent, tabular money. The product's one signal is **where the money is**, so every screen leads with the amount and its state. Built on Saas UI (Chakra UI v3 + `@saas-ui/chakra-preset`), tokens in `src/theme/system.ts`. Light by default (laptop use in daylight and offices), full dark mode from the account menu.
+The category standard, executed carefully: Lockd should sit next to Stripe, Razorpay and Vercel without looking out of place. Calm neutral surfaces, hairline borders, one indigo accent, tabular money. The product's one signal is **where the money is**, so every screen leads with the amount and its state. Built on Astryx (`@astryxdesign/core` with the neutral theme); colours, spacing and type come from Astryx tokens (`var(--color-*)`, `var(--spacing-*)`), never hard-coded. Light by default (laptop use in daylight and offices), full dark mode from the account menu.
 
 ## Colors
 
 ### Primary
-`accent` (the Saas UI preset's indigo) is reserved for primary actions and for **Locked** money: the lock badge, the progress steps, the "lock now" figure on the client page.
+`accent` (the neutral theme's near-black) is reserved for primary actions; **Locked** money uses the purple badge: the lock badge, the progress steps, the "lock now" figure on the client page.
 
 ### Neutral
 White panels on a near-white page (`bg.subtle`), zinc text, hairline borders. No gradients.

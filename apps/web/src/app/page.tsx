@@ -1,5 +1,4 @@
 import NextLink from "next/link";
-import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
 import { CalendarIcon, CoinDoodle, CrayonWord, LinkIcon, PhoneIcon, QrIcon, HeartDoodle, LockDoodle, MarkerDefs, PlaneDoodle, SparkleDoodle, SunDoodle, Underline } from "@/components/landing/Marker";
 import { crayon, land } from "@/components/landing/fonts";
@@ -15,67 +14,52 @@ const FONT = "var(--font-land), system-ui, sans-serif";
 
 export default function LandingPage() {
   return (
-    <Box
-      className={`chakra-theme light ${land.variable} ${crayon.variable}`}
-      bg="white"
-      color={INK}
-      minH="100dvh"
-      position="relative"
-      overflow="hidden"
-      display="flex"
-      flexDirection="column"
-      fontFamily={FONT}
-      css={{ "& button, & a": { fontFamily: FONT } }}
-    >
+    <main className={`lk-page ${land.variable} ${crayon.variable}`} style={{ color: INK, fontFamily: FONT }}>
       <MarkerDefs />
 
       {/* Crayon doodles up top */}
-      <Box position="absolute" top={{ base: "4", md: "8" }} right={{ base: "-4", md: "16" }} aria-hidden transform="rotate(10deg)">
+      <span className="lk-abs lk-sun" aria-hidden>
         <SunDoodle width={110} />
-      </Box>
-      <Box position="absolute" top={{ base: "10", md: "16" }} left={{ base: "auto", md: "20" }} right={{ base: "32", md: "auto" }} aria-hidden hideBelow="md">
+      </span>
+      <span className="lk-abs lk-sparkle hide-mobile" aria-hidden>
         <SparkleDoodle width={44} ink="teal" />
-      </Box>
+      </span>
 
-      <Flex flex="1" px={{ base: "5", md: "10" }} pt={{ base: "24", md: "28" }} pb={{ base: "40", md: "44" }}>
-        <Stack gap={{ base: "7", md: "8" }} maxW="720px" mx={{ base: "0", lg: "auto" }} w="full" className="lk-rise">
+      <section className="lk-hero">
+        <section className="lk-copy lk-rise">
           <LockDoodle size={84} />
-          <Text as="h1" fontSize={{ base: "2rem", md: "2.75rem" }} lineHeight="1.15" letterSpacing="-0.03em" fontWeight="600" textWrap="pretty">
+          <h1 className="lk-title">
             Lockd holds <CrayonWord ink="indigo" seed={1}>your client&apos;s money</CrayonWord> until the work is done, so you never have to chase a{" "}
-            <Box as="span" position="relative" display="inline-block" whiteSpace="nowrap">
+            <span className="lk-underlined">
               payment
-              <Box position="absolute" left="-1" right="-1" bottom="-1.5" aria-hidden>
+              <span className="lk-underline" aria-hidden>
                 <Underline />
-              </Box>
-            </Box>{" "}
+              </span>
+            </span>{" "}
             again.
-          </Text>
-          <Text fontSize={{ base: "lg", md: "1.3rem" }} lineHeight="1.65" color={INK} opacity={0.72} letterSpacing="-0.01em">
+          </h1>
+          <p className="lk-lede">
             Send a <span style={{ whiteSpace: "nowrap" }}><LinkIcon /><CrayonWord ink="teal" seed={2}>quote link</CrayonWord></span> on WhatsApp. Your client locks the payment by <span style={{ whiteSpace: "nowrap" }}><PhoneIcon /><QrIcon /><CrayonWord ink="indigo" seed={3}>UPI</CrayonWord></span> before you start. You deliver, they approve, and it&apos;s yours, with the invoice already made. If they go quiet, it&apos;s released to you after <span style={{ whiteSpace: "nowrap" }}><CalendarIcon /><CrayonWord ink="pink" seed={4}>7 days</CrayonWord></span> anyway.
-          </Text>
-          <Flex align="center" gap="4" wrap="wrap">
-            <Button asChild colorPalette="accent" variant="solid" size="lg" borderRadius="full" px="6">
-              <NextLink href={CTA.href}>
-                {CTA.label} <ArrowRight size={16} />
-              </NextLink>
-            </Button>
-            <Text textStyle="sm" opacity={0.5}>
-              1.5% only when you get paid
-            </Text>
-          </Flex>
-        </Stack>
-      </Flex>
+          </p>
+          <span className="lk-cta-row">
+            <NextLink href={CTA.href} className="lk-cta">
+              {CTA.label} <ArrowRight size={16} />
+            </NextLink>
+            <span className="lk-note">1.5% only when you get paid</span>
+          </span>
+        </section>
+      </section>
 
       {/* A few doodles along the bottom edge */}
-      <Box position="absolute" left={{ base: "4", md: "10" }} bottom={{ base: "8", md: "10" }} aria-hidden transform="rotate(-4deg)">
+      <span className="lk-abs lk-plane" aria-hidden>
         <PlaneDoodle width={150} />
-      </Box>
-      <Box position="absolute" left="50%" bottom={{ base: "10", md: "12" }} transform="translateX(-50%) rotate(8deg)" aria-hidden hideBelow="md">
+      </span>
+      <span className="lk-abs lk-coin hide-mobile" aria-hidden>
         <CoinDoodle width={70} />
-      </Box>
-      <Box position="absolute" right={{ base: "5", md: "12" }} bottom={{ base: "9", md: "11" }} aria-hidden transform="rotate(6deg)">
+      </span>
+      <span className="lk-abs lk-heart" aria-hidden>
         <HeartDoodle width={84} />
-      </Box>
-    </Box>
+      </span>
+    </main>
   );
 }

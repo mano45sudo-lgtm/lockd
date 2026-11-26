@@ -1,7 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button, Field, HStack, Input, NativeSelect, Stack, Text, Textarea } from "@chakra-ui/react";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { Selector } from "@astryxdesign/core/Selector";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { ShieldAlert } from "lucide-react";
 import { raiseDisputeAction, respondDisputeAction } from "@/app/actions";
 import { ErrorNote, Panel } from "./lockd/kit";
@@ -20,54 +24,50 @@ function Hidden({ who }: { who: Who }) {
 /** "Raise a dispute": collapsed by default so it doesn't compete with the main action. */
 export function RaiseDispute({ who, reasons, lockedLabel }: { who: Who; reasons: readonly string[]; lockedLabel: string }) {
   const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState<string>(reasons[0]);
+  const [details, setDetails] = useState("");
+  const [evidence, setEvidence] = useState("");
   const [state, action, pending] = useActionState(raiseDisputeAction, undefined);
   if (!open)
     return (
-      <Button variant="ghost" size="sm" colorPalette="red" alignSelf="start" onClick={() => setOpen(true)}>
-        <ShieldAlert size={16} /> Something wrong? Raise a dispute
-      </Button>
+      <HStack>
+        <Button label="Something wrong? Raise a dispute" variant="ghost" size="sm" icon={<ShieldAlert size={16} />} onClick={() => setOpen(true)} />
+      </HStack>
     );
   return (
     <Panel
       title="Raise a dispute"
       description={`The ${lockedLabel} stays frozen in escrow until a Lockd reviewer decides, using the accepted quote, the delivery and what both sides say. Auto-release stops.`}
-      borderColor="border.error"
     >
       <form action={action}>
-        <Stack gap="4">
+        <VStack gap={4}>
           <Hidden who={who} />
-          <Field.Root>
-            <Field.Label>What went wrong?</Field.Label>
-            <NativeSelect.Root>
-              <NativeSelect.Field name="reason" defaultValue={reasons[0]}>
-                {reasons.map((r) => (
-                  <option key={r}>{r}</option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
-          </Field.Root>
-          <Field.Root required>
-            <Field.Label>
-              Details <Field.RequiredIndicator />
-            </Field.Label>
-            <Textarea name="details" rows={4} placeholder="Be specific: what was agreed in the quote, and what happened." />
-          </Field.Root>
-          <Field.Root>
-            <Field.Label>Evidence link</Field.Label>
-            <Input name="evidenceUrl" type="url" placeholder="https://" />
-            <Field.HelperText>Optional: screenshots, a chat export or a drive folder.</Field.HelperText>
-          </Field.Root>
+          <Selector label="What went wrong?" options={[...reasons]} value={reason} onChange={(v) => setReason(v ?? reasons[0])} htmlName="reason" />
+          <TextArea
+            label="Details"
+            isRequired
+            rows={4}
+            value={details}
+            onChange={setDetails}
+            htmlName="details"
+            placeholder="Be specific: what was agreed in the quote, and what happened."
+          />
+          <TextInput
+            label="Evidence link"
+            isOptional
+            type="url"
+            value={evidence}
+            onChange={setEvidence}
+            htmlName="evidenceUrl"
+            placeholder="https://"
+            description="Screenshots, a chat export or a drive folder."
+          />
           <ErrorNote message={state?.error} />
-          <HStack>
-            <Button type="submit" colorPalette="red" variant="solid" loading={pending} loadingText="Freezing funds…">
-              Freeze funds and raise dispute
-            </Button>
-            <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
+          <HStack gap={2}>
+            <Button type="submit" label="Freeze funds and raise dispute" variant="destructive" isLoading={pending} />
+            <Button label="Cancel" variant="ghost" onClick={() => setOpen(false)} />
           </HStack>
-        </Stack>
+        </VStack>
       </form>
     </Panel>
   );
@@ -75,22 +75,27 @@ export function RaiseDispute({ who, reasons, lockedLabel }: { who: Who; reasons:
 
 /** The other side's single reply. */
 export function RespondToDispute({ who }: { who: Who }) {
+  const [response, setResponse] = useState("");
   const [state, action, pending] = useActionState(respondDisputeAction, undefined);
   return (
     <form action={action}>
-      <Stack gap="3">
+      <VStack gap={3}>
         <Hidden who={who} />
-        <Field.Root required>
-          <Field.Label>Your side</Field.Label>
-          <Textarea name="response" rows={3} placeholder="Explain your side. You can reply once." bg="bg.panel" />
-          <Field.HelperText>The reviewer reads both sides before deciding.</Field.HelperText>
-        </Field.Root>
+        <TextArea
+          label="Your side"
+          isRequired
+          rows={3}
+          value={response}
+          onChange={setResponse}
+          htmlName="response"
+          placeholder="Explain your side. You can reply once."
+          description="The reviewer reads both sides before deciding."
+        />
         <ErrorNote message={state?.error} />
-        <Button type="submit" alignSelf="start" colorPalette="accent" variant="solid" loading={pending} loadingText="Sending…">
-          Send reply to the reviewer
-        </Button>
-        <Text srOnly>Reply form</Text>
-      </Stack>
+        <HStack>
+          <Button type="submit" label="Send reply to the reviewer" variant="primary" isLoading={pending} />
+        </HStack>
+      </VStack>
     </form>
   );
 }

@@ -1,7 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button, Field, HStack, Input, Stack, Text } from "@chakra-ui/react";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { signInAction } from "../actions";
 import { ErrorNote } from "@/components/lockd/kit";
 
@@ -13,88 +16,104 @@ export function SignInForm() {
 
 function Steps({ restart }: { restart: () => void }) {
   const [state, action, pending] = useActionState(signInAction, undefined);
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [upiId, setUpiId] = useState("");
 
   if (state?.step !== "code") {
     return (
       <form action={action}>
         <input type="hidden" name="step" value="email" />
-        <Stack gap="4">
-          <Field.Root required>
-            <Field.Label>Email</Field.Label>
-            <Input name="email" type="email" placeholder="riya@example.com" autoComplete="email" autoFocus />
-            <Field.HelperText>We&apos;ll email you a 6-digit code. No password.</Field.HelperText>
-          </Field.Root>
+        <VStack gap={4}>
+          <TextInput
+            label="Email"
+            type="email"
+            isRequired
+            value={email}
+            onChange={setEmail}
+            htmlName="email"
+            autoComplete="email"
+            placeholder="riya@example.com"
+            hasAutoFocus
+            size="lg"
+            description="We'll email you a 6-digit code. No password."
+          />
           <ErrorNote message={state?.error} />
-          <Button type="submit" colorPalette="accent" w="full" loading={pending} loadingText="Sending code…">
-            Continue
-          </Button>
-        </Stack>
+          <Button type="submit" label={pending ? "Sending code…" : "Continue"} variant="primary" size="lg" width="100%" isLoading={pending} />
+        </VStack>
       </form>
     );
   }
 
+  const confirmed = state.needName && state.code;
   return (
     <form action={action}>
       <input type="hidden" name="step" value="code" />
       <input type="hidden" name="email" value={state.email} />
-      <Stack gap="4">
-        <Text textStyle="sm" color="fg.muted">
-          We sent a code to <Text as="span" color="fg">{state.email}</Text>.
-          {state.devCode && <> Development mode, no email set up: the code is {state.devCode}.</>}
+      {confirmed && <input type="hidden" name="code" value={state.code} />}
+      <VStack gap={4}>
+        <Text color="secondary">
+          We sent a code to{" "}
+          <Text weight="medium" color="primary">
+            {state.email}
+          </Text>
+          .{state.devCode && <> Development mode, no email set up: the code is {state.devCode}.</>}
         </Text>
-        {state.needName && state.code ? (
-          <input type="hidden" name="code" value={state.code} />
-        ) : (
-        <Field.Root required>
-          <Field.Label>Code</Field.Label>
-          <Input
-            name="code"
-            inputMode="numeric"
+        {!confirmed && (
+          <TextInput
+            label="Code"
+            isRequired
+            value={code}
+            onChange={(v) => setCode(v.replace(/[^\d ]/g, "").slice(0, 7))}
+            htmlName="code"
             autoComplete="one-time-code"
-            pattern="[0-9 ]{6,7}"
-            maxLength={7}
+            inputMode="numeric"
             placeholder="123456"
-            autoFocus
-            className="tabular"
-            letterSpacing="0.2em"
+            hasAutoFocus
+            size="lg"
           />
-        </Field.Root>
         )}
         {state.needName && (
           <>
-            <Text textStyle="sm" color="fg.muted">
-              Code confirmed. You&apos;re new to Lockd, so tell us who you are.
-            </Text>
-            <Field.Root required>
-              <Field.Label>Your name</Field.Label>
-              <Input name="name" placeholder="Riya Sharma" autoComplete="name" autoFocus />
-              <Field.HelperText>Shown on your quotes and invoices.</Field.HelperText>
-            </Field.Root>
-            <Field.Root>
-              <Field.Label>UPI ID for payouts</Field.Label>
-              <Input name="upiId" placeholder="riya@okaxis" />
-              <Field.HelperText>Optional. Where released money goes.</Field.HelperText>
-            </Field.Root>
+            <Text color="secondary">Code confirmed. You&apos;re new to Lockd, so tell us who you are.</Text>
+            <TextInput
+              label="Your name"
+              isRequired
+              value={name}
+              onChange={setName}
+              htmlName="name"
+              autoComplete="name"
+              placeholder="Riya Sharma"
+              hasAutoFocus
+              description="Shown on your quotes and invoices."
+            />
+            <TextInput
+              label="UPI ID for payouts"
+              isOptional
+              value={upiId}
+              onChange={setUpiId}
+              htmlName="upiId"
+              placeholder="riya@okaxis"
+              description="Where released money goes."
+            />
           </>
         )}
         <ErrorNote message={state.error} />
-        {state.notice && !state.error && (
-          <Text textStyle="sm" color="fg.muted">
-            {state.notice}
-          </Text>
-        )}
-        <Button type="submit" colorPalette="accent" w="full" loading={pending} loadingText="Checking…">
-          {state.needName ? "Create account" : "Sign in"}
-        </Button>
-        <HStack justify="space-between" textStyle="sm">
-          <Button type="button" variant="plain" size="sm" px="0" color="fg.muted" onClick={restart}>
-            Use a different email
-          </Button>
-          <Button type="submit" name="resend" value="1" variant="plain" size="sm" px="0" color="fg.muted" formNoValidate>
-            Send a new code
-          </Button>
+        {state.notice && !state.error && <Text color="secondary">{state.notice}</Text>}
+        <Button
+          type="submit"
+          label={pending ? "Checking…" : state.needName ? "Create account" : "Sign in"}
+          variant="primary"
+          size="lg"
+          width="100%"
+          isLoading={pending}
+        />
+        <HStack hAlign="between">
+          <Button label="Use a different email" variant="ghost" size="sm" onClick={restart} />
+          <Button type="submit" name="resend" value="1" label="Send a new code" variant="ghost" size="sm" />
         </HStack>
-      </Stack>
+      </VStack>
     </form>
   );
 }

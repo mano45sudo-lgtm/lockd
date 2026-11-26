@@ -1,18 +1,17 @@
-import NextLink from "next/link";
-import { Button, Center, Stack } from "@chakra-ui/react";
+import { Button } from "@astryxdesign/core/Button";
+import { Center } from "@astryxdesign/core/Center";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { SearchX } from "lucide-react";
-import { EmptyState } from "@/components/ui/empty-state";
 
 export default function NotFound() {
   return (
-    <Center minH="70dvh" px="4">
-      <Stack align="center">
-        <EmptyState icon={<SearchX />} title="Page not found" description="This link doesn't exist, or it belongs to another account.">
-          <Button asChild variant="outline" size="sm">
-            <NextLink href="/app">Go to your jobs</NextLink>
-          </Button>
-        </EmptyState>
-      </Stack>
+    <Center axis="both" padding={6} style={{ minHeight: "70dvh" }}>
+      <EmptyState
+        icon={<SearchX size={28} />}
+        title="Page not found"
+        description="This link doesn't exist, or it belongs to another account."
+        actions={<Button label="Go to your jobs" variant="secondary" href="/app" />}
+      />
     </Center>
   );
 }

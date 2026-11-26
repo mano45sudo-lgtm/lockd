@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import { Provider } from "@/components/setup/provider/provider";
+import "./globals.css";
+import { AstryxProvider } from "@/components/setup/AstryxProvider";
 import { RegisterSW } from "@/components/RegisterSW";
-
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Lockd — get paid for the work you find yourself", template: "%s · Lockd" },
@@ -33,9 +30,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <body>
-        <Provider defaultTheme="light" enableSystem={false}>{children}</Provider>
+        <AstryxProvider>{children}</AstryxProvider>
         <RegisterSW />
       </body>
     </html>

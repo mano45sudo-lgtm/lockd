@@ -15,20 +15,16 @@
     "vapid": "tsx scripts/gen-vapid.ts"
   },
   "dependencies": {
-    "@ark-ui/react": "^5.40.0",
-    "@chakra-ui/react": "^3.38.0",
-    "@emotion/cache": "^11.14.0",
-    "@emotion/react": "^11.14.0",
+    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.17",
     "@lockd/shared": "workspace:*",
     "@prisma/client": "^6.19.3",
-    "@saas-ui/chakra-preset": "3.0.0-rc.0",
-    "@saas-ui/react": "3.0.0-rc.0",
+    "@stylexjs/stylex": "^0.19.2",
     "ethers": "^6.17.0",
     "ffmpeg-static": "^5.3.0",
     "lucide-react": "^1.77.0",
     "mammoth": "^1.13.0",
     "next": "^16.4.6",
-    "next-themes": "^0.4.6",
     "pdf-lib": "^1.17.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
@@ -37,6 +33,7 @@
     "web-push": "^4.0.0"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "0.7.17",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

@@ -1,38 +1,27 @@
 "use client";
 
-import { Button, Clipboard, HStack, Input, InputGroup, Stack } from "@chakra-ui/react";
+import { useState } from "react";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { Check, Copy, MessageCircle } from "lucide-react";
 
 /** Share box for the client link: copy, or open WhatsApp with a ready message. */
 export function CopyLink({ url, message }: { url: string; message: string }) {
+  const [copied, setCopied] = useState(false);
   const wa = `https://wa.me/?text=${encodeURIComponent(`${message}\n${url}`)}`;
+  const copy = async () => {
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
   return (
-    <Stack gap="3">
-      <Clipboard.Root value={url}>
-        <InputGroup
-          endElement={
-            <Clipboard.Trigger asChild>
-              <Button size="xs" variant="surface" me="-1.5">
-                <Clipboard.Indicator copied={<Check size={14} />}>
-                  <Copy size={14} />
-                </Clipboard.Indicator>
-                <Clipboard.Indicator copied="Copied">Copy</Clipboard.Indicator>
-              </Button>
-            </Clipboard.Trigger>
-          }
-        >
-          <Clipboard.Input asChild>
-            <Input readOnly fontFamily="mono" fontSize="xs" data-testid="client-link" />
-          </Clipboard.Input>
-        </InputGroup>
-      </Clipboard.Root>
-      <HStack>
-        <Button asChild size="sm" variant="outline" flex="1">
-          <a href={wa} target="_blank" rel="noreferrer">
-            <MessageCircle size={16} color="#25D366" /> Send on WhatsApp
-          </a>
-        </Button>
+    <VStack gap={3}>
+      <HStack gap={2} vAlign="end">
+        <TextInput label="Client link" isLabelHidden value={url} isReadOnly width="100%" data-testid="client-link" />
+        <Button label={copied ? "Copied" : "Copy"} style={{ flexShrink: 0 }} variant="secondary" icon={copied ? <Check size={14} /> : <Copy size={14} />} onClick={copy} />
       </HStack>
-    </Stack>
+      <Button label="Send on WhatsApp" variant="secondary" icon={<MessageCircle size={16} />} href={wa} target="_blank" rel="noreferrer" />
+    </VStack>
   );
 }

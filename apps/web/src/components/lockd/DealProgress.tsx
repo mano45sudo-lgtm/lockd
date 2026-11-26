@@ -1,15 +1,8 @@
 "use client";
 
-import { Stack, Steps, Text } from "@chakra-ui/react";
-import { Check } from "lucide-react";
+import { Stepper, Step } from "@astryxdesign/core/Stepper";
 
-const STEPS = [
-  { title: "Quote sent", short: "Quote" },
-  { title: "Accepted", short: "Accepted" },
-  { title: "Money locked", short: "Locked" },
-  { title: "Delivered", short: "Delivered" },
-  { title: "Released", short: "Paid" },
-];
+const STEPS = ["Quote sent", "Accepted", "Money locked", "Delivered", "Released"];
 
 const INDEX: Record<string, number> = {
   DRAFT: 0,
@@ -27,33 +20,20 @@ const INDEX: Record<string, number> = {
 };
 
 /** Five-stop progress for a deal: where the money is, at a glance. */
-export function DealProgress({ status, compact = false }: { status: string; compact?: boolean }) {
-  const step = INDEX[status] ?? 0;
-  const red = status === "DISPUTED";
-  const current = STEPS[Math.min(step, STEPS.length - 1)];
-  const caption = red ? "Frozen: a reviewer is deciding" : step >= STEPS.length ? "Complete: money released" : `${step} of ${STEPS.length} done · next: ${current.title.toLowerCase()}`;
+export function DealProgress({ status }: { status: string; compact?: boolean }) {
+  const done = INDEX[status] ?? 0;
+  const disputed = status === "DISPUTED";
   return (
-    <Stack gap="3">
-    <Steps.Root step={step} count={STEPS.length} size="sm" colorPalette={red ? "red" : "accent"} linear>
-      <Steps.List>
-        {STEPS.map((s, i) => (
-          <Steps.Item key={s.title} index={i} title={s.title}>
-            <Steps.Indicator>
-              <Steps.Status complete={<Check size={12} strokeWidth={3} />} incomplete={<Steps.Number />} />
-            </Steps.Indicator>
-            <Steps.Title textStyle="xs" whiteSpace="nowrap" hideBelow={compact ? "sm" : undefined}>
-              {compact ? s.short : s.title}
-            </Steps.Title>
-            <Steps.Separator />
-          </Steps.Item>
-        ))}
-      </Steps.List>
-    </Steps.Root>
-    {compact && (
-      <Text hideFrom="sm" textStyle="xs" color={red ? "fg.error" : "fg.muted"}>
-        {caption}
-      </Text>
-    )}
-    </Stack>
+    <Stepper activeStep={done} label="Deal progress" density="compact">
+      {STEPS.map((label, i) => (
+        <Step
+          key={label}
+          step={i}
+          label={label}
+          description={disputed && i === done ? "Frozen: a reviewer is deciding" : undefined}
+          status={disputed && i === done ? "error" : undefined}
+        />
+      ))}
+    </Stepper>
   );
 }

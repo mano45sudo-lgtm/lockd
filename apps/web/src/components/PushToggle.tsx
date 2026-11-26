@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, HStack, Text } from "@chakra-ui/react";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/Layout";
+import { Text } from "@astryxdesign/core/Text";
 import { Bell, BellOff, BellRing } from "lucide-react";
 
 type State = "loading" | "unsupported" | "denied" | "off" | "on" | "working";
@@ -51,23 +53,15 @@ export function PushToggle({ publicKey, role, slug, label }: { publicKey: string
   }
 
   if (state === "loading" || state === "unsupported") return null;
-  if (state === "on")
-    return (
-      <HStack gap="1.5" color="fg.muted" textStyle="xs">
-        <BellRing size={13} aria-hidden />
-        <Text>Notifications on for this device</Text>
-      </HStack>
-    );
-  if (state === "denied")
-    return (
-      <HStack gap="1.5" color="fg.muted" textStyle="xs">
-        <BellOff size={13} aria-hidden />
-        <Text>Notifications are blocked in this browser</Text>
-      </HStack>
-    );
-  return (
-    <Button variant="ghost" size="xs" px="1.5" onClick={turnOn} loading={state === "working"} loadingText="Turning on…" color="fg.muted">
-      <Bell size={13} /> {label}
-    </Button>
+  const quiet = (icon: React.ReactNode, text: string) => (
+    <HStack gap={1.5} vAlign="center">
+      {icon}
+      <Text type="supporting" color="secondary">
+        {text}
+      </Text>
+    </HStack>
   );
+  if (state === "on") return quiet(<BellRing size={13} aria-hidden />, "Notifications on for this device");
+  if (state === "denied") return quiet(<BellOff size={13} aria-hidden />, "Notifications are blocked in this browser");
+  return <Button variant="ghost" size="sm" icon={<Bell size={13} />} label={label} onClick={turnOn} isLoading={state === "working"} />;
 }

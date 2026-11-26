@@ -1,13 +1,15 @@
-import NextLink from "next/link";
-import { Box, Button, HStack, Link, SimpleGrid, Stack, Table, Tabs, Text } from "@chakra-ui/react";
-import { ArrowUpRight, FilePlus2, Plus } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
+import { VStack } from "@astryxdesign/core/Layout";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { Plus } from "lucide-react";
 import { formatINR } from "@lockd/shared";
 import { requireFreelancer } from "@/lib/session";
 import { listJobs, moneySummary, stageCount, type Job } from "@/lib/jobs";
 import { AppPage } from "@/components/lockd/AppPage";
-import { StatusBadge, fmtShort } from "@/components/lockd/kit";
-import { Stat } from "@/components/ui/stat";
-import { EmptyState } from "@/components/ui/empty-state";
+import { fmtShort } from "@/components/lockd/kit";
+import { JobsTable, type JobRow } from "./JobsTable";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Jobs" };
@@ -69,127 +71,52 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   };
   const firstName = me.name.split(" ")[0];
 
+  const rows: JobRow[] = shown.map((j) => ({
+    id: j.id,
+    project: j.project,
+    client: j.client.name,
+    stage: j.milestones.length > 0 ? `Milestone ${Math.min(j.currentStage + 1, stageCount(j))} of ${stageCount(j)}` : null,
+    status: j.status,
+    next: nextStep(j),
+    due: fmtShort(j.deadline),
+    amount: formatINR(j.pricePaise),
+  }));
+
   return (
     <AppPage
       title="Jobs"
       description={`Welcome back, ${firstName}. Here is where your money is right now.`}
-      actions={
-        <Button asChild colorPalette="accent" variant="solid" size="sm">
-          <NextLink href="/quotes/new">
-            <Plus size={16} /> New quote
-          </NextLink>
-        </Button>
-      }
+      actions={<Button label="New quote" variant="primary" icon={<Plus size={16} />} href="/quotes/new" />}
     >
-      <Stack gap="6">
-        <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
-          <Stat.Root borderWidth="1px" borderRadius="xl" p={{ base: "4", md: "5" }} bg="bg.panel">
-            <Stat.Label>Locked for you</Stat.Label>
-            <Stat.ValueText className="tabular" data-testid="total-locked">
-              {formatINR(locked)}
-            </Stat.ValueText>
-            <Stat.HelpText>{lockedJobs === 1 ? "In 1 job, held in escrow" : `Across ${lockedJobs} jobs, held in escrow`}</Stat.HelpText>
-          </Stat.Root>
-          <Stat.Root borderWidth="1px" borderRadius="xl" p={{ base: "4", md: "5" }} bg="bg.panel">
-            <Stat.Label>Released to you</Stat.Label>
-            <Stat.ValueText className="tabular">{formatINR(released)}</Stat.ValueText>
-            <Stat.HelpText>All time, after approval or auto-release</Stat.HelpText>
-          </Stat.Root>
-          <Stat.Root borderWidth="1px" borderRadius="xl" p={{ base: "4", md: "5" }} bg="bg.panel">
-            <Stat.Label>Awaiting client</Stat.Label>
-            <Stat.ValueText className="tabular">{formatINR(waitingPaise)}</Stat.ValueText>
-            <Stat.HelpText>{waiting.length === 1 ? "1 quote not locked yet" : `${waiting.length} quotes not locked yet`}</Stat.HelpText>
-          </Stat.Root>
-        </SimpleGrid>
-
-        <Box borderWidth="1px" borderRadius="xl" bg="bg.panel" overflow="hidden">
-          <Tabs.Root value={view} variant="line" size="sm" px="4" pt="1">
-            <Tabs.List borderBottomWidth="0" gap="1" overflowX="auto" css={{ scrollbarWidth: "none" }}>
-              {(Object.keys(VIEWS) as View[]).map((v) => (
-                <Tabs.Trigger key={v} value={v} asChild whiteSpace="nowrap" flexShrink="0">
-                  <NextLink href={v === "all" ? "/app" : `/app?view=${v}`} scroll={false}>
-                    {VIEWS[v].label}
-                    <Text as="span" color="fg.subtle" className="tabular">
-                      {count(v)}
-                    </Text>
-                  </NextLink>
-                </Tabs.Trigger>
-              ))}
-            </Tabs.List>
-          </Tabs.Root>
-
-          {shown.length === 0 ? (
-            <Box borderTopWidth="1px" py="10">
-              <EmptyState
-                icon={<FilePlus2 />}
-                title={jobs.length === 0 ? "No jobs yet" : "Nothing here"}
-                description={
-                  jobs.length === 0
-                    ? "Send your first quote. Your client locks the money by UPI before you start."
-                    : "No jobs match this view."
-                }
-              >
-                {jobs.length === 0 && (
-                  <Button asChild colorPalette="accent" variant="solid" size="sm">
-                    <NextLink href="/quotes/new">Create a quote</NextLink>
-                  </Button>
-                )}
-              </EmptyState>
-            </Box>
-          ) : (
-            <Table.Root size="md" interactive borderTopWidth="1px">
-              <Table.Header>
-                <Table.Row bg="bg.subtle">
-                  <Table.ColumnHeader>Job</Table.ColumnHeader>
-                  <Table.ColumnHeader hideBelow="sm">Status</Table.ColumnHeader>
-                  <Table.ColumnHeader hideBelow="lg">Next</Table.ColumnHeader>
-                  <Table.ColumnHeader hideBelow="md">Due</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">Amount</Table.ColumnHeader>
-                  <Table.ColumnHeader w="10" hideBelow="md" />
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {shown.map((j) => {
-                  const ms = j.milestones.length > 0;
-                  return (
-                    <Table.Row key={j.id}>
-                      <Table.Cell maxW="360px">
-                        <Link asChild fontWeight="medium" color="fg" _hover={{ textDecoration: "none", color: "accent.fg" }}>
-                          <NextLink href={`/jobs/${j.id}`}>{j.project}</NextLink>
-                        </Link>
-                        <Text textStyle="sm" color="fg.muted" truncate>
-                          {j.client.name}
-                          {ms && ` · Milestone ${Math.min(j.currentStage + 1, stageCount(j))} of ${stageCount(j)}`}
-                        </Text>
-                        <StatusBadge status={j.status} hideFrom="sm" mt="1.5" />
-                      </Table.Cell>
-                      <Table.Cell hideBelow="sm">
-                        <StatusBadge status={j.status} />
-                      </Table.Cell>
-                      <Table.Cell hideBelow="lg" color="fg.muted" textStyle="sm">
-                        {nextStep(j)}
-                      </Table.Cell>
-                      <Table.Cell hideBelow="md" color="fg.muted" textStyle="sm" whiteSpace="nowrap">
-                        {fmtShort(j.deadline)}
-                      </Table.Cell>
-                      <Table.Cell textAlign="end" fontWeight="medium" className="tabular" whiteSpace="nowrap">
-                        {formatINR(j.pricePaise)}
-                      </Table.Cell>
-                      <Table.Cell hideBelow="md" textAlign="end">
-                        <HStack justify="end">
-                          <NextLink href={`/jobs/${j.id}`} aria-label={`Open ${j.project}`}>
-                            <ArrowUpRight size={16} color="var(--chakra-colors-fg-subtle)" />
-                          </NextLink>
-                        </HStack>
-                      </Table.Cell>
-                    </Table.Row>
-                  );
-                })}
-              </Table.Body>
-            </Table.Root>
-          )}
-        </Box>
-      </Stack>
+      <Grid columns={{ minWidth: 220, max: 3, repeat: "fit" }} gap={4}>
+        <Stat label="Locked for you" value={formatINR(locked)} help={lockedJobs === 1 ? "In 1 job, held in escrow" : `Across ${lockedJobs} jobs, held in escrow`} testId="total-locked" />
+        <Stat label="Released to you" value={formatINR(released)} help="All time, after approval or auto-release" />
+        <Stat label="Awaiting client" value={formatINR(waitingPaise)} help={waiting.length === 1 ? "1 quote not locked yet" : `${waiting.length} quotes not locked yet`} />
+      </Grid>
+      <JobsTable
+        rows={rows}
+        view={view}
+        hasAny={jobs.length > 0}
+        views={(Object.keys(VIEWS) as View[]).map((v) => ({ value: v, label: VIEWS[v].label, count: count(v) }))}
+      />
     </AppPage>
+  );
+}
+
+function Stat({ label, value, help, testId }: { label: string; value: string; help: string; testId?: string }) {
+  return (
+    <Card padding={5}>
+      <VStack gap={1.5}>
+        <Text color="secondary">{label}</Text>
+        <Heading level={2} accessibilityLevel={3} data-testid={testId}>
+          <Text type="inherit" hasTabularNumbers>
+            {value}
+          </Text>
+        </Heading>
+        <Text type="supporting" color="secondary">
+          {help}
+        </Text>
+      </VStack>
+    </Card>
   );
 }

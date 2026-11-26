@@ -33,3 +33,37 @@
 @media (prefers-reduced-motion: reduce) {
   .lk-bob, .lk-rise, .lk-shackle, .lk-body { animation: none !important; }
 }
+
+/* Page frame (plain CSS; the landing keeps its own look, outside the app's design system). */
+.lk-page { position: relative; overflow: hidden; min-height: 100dvh; display: flex; flex-direction: column; background: #fff; }
+.lk-page a, .lk-page button { font-family: inherit; }
+.lk-abs { position: absolute; display: block; }
+.lk-sun { top: 16px; right: -16px; transform: rotate(10deg); }
+.lk-sparkle { top: 40px; right: 128px; }
+.lk-plane { left: 16px; bottom: 32px; transform: rotate(-4deg); }
+.lk-coin { left: 50%; bottom: 40px; transform: translateX(-50%) rotate(8deg); }
+.lk-heart { right: 20px; bottom: 36px; transform: rotate(6deg); }
+.lk-hero { flex: 1; display: flex; padding: 96px 20px 160px; }
+.lk-copy { display: flex; flex-direction: column; gap: 28px; width: 100%; max-width: 720px; }
+.lk-title { margin: 0; font-size: 2rem; line-height: 1.15; letter-spacing: -0.03em; font-weight: 600; text-wrap: pretty; }
+.lk-underlined { position: relative; display: inline-block; white-space: nowrap; }
+.lk-underline { position: absolute; left: -4px; right: -4px; bottom: -6px; }
+.lk-lede { margin: 0; font-size: 1.125rem; line-height: 1.65; opacity: 0.72; letter-spacing: -0.01em; }
+.lk-cta-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lk-cta { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 999px; background: #4f46e5; color: #fff; font-weight: 600; text-decoration: none; }
+.lk-cta:hover { background: #4338ca; }
+.lk-note { font-size: 0.875rem; opacity: 0.5; }
+@media (min-width: 768px) {
+  .lk-sun { top: 32px; right: 64px; }
+  .lk-sparkle { top: 64px; left: 80px; right: auto; }
+  .lk-plane { left: 40px; bottom: 40px; }
+  .lk-coin { bottom: 48px; }
+  .lk-heart { right: 48px; bottom: 44px; }
+  .lk-hero { padding: 112px 40px 176px; }
+  .lk-copy { gap: 32px; }
+  .lk-title { font-size: 2.75rem; }
+  .lk-lede { font-size: 1.3rem; }
+}
+@media (min-width: 1024px) {
+  .lk-copy { margin-inline: auto; }
+}

@@ -21,11 +21,12 @@ is released, the original files unlock and an invoice is generated.
 | 3 · Disputes, reviewer, milestones, video/Word previews | ✅ Done — 22 Nov 2026 |
 | 4 · Demo hardening: installable app, notifications, timers, demo tools, Docker | ✅ Done — 22 Nov 2026. Container build untested ([#22](https://github.com/mano45sudo-lgtm/lockd/issues/22)); hosting needs your account |
 | 4.5 · SaaS redesign: Saas UI design system, landing page, app shell | ✅ Done — 22 Nov 2026 |
+| 4.6 · Move the app UI to the Astryx design system | ✅ Done — 27 Nov 2026 |
 | 5 · Pilot with real freelancers | Next |
 
 ## What the prototype does
 
-**Look and feel:** a SaaS-style product built on [Saas UI](https://saas-ui.dev) (Chakra UI v3). A public landing page at `/`; the signed-in app at `/app` with a sidebar, money totals and a jobs table you can filter (All / Locked / Awaiting client / Closed); two-column job pages with a five-step progress bar; a phone-first client page; light and dark mode. Design rules: [`apps/web/DESIGN.md`](apps/web/DESIGN.md). Product context: [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md).
+**Look and feel:** a SaaS-style product built on [Astryx](https://github.com/meta/astryx) (Meta's open-source design system, neutral theme, pre-built CSS; no Chakra or Emotion). A public landing page at `/`; the signed-in app at `/app` with a sidebar, money totals and a jobs table you can filter (All / Locked / Awaiting client / Closed); two-column job pages with a five-step progress bar; a phone-first client page; light and dark mode. Design rules: [`apps/web/DESIGN.md`](apps/web/DESIGN.md). Product context: [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md).
 
 **Freelancer (app)**
 1. Sign in with your email: Lockd emails a 6-digit code (no password). New emails add their name and create an account.
@@ -80,8 +81,8 @@ apps/web/                Next.js PWA – freelancer app + public client link
   src/lib/escrow/          EscrowService interface, MockEscrow, ChainEscrow (server wallet → contract)
   src/app/                 Landing (/), app screens in (app)/ (/app, /quotes/new, /jobs/[id], /review), client link /q/[slug], API routes
   src/components/lockd/    Lockd building blocks: app frame, page header, status badges, panels, deal progress
-  src/components/ui/       Saas UI components (added with the Saas UI CLI)
-  src/theme/system.ts      Design tokens (Saas UI preset + Inter, tabular figures)
+  src/components/setup/AstryxProvider.tsx   Astryx theme, Next.js links, light/dark switch
+  src/app/globals.css      Astryx stylesheets + a few layout helpers (page rail, quote layout)
 packages/contracts/      Hardhat – LockdEscrow.sol, MockINR.sol, 15 tests, deploy + fast-forward scripts
 packages/shared/         Job state machine, money (paise), quote fingerprint, ghosting rule
 docs/                    Brief, phases, architecture
