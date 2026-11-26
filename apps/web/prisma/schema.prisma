@@ -16,6 +16,8 @@ model Freelancer {
   phone      String?
   upiId      String?
   walletAddr String?
+  gstin      String? // GST number, if registered (shown on quotes and invoices)
+  state      String? // registered state; decides CGST+SGST vs IGST
   createdAt  DateTime  @default(now())
   quotes     Quote[]
   invoices   Invoice[]
@@ -26,6 +28,9 @@ model Client {
   name      String
   email     String?
   phone     String?
+  company   String?
+  gstin     String?
+  state     String?
   createdAt DateTime @default(now())
   quotes    Quote[]
 }
@@ -43,6 +48,10 @@ model Quote {
   lockPaise    Int
   deadline     DateTime
   revisions    Int         @default(2)
+  number       String?     @unique // Q-2026-0001
+  // Line items, discount, GST and terms (QuoteDetails from @lockd/shared), as JSON.
+  // pricePaise is the grand total computed from these. Null on quotes made before line items existed.
+  detailsJson  String?
   status       String      @default("DRAFT") // JobState from @lockd/shared
   quoteHash    String? // set on acceptance; also stored on-chain
   sentAt       DateTime?

@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { Badge, Box, Button, Container, HStack, Heading, Link, Stack, Text } from "@chakra-ui/react";
 import { CircleCheck, Download, ExternalLink, Eye, Gavel, Lock, ShieldCheck, Snowflake } from "lucide-react";
 import { AUTO_RELEASE_DAYS, formatINR } from "@lockd/shared";
-import { DISPUTE_REASONS, getJob, isMilestoneJob, markViewed, originalsUnlocked, stageAmount, stageCount, stageTitle } from "@/lib/jobs";
+import { DISPUTE_REASONS, getJob, isMilestoneJob, markViewed, originalsUnlocked, quoteDetailsOf, stageAmount, stageCount, stageTitle } from "@/lib/jobs";
+import { QuoteDocument } from "@/components/lockd/QuoteDocument";
 import { currentFreelancer } from "@/lib/session";
 import { DeliveryFiles } from "@/components/DeliveryFiles";
 import { OnchainProof } from "@/components/OnchainProof";
@@ -40,6 +41,7 @@ export default async function ClientQuotePage({ params, searchParams }: { params
   }
 
   const milestones = isMilestoneJob(job);
+  const quote = quoteDetailsOf(job);
   const stage = job.currentStage;
   const finished = job.status === "RELEASED" || job.status === "AUTO_RELEASED";
   const stageLabel = milestones && job.quoteHash && !finished ? `Milestone ${stage + 1} of ${stageCount(job)}: ${stageTitle(job, stage)}` : null;
@@ -175,32 +177,57 @@ export default async function ClientQuotePage({ params, searchParams }: { params
             </form>
           )}
 
-          <Panel
-            title="What you're paying for"
-            actions={
-              <Button asChild size="xs" variant="outline">
+          {quote ? (
+            <Stack gap="2">
+              <QuoteDocument
+                number={job.number}
+                issued={job.sentAt ?? job.createdAt}
+                validUntil={job.expiresAt}
+                freelancer={{ name: job.freelancer.name }}
+                client={{ name: job.client.name, company: job.client.company, gstin: job.client.gstin, state: job.client.state }}
+                project={job.project}
+                scope={job.scope}
+                details={quote.details}
+                totals={quote.totals}
+                deadline={job.deadline}
+                revisions={job.revisions}
+                lockPaise={job.lockPaise}
+                milestones={milestones ? job.milestones.map((m) => ({ title: m.title, amountPaise: m.amountPaise })) : undefined}
+              />
+              <Button asChild size="sm" variant="outline" alignSelf="end">
                 <a href={`/api/quotes/${slug}/pdf`}>
-                  <Download size={12} /> PDF
+                  <Download size={14} /> Download quote PDF
                 </a>
               </Button>
-            }
-          >
-            <Stack gap="4">
-              <Text textStyle="sm" whiteSpace="pre-wrap">
-                {job.scope}
-              </Text>
-              <Facts
-                items={[
-                  ["Price", formatINR(job.pricePaise)],
-                  ["Deadline", fmtDate(job.deadline)],
-                  ["Revisions included", job.revisions],
-                  ...((milestones
-                    ? [["Paid in", `${stageCount(job)} milestones`]]
-                    : [["Locked before work starts", formatINR(job.lockPaise)], ...(unprotected > 0 ? [["Paid on approval", formatINR(unprotected)]] : [])]) as [string, string][]),
-                ]}
-              />
             </Stack>
-          </Panel>
+          ) : (
+            <Panel
+              title="What you're paying for"
+              actions={
+                <Button asChild size="xs" variant="outline">
+                  <a href={`/api/quotes/${slug}/pdf`}>
+                    <Download size={12} /> PDF
+                  </a>
+                </Button>
+              }
+            >
+              <Stack gap="4">
+                <Text textStyle="sm" whiteSpace="pre-wrap">
+                  {job.scope}
+                </Text>
+                <Facts
+                  items={[
+                    ["Price", formatINR(job.pricePaise)],
+                    ["Deadline", fmtDate(job.deadline)],
+                    ["Revisions included", job.revisions],
+                    ...((milestones
+                      ? [["Paid in", `${stageCount(job)} milestones`]]
+                      : [["Locked before work starts", formatINR(job.lockPaise)], ...(unprotected > 0 ? [["Paid on approval", formatINR(unprotected)]] : [])]) as [string, string][]),
+                  ]}
+                />
+              </Stack>
+            </Panel>
+            )}
 
           <Stages job={job} viewer="client" slug={slug} />
 

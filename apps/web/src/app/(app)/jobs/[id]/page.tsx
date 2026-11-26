@@ -4,7 +4,8 @@ import { Box, Breadcrumb, Button, Grid, GridItem, HStack, Link, Stack, Text } fr
 import { CircleCheck, Clock, Download, ExternalLink, Eye, Hourglass, Lock, Send, TriangleAlert } from "lucide-react";
 import { AUTO_RELEASE_DAYS, formatINR } from "@lockd/shared";
 import { requireFreelancer } from "@/lib/session";
-import { DISPUTE_REASONS, getJob, isMilestoneJob, originalsUnlocked, stageAmount, stageCount, stageTitle } from "@/lib/jobs";
+import { DISPUTE_REASONS, getJob, isMilestoneJob, originalsUnlocked, quoteDetailsOf, stageAmount, stageCount, stageTitle } from "@/lib/jobs";
+import { QuoteDocument } from "@/components/lockd/QuoteDocument";
 import { baseUrl } from "@/lib/url";
 import { CopyLink } from "@/components/CopyLink";
 import { Timeline } from "@/components/Timeline";
@@ -37,6 +38,7 @@ export default async function JobPage({ params, searchParams }: { params: Promis
   const deal = job.deal;
   const unprotected = job.pricePaise - job.lockPaise;
   const milestones = isMilestoneJob(job);
+  const quote = quoteDetailsOf(job);
   const stage = job.currentStage;
   const finished = ["RELEASED", "AUTO_RELEASED", "RESOLVED", "REFUNDED"].includes(job.status);
   const stageLabel = milestones && job.quoteHash && !finished ? `Milestone ${stage + 1} of ${stageCount(job)}: ${stageTitle(job, stage)}` : null;
@@ -179,6 +181,24 @@ export default async function JobPage({ params, searchParams }: { params: Promis
                 </Panel>
               )}
 
+              {quote && (
+                <QuoteDocument
+                  number={job.number}
+                  issued={job.sentAt ?? job.createdAt}
+                  validUntil={job.expiresAt}
+                  freelancer={{ name: job.freelancer.name }}
+                  client={{ name: job.client.name, company: job.client.company, gstin: job.client.gstin, state: job.client.state }}
+                  project={job.project}
+                  scope={job.scope}
+                  details={quote.details}
+                  totals={quote.totals}
+                  deadline={job.deadline}
+                  revisions={job.revisions}
+                  lockPaise={job.lockPaise}
+                  milestones={milestones ? job.milestones.map((m) => ({ title: m.title, amountPaise: m.amountPaise })) : undefined}
+                />
+              )}
+
               <Stages job={job} viewer="freelancer" />
 
               {(job.status === "FUNDED" || job.status === "DELIVERED") && deal && !dispute && (
@@ -191,7 +211,7 @@ export default async function JobPage({ params, searchParams }: { params: Promis
 
           <GridItem>
             <Stack gap="6">
-              <Panel title="Quote">
+              <Panel title={job.number ? `Quote ${job.number}` : "Quote"}>
                 <Stack gap="4">
                   <Facts
                     items={[

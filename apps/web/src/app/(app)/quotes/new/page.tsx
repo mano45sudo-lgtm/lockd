@@ -8,10 +8,10 @@ export const metadata = { title: "New quote" };
 
 // Screen: "New quote": create the quote and lock amount, then share the link.
 export default async function NewQuotePage() {
-  await requireFreelancer();
+  const me = await requireFreelancer();
   return (
     <AppPage
-      maxW="1040px"
+      maxW="1320px"
       nav={
         <Breadcrumb.Root size="sm" mb="2">
           <Breadcrumb.List>
@@ -28,9 +28,9 @@ export default async function NewQuotePage() {
         </Breadcrumb.Root>
       }
       title="New quote"
-      description="Your client gets a link. They accept and lock the money before you start."
+      description="Build a professional quote with line items, GST and clear terms. Your client gets a link to accept and lock the payment."
     >
-      <NewQuoteForm />
+      <NewQuoteForm me={{ name: me.name, gstin: me.gstin, state: me.state }} />
     </AppPage>
   );
 }

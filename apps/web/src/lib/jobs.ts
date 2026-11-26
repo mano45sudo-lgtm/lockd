@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { AUTO_RELEASE_DAYS, assertTransition, formatINR, quoteFingerprint, type JobState } from "@lockd/shared";
+import { AUTO_RELEASE_DAYS, GSTIN_RE, assertTransition, computeTotals, formatINR, quoteFingerprint, type JobState, type QuoteDetails, type QuoteTotals } from "@lockd/shared";
 import { db } from "./db";
 import { currentEscrowMode, getEscrow } from "./escrow";
 import { putFile } from "./storage";
@@ -130,6 +130,13 @@ export type NewQuoteInput = {
   clientName: string;
   clientPhone?: string;
   clientEmail?: string;
+  clientCompany?: string;
+  clientGstin?: string;
+  clientState?: string;
+  /** Line items, discount, GST and terms. The price is computed from these. */
+  details?: QuoteDetails;
+  /** How long the client has to accept (7-60 days). */
+  validDays?: number;
   project: string;
   scope: string;
   pricePaise: number;
@@ -140,7 +147,51 @@ export type NewQuoteInput = {
   milestones?: MilestoneInput[];
 };
 
+/** Line items, totals and terms of a quote, or null for quotes made before line items existed. */
+export function quoteDetailsOf(job: { detailsJson: string | null }): { details: QuoteDetails; totals: QuoteTotals } | null {
+  if (!job.detailsJson) return null;
+  try {
+    const details = JSON.parse(job.detailsJson) as QuoteDetails;
+    return { details, totals: computeTotals(details) };
+  } catch {
+    return null;
+  }
+}
+
+function checkDetails(d: QuoteDetails) {
+  if (!d.items.length) throw new Error("Add at least one line item");
+  if (d.items.length > 30) throw new Error("Use at most 30 line items");
+  if (d.items.some((it) => !it.description.trim() || !(it.qty > 0) || !(it.ratePaise > 0))) {
+    throw new Error("Each line item needs a description, a quantity and a rate");
+  }
+  if (d.discount.kind === "percent" && !(d.discount.value >= 0 && d.discount.value <= 100)) throw new Error("Discount must be between 0 and 100%");
+  if (d.gst) {
+    if (!GSTIN_RE.test(d.gst.freelancerGstin)) throw new Error("Enter your 15-character GSTIN, or turn GST off");
+    if (!d.gst.freelancerState || !d.gst.clientState) throw new Error("Pick your state and the client's state for GST");
+  }
+  if (d.killFeeBps != null && !(d.killFeeBps >= 0 && d.killFeeBps <= 10_000)) throw new Error("Cancellation fee must be between 0 and 100%");
+}
+
+/** Next quote number for this freelancer: Q-2026-0001, Q-2026-0002, ... */
+async function nextQuoteNumber(freelancerId: string) {
+  const year = new Date().getFullYear();
+  const prefix = `Q-${year}-`;
+  const last = await db.quote.findFirst({ where: { number: { startsWith: prefix } }, orderBy: { number: "desc" }, select: { number: true } });
+  const n = last?.number ? Number(last.number.slice(prefix.length)) + 1 : 1;
+  void freelancerId;
+  return `${prefix}${String(n).padStart(4, "0")}`;
+}
+
 export async function createQuote(freelancerId: string, input: NewQuoteInput) {
+  if (input.details) {
+    checkDetails(input.details);
+    // The server works out the price from the line items; the form's numbers are only a preview.
+    const total = computeTotals(input.details).totalPaise;
+    if (!input.milestones?.length && input.lockPaise === input.pricePaise) input.lockPaise = total;
+    input.pricePaise = total;
+    if (input.lockPaise > total) input.lockPaise = total;
+    if (input.clientGstin && !GSTIN_RE.test(input.clientGstin)) throw new Error("The client's GSTIN doesn't look right");
+  }
   if (input.pricePaise <= 0) throw new Error("Price must be more than zero");
   const milestones = input.milestones ?? [];
   if (milestones.length) {
@@ -153,12 +204,26 @@ export async function createQuote(freelancerId: string, input: NewQuoteInput) {
     throw new Error("Lock amount must be between 1 and the price");
   }
   const client = await db.client.create({
-    data: { name: input.clientName, phone: input.clientPhone || null, email: input.clientEmail || null },
+    data: {
+      name: input.clientName,
+      phone: input.clientPhone || null,
+      email: input.clientEmail || null,
+      company: input.clientCompany || null,
+      gstin: input.clientGstin || null,
+      state: input.clientState || input.details?.gst?.clientState || null,
+    },
   });
+  if (input.details?.gst) {
+    // Remember the freelancer's GST details for their next quote.
+    await db.freelancer.update({ where: { id: freelancerId }, data: { gstin: input.details.gst.freelancerGstin, state: input.details.gst.freelancerState } });
+  }
   const now = new Date();
+  const validDays = Math.min(60, Math.max(1, Math.round(input.validDays ?? QUOTE_VALID_DAYS)));
   return db.quote.create({
     data: {
       publicSlug: randomBytes(9).toString("base64url"),
+      number: input.details ? await nextQuoteNumber(freelancerId) : null,
+      detailsJson: input.details ? JSON.stringify(input.details) : null,
       freelancerId,
       clientId: client.id,
       project: input.project,
@@ -170,7 +235,7 @@ export async function createQuote(freelancerId: string, input: NewQuoteInput) {
       revisions: input.revisions,
       status: "SENT", // creating the link is sending it; there is no separate draft step yet
       sentAt: now,
-      expiresAt: new Date(now.getTime() + QUOTE_VALID_DAYS * DAY_MS),
+      expiresAt: new Date(now.getTime() + validDays * DAY_MS),
       milestones: { create: milestones.map((m, index) => ({ index, title: m.title.trim(), amountPaise: m.amountPaise })) },
     },
   });
@@ -223,6 +288,12 @@ export async function acceptQuote(slug: string) {
     deadline: job.deadline.toISOString().slice(0, 10),
     revisions: job.revisions,
     milestones: job.milestones.length ? job.milestones.map((m) => ({ title: m.title, amountPaise: m.amountPaise })) : undefined,
+    ...(job.detailsJson
+      ? {
+          quoteNumber: job.number ?? undefined,
+          details: { client: { company: job.client.company, gstin: job.client.gstin, state: job.client.state }, ...JSON.parse(job.detailsJson) },
+        }
+      : {}),
   });
   // Record the first stage (and the quote fingerprint) in escrow first; only then mark the quote accepted.
   await ensureStageDeal(job, 0, quoteHash);

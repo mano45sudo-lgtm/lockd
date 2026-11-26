@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { rupeesToPaise } from "@lockd/shared";
+import { computeTotals, rupeesToPaise, type QuoteDetails } from "@lockd/shared";
 import { db } from "@/lib/db";
 import { requireFreelancer, signInAs, signOut } from "@/lib/session";
 import {
@@ -47,31 +47,45 @@ export async function signOutAction() {
 
 export async function createQuoteAction(_: FormState, fd: FormData): Promise<FormState> {
   const me = await requireFreelancer();
-  const price = Number(str(fd, "price"));
-  const lock = Number(str(fd, "lock"));
-  const deadline = new Date(str(fd, "deadline"));
   const fields = { clientName: str(fd, "clientName"), project: str(fd, "project"), scope: str(fd, "scope") };
   if (!fields.clientName || !fields.project || !fields.scope) return { error: "Client, project and scope are required." };
+
+  // Line items, discount, GST and terms arrive as one JSON field built by the form; the server re-checks and re-totals them.
+  let details: QuoteDetails;
+  try {
+    details = JSON.parse(str(fd, "details")) as QuoteDetails;
+  } catch {
+    return { error: "Add at least one line item." };
+  }
+  const deadline = new Date(str(fd, "deadline"));
+  if (Number.isNaN(deadline.getTime())) return { error: "Pick a deadline." };
+  const total = computeTotals(details).totalPaise;
+  if (!(total > 0)) return { error: "Add at least one line item with a rate." };
+
   const useMilestones = str(fd, "payment") === "milestones";
   const titles = fd.getAll("milestoneTitle").map(String);
   const amounts = fd.getAll("milestoneAmount").map((v) => Number(v));
   const milestones = useMilestones
     ? titles.map((title, i) => ({ title: title.trim(), amountPaise: rupeesToPaise(amounts[i] || 0) })).filter((m) => m.title || m.amountPaise)
     : undefined;
-  if (!(price > 0)) return { error: "Enter a price." };
-  if (!useMilestones) {
-    if (!(lock > 0)) return { error: "Enter a lock amount." };
-    if (lock > price) return { error: "The lock amount can't be more than the price." };
-  }
-  if (Number.isNaN(deadline.getTime())) return { error: "Pick a deadline." };
+  const lockRupees = Number(str(fd, "lock"));
+  const lockPaise = useMilestones ? total : str(fd, "lock") === "" ? total : rupeesToPaise(lockRupees);
+  if (!useMilestones && !(lockPaise > 0)) return { error: "Enter a lock amount." };
+  if (!useMilestones && lockPaise > total) return { error: "The lock amount can't be more than the total." };
+
   let id: string;
   try {
     const q = await createQuote(me.id, {
       ...fields,
       clientPhone: str(fd, "clientPhone"),
       clientEmail: str(fd, "clientEmail"),
-      pricePaise: rupeesToPaise(price),
-      lockPaise: rupeesToPaise(useMilestones ? price : lock),
+      clientCompany: str(fd, "clientCompany"),
+      clientGstin: str(fd, "clientGstin").toUpperCase(),
+      clientState: str(fd, "clientState"),
+      details,
+      validDays: Number(str(fd, "validDays")) || undefined,
+      pricePaise: total,
+      lockPaise,
       deadline,
       revisions: Math.max(0, Math.round(Number(str(fd, "revisions") || 0))),
       milestones,

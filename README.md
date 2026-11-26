@@ -29,7 +29,7 @@ is released, the original files unlock and an invoice is generated.
 
 **Freelancer (app)**
 1. Sign in with name + email (prototype: no password).
-2. **New quote:** client, scope, price, deadline, revisions, and either **one payment** (with a lock amount; hints warn when part isn't locked) or **milestones** (2–10 stages that add up to the price).
+2. **New quote** (a full quote builder with a live preview of what the client sees): numbered quotes (Q-2026-0001) with a validity period, client company and GSTIN, **line items** (fixed, hourly, per day/item/page), discount, optional **GST** (your GSTIN, SAC code, CGST+SGST or IGST picked from the two states, rounded to whole rupees), what's included / not included, start date and deadline, revisions + extra revision rate, cancellation fee, ownership on full payment, a note, and either **one payment** (with a lock amount) or **milestones**. Everything is fingerprinted on acceptance and carried into the client page, quote PDF and (tax) invoice PDF.
 3. Share the client link (copy or WhatsApp). See when the client opens it.
 4. **Jobs** dashboard (`/app`): locked now, released so far, awaiting client, and a jobs table you can filter by state.
 5. When the money is **Locked**, upload the work. **Auto-watermark is always on** for images, PDFs, Word documents and videos.
