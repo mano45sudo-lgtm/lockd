@@ -21,6 +21,7 @@ model Freelancer {
   createdAt  DateTime  @default(now())
   quotes     Quote[]
   invoices   Invoice[]
+  sessions   Session[]
 }
 
 model Client {
@@ -165,4 +166,31 @@ model PushSubscription {
 
   @@index([freelancerId])
   @@index([quoteId])
+}
+
+// ---------- Sign-in ----------
+
+/** One-time 6-digit email codes. Only a hash is stored; a code works once, for 10 minutes, with 5 tries. */
+model LoginCode {
+  id        String    @id @default(cuid())
+  email     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, createdAt])
+}
+
+/** A signed-in browser. The cookie holds a random token; only its hash is stored. */
+model Session {
+  id           String     @id @default(cuid())
+  tokenHash    String     @unique
+  freelancer   Freelancer @relation(fields: [freelancerId], references: [id], onDelete: Cascade)
+  freelancerId String
+  expiresAt    DateTime
+  createdAt    DateTime   @default(now())
+
+  @@index([freelancerId])
 }

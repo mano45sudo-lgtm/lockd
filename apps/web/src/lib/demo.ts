@@ -34,6 +34,7 @@ async function samplePdf(title: string) {
 
 export async function seedDemo() {
   // Wipe (children first), including uploaded files.
+  await db.session.deleteMany();
   await db.pushSubscription.deleteMany();
   await db.deliveryFile.deleteMany();
   await db.invoice.deleteMany();

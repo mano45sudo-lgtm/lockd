@@ -28,7 +28,7 @@ is released, the original files unlock and an invoice is generated.
 **Look and feel:** a SaaS-style product built on [Saas UI](https://saas-ui.dev) (Chakra UI v3). A public landing page at `/`; the signed-in app at `/app` with a sidebar, money totals and a jobs table you can filter (All / Locked / Awaiting client / Closed); two-column job pages with a five-step progress bar; a phone-first client page; light and dark mode. Design rules: [`apps/web/DESIGN.md`](apps/web/DESIGN.md). Product context: [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md).
 
 **Freelancer (app)**
-1. Sign in with name + email (prototype: no password).
+1. Sign in with your email: Lockd emails a 6-digit code (no password). New emails add their name and create an account.
 2. **New quote** (a full quote builder with a live preview of what the client sees): numbered quotes (Q-2026-0001) with a validity period, client company and GSTIN, **line items** (fixed, hourly, per day/item/page), discount, optional **GST** (your GSTIN, SAC code, CGST+SGST or IGST picked from the two states, rounded to whole rupees), what's included / not included, start date and deadline, revisions + extra revision rate, cancellation fee, ownership on full payment, a note, and either **one payment** (with a lock amount) or **milestones**. Everything is fingerprinted on acceptance and carried into the client page, quote PDF and (tax) invoice PDF.
 3. Share the client link (copy or WhatsApp). See when the client opens it.
 4. **Jobs** dashboard (`/app`): locked now, released so far, awaiting client, and a jobs table you can filter by state.
@@ -63,7 +63,9 @@ is released, the original files unlock and an invoice is generated.
 
 **Demo tools** (only with `DEMO_MODE=true`): `/demo` resets the demo data, signs you in as the freelancer or reviewer in one tap, and shows a QR code per client link for the second phone. Pitch script: [`docs/PITCH_DEMO.md`](docs/PITCH_DEMO.md). Event plan: [`docs/HACKATHON_PLAN.md`](docs/HACKATHON_PLAN.md).
 
-Not built yet: real UPI, real sign-in (password/OTP), Postgres + cloud file storage.
+**Sign-in.** One-time email codes: 6 digits, valid 10 minutes, 5 tries, one use; at most 5 codes an hour per email. Only hashes of codes and session tokens are stored; sessions last 30 days and sign-out ends them on the server. Email goes through Resend (`RESEND_API_KEY`, `EMAIL_FROM`); `AUTH_SECRET` is required in production. In development without a Resend key the code is shown on the sign-in page.
+
+Not built yet: real UPI, Postgres + cloud file storage.
 
 ## Repo layout
 
@@ -99,7 +101,7 @@ pnpm --filter web db:seed      # demo data (wipes the local DB)
 pnpm dev                       # http://localhost:3000 (landing) · /app (dashboard)
 ```
 
-Sign in with **demo@lockd.app** to see the demo jobs (including a milestone job and an open dispute), or **reviewer@lockd.app** to decide disputes. To try the client side, open a job's link
+Sign in with **demo@lockd.app** (in development the code appears on the sign-in page; or use the buttons on /demo) to see the demo jobs (including a milestone job and an open dispute), or **reviewer@lockd.app** to decide disputes. To try the client side, open a job's link
 in a private window (or sign out), so you're not recognised as the freelancer.
 
 This runs in **mock mode** (no blockchain). To run with the real contract:

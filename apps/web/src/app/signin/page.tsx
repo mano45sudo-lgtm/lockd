@@ -29,7 +29,7 @@ export default async function SignInPage() {
           </Stack>
         </Box>
         <Text textStyle="xs" color="fg.subtle" textAlign="center">
-          Prototype sign-in: no password. Any email creates a freelancer profile.{" "}
+          New here? The same steps create your account.{" "}
           <Link asChild color="fg.muted">
             <NextLink href="/">Back to home</NextLink>
           </Link>
