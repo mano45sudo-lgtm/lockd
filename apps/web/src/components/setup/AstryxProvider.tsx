@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Theme } from "@astryxdesign/core/theme";
 import { LinkProvider } from "@astryxdesign/core/Link";
-import { lockdTheme } from "@/theme/dist/lockd";
+import { lockdTheme } from "@/theme/built/lockd";
 
 type Mode = "light" | "dark";
 const ModeContext = createContext<{ mode: Mode; toggle: () => void }>({ mode: "light", toggle: () => {} });

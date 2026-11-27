@@ -2,7 +2,7 @@
 @import "@astryxdesign/theme-neutral/fonts.css";
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
-@import "../theme/dist/theme.css";
+@import "../theme/built/theme.css";
 
 body {
   font-family: var(--font-family-body);
