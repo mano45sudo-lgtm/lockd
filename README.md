@@ -22,6 +22,7 @@ is released, the original files unlock and an invoice is generated.
 | 4 · Demo hardening: installable app, notifications, timers, demo tools, Docker | ✅ Done — 22 Nov 2026. Container build untested ([#22](https://github.com/mano45sudo-lgtm/lockd/issues/22)); hosting needs your account |
 | 4.5 · SaaS redesign: Saas UI design system, landing page, app shell | ✅ Done — 22 Nov 2026 |
 | 4.6 · Move the app UI to the Astryx design system | ✅ Done — 27 Nov 2026 |
+| 5 · Real sign-in (Clerk), PostgreSQL, live on Railway; waitlist retired, product is `main` | ✅ Done — 27 Nov 2026 |
 | 5 · Pilot with real freelancers | Next |
 
 ## What the prototype does
@@ -97,12 +98,14 @@ On Windows, keep the repo in a short folder path (e.g. `C:\dev\lockd`): Windows 
 pnpm install
 cp .env.example apps/web/.env
 cp .env.example packages/contracts/.env
-pnpm --filter web db:push      # create the SQLite database
+# Local Postgres (Docker Desktop running):
+docker run -d --name lockd-pg -e POSTGRES_PASSWORD=lockd -p 5432:5432 postgres:17
+pnpm --filter web exec prisma migrate deploy   # create the tables
 pnpm --filter web db:seed      # demo data (wipes the local DB)
 pnpm dev                       # http://localhost:3000 (landing) · /app (dashboard)
 ```
 
-Sign in with **demo@lockd.app** (in development the code appears on the sign-in page; or use the buttons on /demo) to see the demo jobs (including a milestone job and an open dispute), or **reviewer@lockd.app** to decide disputes. To try the client side, open a job's link
+Add your Clerk keys to `apps/web/.env`, then sign up at `/signin`. With `DEMO_MODE=true`, the buttons on `/demo` sign in **demo@lockd.app** to see the demo jobs (including a milestone job and an open dispute), or **reviewer@lockd.app** to decide disputes. To try the client side, open a job's link
 in a private window (or sign out), so you're not recognised as the freelancer.
 
 This runs in **mock mode** (no blockchain). To run with the real contract:
@@ -132,21 +135,24 @@ The local chain forgets everything when stopped: redeploy and reseed after resta
 3. `pnpm --filter contracts deploy:amoy` → writes `packages/contracts/deployments/amoy.json` and prints the addresses.
 4. In `apps/web/.env`: `ESCROW_MODE="chain"`, `CHAIN_RPC_URL` = the Amoy URL, the same `RELAYER_PRIVATE_KEY`, the two addresses, and `CHAIN_EXPLORER_URL="https://amoy.polygonscan.com"`.
 
-### Deploy (Docker)
+### Live: Railway
 
-Lockd runs as one container. The database (SQLite) and uploaded files live in `/data`, so the host
-must give it a **persistent disk** (e.g. Railway, Render, Fly.io, or any VPS with Docker).
-Serverless hosts like Vercel don't keep files between requests and aren't a fit until Postgres +
-cloud storage are added.
+Production runs on [Railway](https://railway.com), project **lockd**:
+
+- **web**: built from the root `Dockerfile` on every push to `main`. A 500 MB volume at `/data` holds uploaded files (`STORAGE_DIR=/data/storage`). On start it runs `prisma migrate deploy`, then `next start`. Health check: `/api/health`. Auto-release runs every `TIMERS_INTERVAL_MINUTES` inside the server.
+- **Postgres**: Railway PostgreSQL; `DATABASE_URL=${{Postgres.DATABASE_URL}}` (private network only).
+- URL: https://web-production-2f86fa05.up.railway.app (add a custom domain under web → Settings → Networking).
+- Variables on **web**: `DATABASE_URL`, `APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (also used at build time), `CLERK_SECRET_KEY`, the `NEXT_PUBLIC_CLERK_*` URLs, `ESCROW_MODE=mock`, `STORAGE_DIR`, `DEMO_MODE=false`, `TIMERS_INTERVAL_MINUTES`, `CRON_SECRET`. Optional: VAPID keys for push, `ARBITER_EMAILS` for dispute reviewers.
+- Schema changes: edit `schema.prisma`, run `pnpm --filter web exec prisma migrate dev --name <change>` against your local Postgres, commit the new folder in `prisma/migrations`; the next deploy applies it.
+
+Clerk is on a development instance (`pk_test_…`). Before real users, create the production instance in Clerk, add the domain, and swap both keys on Railway.
+
+### Run the container yourself
 
 ```bash
-cp .env.example apps/web/.env.production     # fill in: VAPID keys, CRON_SECRET, chain settings, DEMO_MODE
-docker compose up -d --build                 # http://localhost:3000, data in the lockd-data volume
+cp .env.example apps/web/.env.production     # fill in Clerk keys, CRON_SECRET, etc.
+docker compose up -d --build                 # app + Postgres, http://localhost:3000
 ```
-
-On a host: build from the `Dockerfile`, mount a volume at `/data`, set the variables from
-`.env.example` (leave `APP_URL` empty or set it to the public URL). The schema is applied at start,
-and auto-release runs every `TIMERS_INTERVAL_MINUTES`. Health check: `/api/health`.
 
 ### Other commands
 
