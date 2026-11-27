@@ -1,5 +1,6 @@
 # Lockd web app — production container.
-# Database: PostgreSQL via DATABASE_URL. Uploaded files live in /data/storage: mount a persistent volume at /data.
+# Database: PostgreSQL via DATABASE_URL. Uploaded files live in /data/storage: mount a persistent volume at /data
+# (Railway: a service volume at /data; docker compose: the lockd-data volume).
 #   docker build -t lockd .
 #   docker run -p 3000:3000 -v lockd-data:/data --env-file apps/web/.env.production lockd
 
@@ -28,7 +29,6 @@ RUN pnpm --filter web exec prisma generate && pnpm --filter web build
 ENV NODE_ENV=production \
     PORT=3000 \
     STORAGE_DIR="/data/storage"
-VOLUME ["/data"]
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
