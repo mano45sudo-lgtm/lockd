@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useClerk } from "@clerk/nextjs";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
@@ -28,6 +29,14 @@ export function AppFrame({
 }) {
   const path = usePathname();
   const { mode, toggle } = useColorMode();
+  const clerk = useClerk();
+  const router = useRouter();
+  // Ends a demo session (if any) and the Clerk session, then goes back to the landing page.
+  const signOut = async () => {
+    await signOutAction();
+    if (clerk.user) await clerk.signOut({ redirectUrl: "/" });
+    else router.push("/");
+  };
 
   const account = (
     <DropdownMenu
@@ -54,7 +63,7 @@ export function AppFrame({
       items={[
         { label: mode === "dark" ? "Light mode" : "Dark mode", icon: mode === "dark" ? <Sun size={14} /> : <Moon size={14} />, onClick: toggle },
         { type: "divider" },
-        { label: "Sign out", icon: <LogOut size={14} />, onClick: () => signOutAction() },
+        { label: "Sign out", icon: <LogOut size={14} />, onClick: signOut },
       ]}
     />
   );

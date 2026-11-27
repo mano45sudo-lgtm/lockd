@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ClerkProvider } from "@clerk/nextjs";
 import { AstryxProvider } from "@/components/setup/AstryxProvider";
 import { RegisterSW } from "@/components/RegisterSW";
 
@@ -32,7 +33,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <body>
-        <AstryxProvider>{children}</AstryxProvider>
+        <ClerkProvider
+          signInUrl="/signin"
+          afterSignOutUrl="/"
+          appearance={{ variables: { colorPrimary: "#4f46e5", fontFamily: "Figtree, system-ui, sans-serif", borderRadius: "0.5rem" } }}
+        >
+          <AstryxProvider>{children}</AstryxProvider>
+        </ClerkProvider>
         <RegisterSW />
       </body>
     </html>

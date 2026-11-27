@@ -17,6 +17,7 @@
   "dependencies": {
     "@astryxdesign/core": "0.7.17",
     "@astryxdesign/theme-neutral": "0.7.17",
+    "@clerk/nextjs": "^7.10.10",
     "@lockd/shared": "workspace:*",
     "@prisma/client": "^6.19.3",
     "@stylexjs/stylex": "^0.19.2",

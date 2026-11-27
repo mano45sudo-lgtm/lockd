@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { computeTotals, rupeesToPaise, type QuoteDetails } from "@lockd/shared";
 import { db } from "@/lib/db";
-import { checkLoginCode, normaliseEmail, requireFreelancer, sendLoginCode, signInAs, signOut, spendLoginCode, validEmail } from "@/lib/session";
+import { endDemoSession, requireFreelancer } from "@/lib/session";
 import {
   acceptQuote,
   approve,
@@ -26,49 +26,9 @@ const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
 // ---------- Freelancer ----------
 
-export type SignInState =
-  | { step: "email"; error?: string }
-  | { step: "code"; email: string; needName?: boolean; code?: string; devCode?: string; error?: string; notice?: string }
-  | undefined;
-
-/** Sign-in step 1 (email) and step 2 (code, plus name for a new account). One action, driven by the form's `step`. */
-export async function signInAction(prev: SignInState, fd: FormData): Promise<SignInState> {
-  const email = normaliseEmail(str(fd, "email"));
-  if (!validEmail(email)) return { step: "email", error: "Enter a valid email address." };
-
-  if (str(fd, "step") !== "code" || fd.get("resend")) {
-    try {
-      const r = await sendLoginCode(email);
-      if (!r.ok) return fd.get("resend") ? { step: "code", email, error: r.error } : { step: "email", error: r.error };
-      return { step: "code", email, devCode: r.devCode, notice: fd.get("resend") ? "A new code is on its way." : undefined };
-    } catch (e) {
-      console.error(e);
-      return { step: "email", error: "We couldn't send the email just now. Try again in a minute." };
-    }
-  }
-
-  const code = str(fd, "code").replace(/\s/g, "");
-  const keep = { step: "code" as const, email, devCode: prev?.step === "code" ? prev.devCode : undefined };
-  const check = await checkLoginCode(email, code);
-  if (!check.ok) return { ...keep, needName: prev?.step === "code" && prev.needName, error: check.error };
-
-  let f = await db.freelancer.findUnique({ where: { email } });
-  if (!f) {
-    const name = str(fd, "name");
-    const upiId = str(fd, "upiId");
-    if (!name) return { ...keep, needName: true, code, error: prev?.step === "code" && prev.needName ? "Add your name to finish." : undefined };
-    if (!(await spendLoginCode(check.id))) return { step: "email", error: "That code was already used. Ask for a new one." };
-    f = await db.freelancer.create({ data: { name: name.slice(0, 80), email, upiId: upiId || null } });
-  } else if (!(await spendLoginCode(check.id))) {
-    return { step: "email", error: "That code was already used. Ask for a new one." };
-  }
-  await signInAs(f.id);
-  redirect((await isReviewer()) ? "/review" : "/app");
-}
-
+/** Clears a demo-mode session (if any). The account menu then signs out of Clerk in the browser. */
 export async function signOutAction() {
-  await signOut();
-  redirect("/signin");
+  await endDemoSession();
 }
 
 export async function createQuoteAction(_: FormState, fd: FormData): Promise<FormState> {
