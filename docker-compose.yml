@@ -10,11 +10,23 @@ services:
     env_file:
       - apps/web/.env.production
     environment:
-      DATABASE_URL: "file:/data/lockd.db"
+      DATABASE_URL: "postgresql://postgres:lockd@db:5432/lockd"
       STORAGE_DIR: "/data/storage"
+    depends_on:
+      - db
     volumes:
       - lockd-data:/data
     restart: unless-stopped
 
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: lockd
+      POSTGRES_DB: lockd
+    volumes:
+      - lockd-db:/var/lib/postgresql/data
+    restart: unless-stopped
+
 volumes:
   lockd-data:
+  lockd-db:

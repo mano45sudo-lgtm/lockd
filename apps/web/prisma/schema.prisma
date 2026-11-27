@@ -1,11 +1,11 @@
 // Core data from the brief: Freelancer, Client, Quote, Deal, Milestone, Invoice, Dispute.
-// SQLite for the prototype; switch provider to postgresql for the pilot.
+// PostgreSQL (Railway in production, a local Postgres in development). Schema changes go through `prisma migrate`.
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

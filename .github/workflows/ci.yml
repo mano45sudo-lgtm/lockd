@@ -9,7 +9,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: file:./ci.db
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       NEXT_TELEMETRY_DISABLED: 1
       # Clerk's publishable key is public (it ships in the browser bundle).
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_cmVsYXhpbmctamVubmV0LTM1MzcuY2xlcmsuYWNjb3VudHMuZGV2JA

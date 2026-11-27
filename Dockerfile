@@ -1,5 +1,5 @@
 # Lockd web app — production container.
-# Data (SQLite database + uploaded files) lives in /data: mount a persistent volume there.
+# Database: PostgreSQL via DATABASE_URL. Uploaded files live in /data/storage: mount a persistent volume at /data.
 #   docker build -t lockd .
 #   docker run -p 3000:3000 -v lockd-data:/data --env-file apps/web/.env.production lockd
 
@@ -19,11 +19,14 @@ RUN pnpm install --frozen-lockfile --filter "web..."
 COPY packages/shared packages/shared
 COPY apps/web apps/web
 ENV NEXT_TELEMETRY_DISABLED=1
+# Public values baked into the browser bundle at build time (Railway passes service variables as build args).
+ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_CLERK_SIGN_IN_URL=/signin
+ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY NEXT_PUBLIC_CLERK_SIGN_IN_URL=$NEXT_PUBLIC_CLERK_SIGN_IN_URL
 RUN pnpm --filter web exec prisma generate && pnpm --filter web build
 
 ENV NODE_ENV=production \
     PORT=3000 \
-    DATABASE_URL="file:/data/lockd.db" \
     STORAGE_DIR="/data/storage"
 VOLUME ["/data"]
 EXPOSE 3000
@@ -31,6 +34,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-# Apply the schema (prototype: no migrations yet), then start.
+# Apply pending migrations, then start.
 WORKDIR /app/apps/web
-CMD ["sh", "-c", "mkdir -p /data/storage && node_modules/.bin/prisma db push --skip-generate && exec node_modules/.bin/next start -H 0.0.0.0 -p ${PORT}"]
+CMD ["sh", "-c", "mkdir -p /data/storage && node_modules/.bin/prisma migrate deploy && exec node_modules/.bin/next start -H 0.0.0.0 -p ${PORT}"]
