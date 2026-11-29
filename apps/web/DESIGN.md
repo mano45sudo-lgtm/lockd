@@ -111,6 +111,6 @@ Sidebar groups: work (Jobs, New quote), Lockd staff (Disputes), Pitch (Demo cont
 
 - Do lead every screen with the amount and its state.
 - Do keep one primary action per state (Accept, Lock with UPI, Deliver, Approve).
-- Don't invent customers, testimonials or numbers; the only real figure is the 1.5% fee.
+- Don't invent customers, testimonials or numbers; the only real figure is the 10% fee.
 - Don't use emoji as icons; use lucide-react at 12–18px.
 - Don't add gradients, glass, or side-stripe cards.

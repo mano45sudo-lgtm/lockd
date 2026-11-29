@@ -1,4 +1,5 @@
 import NextLink from "next/link";
+import { PLATFORM_FEE_BPS } from "@lockd/shared";
 import { ArrowRight } from "lucide-react";
 import { CalendarIcon, CoinDoodle, CrayonWord, LinkIcon, PhoneIcon, QrIcon, HeartDoodle, LockDoodle, MarkerDefs, PlaneDoodle, SparkleDoodle, SunDoodle, Underline } from "@/components/landing/Marker";
 import { crayon, land } from "@/components/landing/fonts";
@@ -45,7 +46,7 @@ export default function LandingPage() {
             <NextLink href={CTA.href} className="lk-cta">
               {CTA.label} <ArrowRight size={16} />
             </NextLink>
-            <span className="lk-note">1.5% only when you get paid</span>
+            <span className="lk-note">{PLATFORM_FEE_BPS / 100}% only when you get paid</span>
           </span>
         </section>
       </section>

@@ -9,7 +9,7 @@ import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
-import { formatINR, rupeesToPaise } from "@lockd/shared/client";
+import { PLATFORM_FEE_BPS, formatINR, rupeesToPaise } from "@lockd/shared/client";
 import { resolveDisputeAction } from "@/app/actions";
 import { ErrorNote, Panel } from "@/components/lockd/kit";
 
@@ -61,7 +61,7 @@ export function DecisionForm({ disputeId, lockedPaise, lockedLabel }: { disputeI
                 </Text>
               </HStack>
               <Text type="supporting" color="secondary">
-                Lockd&apos;s 1.5% fee applies only to the freelancer&apos;s share.
+                Lockd&apos;s {PLATFORM_FEE_BPS / 100}% fee applies only to the freelancer&apos;s share.
               </Text>
             </VStack>
           </Card>

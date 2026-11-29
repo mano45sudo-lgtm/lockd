@@ -10,7 +10,7 @@ related_targets: []
 Scope: every screen in apps/web — landing (/), freelancer app (/app, /jobs/[id], /quotes/new), reviewer (/review), client link (/q/[slug]), sign-in, demo. Mode: Operate (app, client, reviewer); Persuade for the landing page within the same world.
 Audience/job: laptop-first freelancers tracking locked money; clients on phones paying by UPI; reviewers deciding disputes.
 Craft bar (user-chosen): Stripe Dashboard, Razorpay Dashboard, Vercel.
-Constraints: Saas UI (Chakra v3 + @saas-ui/chakra-preset) components; no invented customers, testimonials or numbers; real fee is 1.5%.
+Constraints: Saas UI (Chakra v3 + @saas-ui/chakra-preset) components; no invented customers, testimonials or numbers; real fee is 10%.
 
 ## Direction contract
 THESIS: Lockd as a calm, money-first SaaS workspace in the class of Stripe, Razorpay and Vercel; the category standard played straight, refusing the consumer-wallet card stack and the old phone-column layout.
