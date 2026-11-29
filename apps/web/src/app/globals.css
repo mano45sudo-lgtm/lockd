@@ -83,3 +83,9 @@ body {
 .item-row > :first-child {
   grid-column: 1 / -1;
 }
+/* Phones: unit and rate on one line, quantity and amount on the next, so numbers aren't squeezed. */
+@media (max-width: 640px) {
+  .item-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
