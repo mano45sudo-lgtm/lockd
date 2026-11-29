@@ -23,6 +23,7 @@ import {
   adviseLock,
   computeTotals,
   feeFor,
+  PLATFORM_FEE_BPS,
   formatINR,
   lineAmount,
   rupeesToPaise,
@@ -454,7 +455,7 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
           )}
           {total > 0 && (
             <Text type="supporting" color="secondary">
-              Lockd fee: {formatINR(feeFor(mode === "single" ? lockPaise : total))} (1.5%), taken only when money is released to you.
+              Lockd fee: {formatINR(feeFor(mode === "single" ? lockPaise : total))} ({PLATFORM_FEE_BPS / 100}%), taken only when money is released to you.
             </Text>
           )}
 

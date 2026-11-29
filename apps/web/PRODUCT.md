@@ -47,7 +47,7 @@ Escrow built for self-sourced freelance work in India: no marketplace, no biddin
 
 - Product brief: `docs/Product_Brief.pdf`.
 - Demo seed data (synthetic): freelancer demo@lockd.app, 6 jobs including a milestone job and a dispute (`src/lib/demo.ts`).
-- No real customers, testimonials, usage numbers, pricing tiers or press exist yet. Do not invent them. The platform fee is 1.5% (150 bps) of released money; that figure is real.
+- No real customers, testimonials, usage numbers, pricing tiers or press exist yet. Do not invent them. The platform fee is 10% (1000 bps) of released money; that figure is real.
 
 ## Product Principles
 

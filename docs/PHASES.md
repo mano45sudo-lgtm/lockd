@@ -110,7 +110,7 @@ Not verified: notification delivery to a real phone (needs a real device and the
 The prototype's phone-column screens were replaced with a proper SaaS product look.
 
 - [x] **Saas UI** (Chakra UI v3 + `@saas-ui/chakra-preset`) set up with the Saas UI CLI; Tailwind removed
-- [x] **Landing page** at `/` (how it works, for freelancers / for clients, proof, pricing: 1.5%); the dashboard moved to `/app`
+- [x] **Landing page** at `/` (how it works, for freelancers / for clients, proof, pricing: 10%); the dashboard moved to `/app`
 - [x] **App shell:** sidebar (Jobs, New quote, Disputes for reviewers, Demo controls), account menu with dark mode and sign-out; drawer on phones
 - [x] **Jobs dashboard:** locked / released / awaiting-client totals, jobs table with views and a "next step" column
 - [x] **Job page:** five-step deal progress, two columns (actions and delivery on the left; quote, invoice, client link and on-chain proof on the right), drag-and-drop delivery upload
