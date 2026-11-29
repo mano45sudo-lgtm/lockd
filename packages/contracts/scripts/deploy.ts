@@ -11,7 +11,7 @@ async function main() {
   const [deployer] = await ethers.getSigners();
   const arbiter = process.env.ARBITER_ADDRESS || deployer.address;
   const feeRecipient = process.env.FEE_RECIPIENT || deployer.address;
-  const feeBps = Number(process.env.FEE_BPS ?? 150);
+  const feeBps = Number(process.env.FEE_BPS ?? 1000);
 
   const token = await ethers.deployContract("MockINR");
   await token.waitForDeployment();

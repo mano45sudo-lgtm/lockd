@@ -41,7 +41,7 @@ contract LockdEscrow is Ownable2Step, ReentrancyGuard {
     }
 
     uint64 public constant AUTO_RELEASE_AFTER = 7 days;
-    uint16 public constant MAX_FEE_BPS = 500; // 5% hard cap
+    uint16 public constant MAX_FEE_BPS = 1000; // 10% hard cap
 
     IERC20 public immutable token;
     address public operator;

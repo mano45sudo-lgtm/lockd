@@ -18,7 +18,7 @@ test("ghosting rule", () => {
   assert.equal(adviseLock(800000, 800000).kind, "full");
   assert.equal(adviseLock(2000000, 2000000).kind, "milestones");
   assert.deepEqual(adviseLock(800000, 400000), { kind: "partial-warning", unprotected: 400000 });
-  assert.equal(feeFor(800000), 12000);
+  assert.equal(feeFor(800000), 80000); // 10% of ₹8,000 = ₹800
 });
 
 test("milestones: delivered stage can move to the next stage; disputes resolve or refund", () => {

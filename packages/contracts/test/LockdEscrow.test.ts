@@ -3,7 +3,7 @@ import { ethers } from "hardhat";
 import { time, loadFixture } from "@nomicfoundation/hardhat-toolbox/network-helpers";
 
 const AMOUNT = 800_000n; // ₹8,000 in paise
-const FEE_BPS = 150n; // 1.5%
+const FEE_BPS = 1000n; // 10%
 const FEE = (AMOUNT * FEE_BPS) / 10_000n;
 const QUOTE_HASH = ethers.keccak256(ethers.toUtf8Bytes("quote terms"));
 const id = (s: string) => ethers.id(s);
@@ -45,7 +45,7 @@ describe("LockdEscrow", () => {
       expect(await escrow.feeRecipient()).to.equal(treasury.address);
       expect(await escrow.AUTO_RELEASE_AFTER()).to.equal(WEEK);
       const F = await ethers.getContractFactory("LockdEscrow");
-      await expect(F.deploy(await token.getAddress(), operator.address, arbiter.address, treasury.address, 501))
+      await expect(F.deploy(await token.getAddress(), operator.address, arbiter.address, treasury.address, 1001))
         .to.be.revertedWithCustomError(escrow, "InvalidParams");
     });
 
@@ -170,7 +170,7 @@ describe("LockdEscrow", () => {
     it("only the owner changes operator, arbiter and fee; existing deals keep their fee", async () => {
       const { escrow, owner, operator, freelancer, stranger, treasury } = await loadFixture(funded);
       await expect(escrow.connect(stranger).setOperator(stranger.address)).to.be.revertedWithCustomError(escrow, "OwnableUnauthorizedAccount");
-      await expect(escrow.connect(owner).setFee(treasury.address, 501)).to.be.revertedWithCustomError(escrow, "InvalidParams");
+      await expect(escrow.connect(owner).setFee(treasury.address, 1001)).to.be.revertedWithCustomError(escrow, "InvalidParams");
       await escrow.connect(owner).setFee(treasury.address, 300);
       expect((await escrow.getDeal(id("d1"))).feeBps).to.equal(FEE_BPS);
       await escrow.connect(operator).createDeal(id("d2"), freelancer.address, AMOUNT, QUOTE_HASH);
