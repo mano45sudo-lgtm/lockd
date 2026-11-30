@@ -1,0 +1,28 @@
+name: Pipeline guard
+
+# Enforces the branch flow:  ui-ux ─┐
+#                                   ├─► testing ─► main
+#                          backend ─┘
+on:
+  pull_request:
+    branches: [main, testing]
+
+jobs:
+  merge-direction:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check where this pull request comes from
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          echo "Pull request: $HEAD -> $BASE"
+          if [ "$BASE" = "main" ] && [ "$HEAD" != "testing" ]; then
+            echo "::error::main only accepts pull requests from testing. Merge $HEAD into testing first."
+            exit 1
+          fi
+          if [ "$BASE" = "testing" ] && [ "$HEAD" != "ui-ux" ] && [ "$HEAD" != "backend" ]; then
+            echo "::error::testing only accepts pull requests from ui-ux or backend."
+            exit 1
+          fi
+          echo "OK: $HEAD -> $BASE follows the pipeline."
