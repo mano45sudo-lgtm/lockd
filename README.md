@@ -107,14 +107,28 @@ demo-video/            The demo video (Remotion), its script and storyboard
 docs/                  Brief, phases, architecture, pitch notes
 ```
 
-## Branches
+## Branches and pipeline
 
-| Branch | Purpose |
-|---|---|
-| `ui-ux` | Frontend and design work |
-| `backend` | Backend and database work |
-| `testing` | `ui-ux` and `backend` are merged here and tested together |
-| `main` | Production: every push deploys to Railway |
+```
+ui-ux ───┐
+         ├──► testing ──► main
+backend ─┘     (staging)   (production)
+```
+
+| Branch | Purpose | Deploys to |
+|---|---|---|
+| `ui-ux` | Frontend and design work | — |
+| `backend` | Backend and database work | — |
+| `testing` | `ui-ux` and `backend` merged and tested together | Staging: https://web-staging-0076afd4.up.railway.app (own database, demo mode on) |
+| `main` | Production | https://web-production-2f86fa05.up.railway.app |
+
+How a change ships:
+
+1. Push to `ui-ux` or `backend`. CI runs (tests + production build) and a pull request into `testing` opens automatically.
+2. Merge it once CI passes. Staging redeploys from `testing`; check the change there.
+3. When CI passes on `testing`, a release pull request `testing → main` opens automatically. Merging it deploys to production.
+
+The **Pipeline guard** check rejects pull requests that skip a step (for example `ui-ux → main`).
 
 ## Getting started
 
