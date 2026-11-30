@@ -33,20 +33,20 @@ function Pose({ name, className, alt = "" }: { name: keyof typeof POSE; classNam
 }
 
 const DETAILS = [
-  { icon: ReceiptText, k: "GST invoices", v: "with GSTINs and place of supply, made the moment you're paid." },
-  { icon: Layers, k: "Milestones", v: "for big jobs: two to ten stages, each locked before it starts." },
-  { icon: Droplets, k: "Watermarks", v: "on images, PDFs, Word files and video until the money moves." },
-  { icon: Fingerprint, k: "Fingerprints", v: "on the accepted quote and every file. Nobody remembers it differently." },
-  { icon: Smartphone, k: "No app for clients.", v: "The link opens in any phone browser." },
-  { icon: BellRing, k: "Alerts", v: "when they open, accept, pay and approve." },
+  { icon: ReceiptText, k: "GST invoices", v: "made the moment you're paid." },
+  { icon: Layers, k: "Milestones", v: "lock big jobs stage by stage." },
+  { icon: Droplets, k: "Watermarks", v: "on every file until you're paid." },
+  { icon: Fingerprint, k: "Fingerprints", v: "so nobody can change the deal." },
+  { icon: Smartphone, k: "No app for clients.", v: "Just a link." },
+  { icon: BellRing, k: "Alerts", v: "when they open, pay and approve." },
 ];
 
 const FAQ = [
-  { q: "Does my client need to sign up?", a: "No. They tap your link, read the quote, accept and pay by UPI. That's the whole client side." },
-  { q: "What if they never reply after I deliver?", a: "Then the clock does the chasing. Seven days after delivery the money is released to you, invoice included." },
-  { q: "Can they just screenshot the work?", a: "They can screenshot a watermark. The clean originals unlock only when the money is released." },
-  { q: "What if we disagree?", a: "Either of you can freeze the money. A Lockd reviewer reads the quote, looks at the delivery, hears both sides once, and releases, refunds or splits." },
-  { q: "Is real money moving today?", a: "Not yet. The UPI step is simulated while we set up a licensed escrow partner. Everything around it works." },
+  { q: "Does my client need to sign up?", a: "No. One link, any phone, pay by UPI." },
+  { q: "What if they never reply after I deliver?", a: "You get paid 7 days after delivery anyway." },
+  { q: "Can they just screenshot the work?", a: "They get a watermark. Clean files unlock after payment." },
+  { q: "What if we disagree?", a: "Either side can freeze the money. A reviewer decides." },
+  { q: "Is real money moving today?", a: "Not yet. UPI is simulated until our escrow partner is live." },
 ];
 
 export default function LandingPage() {
@@ -75,7 +75,7 @@ export default function LandingPage() {
               No more &ldquo;I&apos;ll pay you <em>tomorrow</em>.&rdquo;
             </h1>
             <p className="lk-lede">
-              Your client puts the money with Lockd before you start. You do the work you&apos;re proud of, they say yes, and it&apos;s yours. If they go quiet, it&apos;s still yours a week later.
+              Your client locks the money first. You do the work. They approve, you get paid.
             </p>
             <div className="lk-actions">
               <NextLink href="/app" className="lk-btn lk-btn-primary">
@@ -118,7 +118,7 @@ export default function LandingPage() {
         <div className="lk-ghost-copy">
           <h2 className="lk-h2">You&apos;ve had this chat.</h2>
           <p className="lk-body">
-            You did the work. They loved it. Then: seen, no reply. Lockd exists so the money is settled before your files ever leave your laptop.
+            You did the work. Then they went quiet.
           </p>
         </div>
       </section>
@@ -128,12 +128,12 @@ export default function LandingPage() {
         <div className="lk-ghost-copy">
           <h2 className="lk-h2">Same job. Same client. Different ending.</h2>
           <p className="lk-body">
-            You still talk on WhatsApp. Lockd just sits in the middle of the deal: the money is locked before you start, your files stay watermarked until they say yes, and the invoice makes itself.
+            Money locked before you start. Files watermarked until they say yes.
           </p>
           <p className="lk-quiet">
             <Pose name="sleep" className="lk-quiet-art" />
             <span>
-              <strong>And if they go quiet?</strong> Seven days after you deliver, the money is released to you anyway. Nobody chases anybody.
+              <strong>They go quiet?</strong> You get paid on day 7 anyway.
             </span>
           </p>
         </div>
@@ -169,7 +169,7 @@ export default function LandingPage() {
         <div className="lk-stack">
           <h2 className="lk-h2">Paying a stranger up front is scary too.</h2>
           <p className="lk-body">
-            If you&apos;re the client, your money never goes straight to the freelancer. You can see exactly where it is, the way you&apos;d track a parcel, and it only moves when you say so.
+            Your money waits with Lockd. It moves only when you approve.
           </p>
         </div>
         <div className="lk-track-wrap">
@@ -240,7 +240,7 @@ export default function LandingPage() {
             <br />
             you get paid.
           </h2>
-          <p className="lk-body">No plans, no per-quote charges. If the money never reaches you, we don&apos;t earn either.</p>
+          <p className="lk-body">No plans. No per-quote fees.</p>
         </div>
         <div className="lk-receipt-wrap">
           <Pose name="heart" className="lk-receipt-art" />
