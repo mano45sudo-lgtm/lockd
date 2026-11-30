@@ -247,10 +247,10 @@ export default async function ClientQuotePage({ params, searchParams }: { params
           <Panel title="Your money is held, not sent">
             <VStack gap={3}>
               {[
-                { icon: Lock, text: `You pay ${formatINR(lockNow)}${milestones ? " for this milestone" : ""} by UPI. It goes into Lockd escrow, not to ${job.freelancer.name}.` },
-                { icon: CircleCheck, text: `It's released only when you approve the work, or ${AUTO_RELEASE_DAYS} days after delivery if you don't respond.` },
-                { icon: Eye, text: "You see watermarked previews first. Final files unlock when you approve." },
-                { icon: Gavel, text: "If something goes wrong, either side can freeze the money and a Lockd reviewer decides." },
+                { icon: Lock, text: `${formatINR(lockNow)}${milestones ? " for this stage" : ""} goes to Lockd, not to ${job.freelancer.name}.` },
+                { icon: CircleCheck, text: `Released when you approve (or ${AUTO_RELEASE_DAYS} days after delivery).` },
+                { icon: Eye, text: "Watermarked previews first. Files unlock on approval." },
+                { icon: Gavel, text: "Something wrong? Freeze it. A reviewer decides." },
               ].map(({ icon: Icon, text }) => (
                 <HStack key={text} vAlign="start" gap={3}>
                   <Icon size={16} color="var(--color-text-secondary)" aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
@@ -267,7 +267,7 @@ export default async function ClientQuotePage({ params, searchParams }: { params
               <input type="hidden" name="slug" value={slug} />
               <Button type="submit" label="Accept quote" variant="primary" size="lg" width="100%" />
               <Text type="supporting" color="secondary" justify="center">
-                Accepting saves a fingerprint of this quote{milestones ? " and its milestones" : ""} so it can&apos;t be changed later. Valid until{" "}
+                The quote{milestones ? " and its milestones" : ""} can&apos;t be changed after you accept. Valid until{" "}
                 {job.expiresAt ? fmtDate(job.expiresAt) : "—"}.
               </Text>
             </VStack>

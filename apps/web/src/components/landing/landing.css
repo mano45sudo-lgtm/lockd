@@ -47,9 +47,10 @@
 .lk-hero { position: relative; overflow: hidden; background: var(--mist); }
 .lk-bar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 16px; }
 .lk-logo { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
-.lk-brand { display: inline-flex; align-items: center; gap: calc(var(--mark) * 0.28); }
-.lk-brand-mark { display: block; flex: none; }
-.lk-brand-word { font-family: var(--font-display), Georgia, serif; font-size: calc(var(--mark) * 0.74); line-height: 1; letter-spacing: -0.02em; transform: translateY(-0.04em); }
+.lk-brand { display: inline-flex; align-items: center; gap: calc(var(--mark) * 0.22); }
+.lk-brand-mark { display: block; flex: none; width: auto !important; height: var(--mark) !important; }
+/* Wordmark from the brand sheet, as a mask filled with the text colour. 542x169 artwork. */
+.lk-brand-word { display: block; height: calc(var(--mark) * 0.58); aspect-ratio: 542 / 169; background: currentColor; -webkit-mask: url(/brand/wordmark.png) center / contain no-repeat; mask: url(/brand/wordmark.png) center / contain no-repeat; }
 .lk-nav { display: none; gap: 28px; }
 .lk-nav a { font-size: 0.9375rem; color: var(--ink-2); text-decoration: none; transition: color 160ms ease-out; }
 .lk-nav a:hover { color: var(--ink); }
