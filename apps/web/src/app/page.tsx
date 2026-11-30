@@ -276,16 +276,18 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- Closing: the full-resolution mascot stands behind the card, leaning out ---------- */}
+      {/* ---------- Closing: the mascot peeks out from behind the card, one hand gripping its edge ---------- */}
       <section className="lk-end">
         <div className="lk-end-inner">
-          <div className="lk-end-card">
-            <h2 className="lk-h2">Your next client is one link away.</h2>
-            <NextLink href="/app" className="lk-btn lk-btn-primary">
-              Send a quote <ArrowRight size={16} aria-hidden />
-            </NextLink>
+          <div className="lk-end-wrap">
+            <div className="lk-end-card">
+              <h2 className="lk-h2">Your next client is one link away.</h2>
+              <NextLink href="/app" className="lk-btn lk-btn-primary">
+                Send a quote <ArrowRight size={16} aria-hidden />
+              </NextLink>
+            </div>
+            <Image src="/landing/peek.webp" alt="" width={526} height={825} className="lk-peek" sizes="(min-width: 768px) 180px, 140px" />
           </div>
-          <Image src="/mascot.webp" alt="" width={775} height={800} className="lk-end-peek" sizes="(min-width: 768px) 340px, 200px" />
         </div>
       </section>
 

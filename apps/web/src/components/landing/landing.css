@@ -48,7 +48,7 @@
 .lk-bar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 16px; }
 .lk-logo { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
 .lk-brand { display: inline-flex; align-items: center; gap: calc(var(--mark) * 0.28); }
-.lk-brand-mark { width: auto !important; height: var(--mark) !important; filter: drop-shadow(0 2px 4px rgb(40 46 110 / 0.12)); }
+.lk-brand-mark { display: block; flex: none; }
 .lk-brand-word { font-family: var(--font-display), Georgia, serif; font-size: calc(var(--mark) * 0.74); line-height: 1; letter-spacing: -0.02em; transform: translateY(-0.04em); }
 .lk-nav { display: none; gap: 28px; }
 .lk-nav a { font-size: 0.9375rem; color: var(--ink-2); text-decoration: none; transition: color 160ms ease-out; }
@@ -160,10 +160,13 @@
 
 /* Closing: mascot peeking from behind the card's right edge */
 .lk-end { background: var(--mist); overflow: hidden; }
-.lk-end-inner { position: relative; max-width: 1160px; margin: 0 auto; padding: 72px 16px; display: flex; align-items: center; }
+.lk-end-inner { position: relative; max-width: 1160px; margin: 0 auto; padding: 72px 16px; display: flex; align-items: flex-end; }
 .lk-end-card { position: relative; z-index: 2; display: grid; gap: 24px; justify-items: start; flex: 1; padding: 32px 24px; border-radius: 24px; background: #fff; box-shadow: 0 20px 50px rgb(40 46 110 / 0.1); }
-/* Full-resolution mascot, about a third tucked behind the card's right edge, feet below the band's bottom edge. */
-.lk-end-peek { position: relative; z-index: 1; flex: none; align-self: flex-end; width: 170px !important; margin: 0 -36px -76px -58px; }
+/* The peek pose (upscaled 4x from the sheet): its straight left side and gripping hand tuck behind the card's
+   right edge; it stands on the card's baseline and stays shorter than the card, so no cut edge ever shows. */
+.lk-end-wrap { position: relative; flex: 1; margin-right: 128px; }
+.lk-end-wrap .lk-end-card { height: 100%; }
+.lk-peek { position: absolute; z-index: 1; left: 100%; bottom: 18px; height: calc(100% - 48px) !important; width: auto !important; max-width: none !important; transform: translateX(-14px); }
 
 .lk-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; max-width: 1160px; margin: 0 auto; padding: 28px 16px 36px; font-size: 0.875rem; color: var(--ink-2); }
 .lk-foot .lk-logo { font-size: 1.0625rem; }
@@ -187,7 +190,10 @@
   .lk-faq-art { width: 120px; }
   .lk-end-inner { padding: 100px 32px; }
   .lk-end-card { padding: 48px; }
-  .lk-end-peek { width: 330px !important; margin: 0 -40px -104px -112px; }
+  .lk-end-wrap { margin-right: 168px; }
+  .lk-end-wrap { margin-right: 200px; }
+  .lk-end-wrap .lk-end-card { padding: 72px 56px; }
+  .lk-peek { bottom: 22px; height: calc(100% - 52px) !important; transform: translateX(-18px); }
   .lk-foot { padding: 32px 32px 40px; }
 }
 
