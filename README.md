@@ -1,10 +1,8 @@
 <div align="center">
 
-# 🔒 Lockd
+# Lockd
 
-### Quote. Lock. Invoice.
-
-**Escrow for freelance work you find yourself.** The client locks the money by UPI before you start, and you get paid when the work is done.
+**Escrow for off-platform freelance work.** A freelancer sends a quote link, the client locks the amount over UPI, and funds are released on approval or automatically 7 days after delivery.
 
 [![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev)
@@ -25,173 +23,182 @@
 [![Live](https://img.shields.io/badge/live-Railway-4F46E5)](https://web-production-2f86fa05.up.railway.app)
 [![Contract tests](https://img.shields.io/badge/contract_tests-15%2F15_passing-2EA043)](packages/contracts/test)
 
-<br>
-
-[![Watch the Lockd demo](docs/media/lockd-demo.jpg)](https://drive.google.com/file/d/1VMw4sOXJuZI9Znq9JW2l15cyN-Xp81o8/view?usp=sharing)
-
-**[▶ Watch the demo](https://drive.google.com/file/d/1VMw4sOXJuZI9Znq9JW2l15cyN-Xp81o8/view?usp=sharing)** · **[Open the live app](https://web-production-2f86fa05.up.railway.app)** · **[Product brief](docs/Product_Brief.pdf)**
+[Live app](https://web-production-2f86fa05.up.railway.app) · [Staging](https://web-staging-0076afd4.up.railway.app) · [Product brief](docs/Product_Brief.pdf) · [Architecture](docs/ARCHITECTURE.md)
 
 </div>
 
----
+![Lockd: freelancer dashboard and the client's quote page on a phone](docs/media/lockd-hero.jpg)
 
-## The problem
+## Overview
 
-Freelancers in India find most of their clients on WhatsApp, Instagram and LinkedIn. They do the work, send it over, and then the client goes quiet. Nothing protects them: no agreed quote, no money held, no invoice. Clients have the opposite fear: paying up front for work that never arrives.
+Most freelance work in India is sourced through WhatsApp, Instagram and LinkedIn, outside any marketplace. There is no agreed scope, no held payment and no invoice, so the freelancer carries the risk of non-payment and the client carries the risk of non-delivery. Marketplace escrow (Upwork, Fiverr) only covers jobs that originate on the marketplace.
 
-Fiverr and Upwork protect work found on their marketplaces. **Lockd protects the work you find yourself.**
+Lockd adds escrow to a job found anywhere. The client needs only a link: no account, no app.
 
-## How it works
+## Job lifecycle
 
-| | Step | What happens |
+Every job is a state machine defined in [`packages/shared/src/jobState.ts`](packages/shared/src/jobState.ts). All writes go through `assertTransition`, so an illegal transition throws instead of corrupting a job.
+
+```
+DRAFT → SENT → VIEWED → ACCEPTED → FUNDED → DELIVERED → RELEASED
+                  │          │                  │  │
+                  └──────────┴──► EXPIRED       │  └──► AUTO_RELEASED   (7 days, no response)
+                                                ▼
+                         FUNDED / DELIVERED ──► DISPUTED ──► RESOLVED | REFUNDED
+```
+
+| Step | Actor | What the system does |
 |---|---|---|
-| 1 | **Quote** | The freelancer builds a proper quote (line items, GST, terms) and shares one link. |
-| 2 | **Accept** | The client opens it on their phone (no app, no sign-up) and accepts. The quote is sealed with a fingerprint. |
-| 3 | **Lock** | The client locks the money by UPI. Lockd holds it, not the freelancer. |
-| 4 | **Deliver** | The freelancer uploads the work. The client sees watermarked previews only. |
-| 5 | **Release** | On approval, or after 7 days of silence, the money is released, the original files unlock and a GST invoice is made. |
-| ⚖️ | **Dispute** | Either side can freeze the money. A Lockd reviewer decides: release, refund or split. |
+| Quote | Freelancer | Builds line items, discount, GST (CGST + SGST or IGST by place of supply), revisions and cancellation terms. Publishes a public link `/q/<slug>`. |
+| Accept | Client | Terms are canonicalised (sorted-key JSON) and hashed with SHA-256. The fingerprint is stored and, in chain mode, written on-chain as `bytes32`. |
+| Lock | Client | Pays by UPI into escrow. Funds are held by the platform, never by the freelancer. |
+| Deliver | Freelancer | Uploads files. Each file is fingerprinted; the client only receives watermarked previews (images, PDF, DOCX, video). |
+| Release | Client / timer | Approval, or the auto-release job 7 days after delivery, releases funds, unlocks originals and issues a GST tax invoice. |
+| Dispute | Either side | Freezes funds. A reviewer sees the quote, the delivery and both statements, then releases, refunds or splits. |
 
-## Features
+Milestone jobs (2–10 stages) cycle `DELIVERED → ACCEPTED` after each stage is released, so every stage is funded before work on it begins.
 
-- **Pro quote builder**: line items, discount, GST (CGST + SGST or IGST), revisions, cancellation fee, live client preview, quote PDF.
-- **Milestones**: split big jobs into 2–10 stages, each locked before work on it starts.
-- **Client needs nothing**: a link that works on any phone. No account, no app.
-- **Auto-watermark**: images, PDFs, Word documents and videos, always on until release.
-- **Automatic invoices**: tax invoices with GSTINs and place of supply, as PDFs.
-- **Tamper-proof deal**: the accepted quote and every delivered file are fingerprinted (SHA-256).
-- **7-day auto-release**: freelancers never get ghosted.
-- **Disputes with a reviewer**: each side states its case once; the reviewer sees the quote, the delivery and both sides.
-- **Installable phone app** with push alerts (opened, accepted, locked, delivered, released, disputes).
-- **Optional on-chain escrow**: the `LockdEscrow` smart contract records the quote fingerprint, the lock, the delivery and the release. Users never see crypto.
+## Architecture
+
+```
+apps/web (Next.js 16, App Router)
+ ├─ Server actions        quote, accept, lock, deliver, approve, dispute
+ ├─ Route handlers        /api/quotes, /api/files, /api/invoices, /api/push, /api/cron/auto-release, /api/health
+ ├─ lib/jobs.ts           job rules and transitions (uses packages/shared)
+ ├─ lib/escrow/           EscrowService: mock (DB ledger) | chain (LockdEscrow via ethers.js)
+ ├─ lib/watermark.ts      sharp, pdf-lib, mammoth, ffmpeg
+ └─ lib/pdf.ts            quote and invoice PDFs
+        │
+        ├── PostgreSQL (Prisma 6, migrations applied on container start)
+        ├── Clerk (freelancer auth; client links are unauthenticated, scoped by slug)
+        └── LockdEscrow.sol (optional; Polygon Amoy or a local Hardhat chain)
+```
+
+Design decisions:
+
+- **Money is integer paise** end to end (`Paise = number`), and the fee is in basis points (`PLATFORM_FEE_BPS = 1000`, 10%). No floating-point rupee amounts are stored.
+- **Shared domain package.** The state machine, GST maths, fee and fingerprinting live in `packages/shared` and are used by both the web app and tests, so the rules exist in one place.
+- **Escrow behind an interface.** `ESCROW_MODE=mock` records the ledger in Postgres; `ESCROW_MODE=chain` calls the contract through a relayer wallet. Users never handle crypto in either mode.
+- **Timers are idempotent.** Auto-release and quote expiry run on an interval inside the server and through `/api/cron/auto-release` (guarded by `CRON_SECRET`); re-running a pass is safe.
+- **The client side is stateless.** Access is by unguessable slug, so the client flow works in any mobile browser without sign-up.
 
 ## Tech stack
 
 | Layer | Stack |
 |---|---|
 | Frontend | Next.js 16, React 19, TypeScript, Astryx (Meta's design system) |
-| Backend | Next.js server actions and API routes (Node.js) |
+| Backend | Next.js server actions and route handlers (Node.js) |
 | Database | PostgreSQL, Prisma |
-| Authentication | Clerk |
-| Files & documents | sharp, ffmpeg, pdf-lib, mammoth, SHA-256 fingerprints |
-| Blockchain (optional) | Solidity, Hardhat, ethers.js, Polygon |
-| Hosting | Railway (Docker), PostgreSQL + volume |
-| CI/CD | GitHub Actions, pnpm monorepo |
-| Payments | UPI (simulated today; a licensed escrow partner next) |
+| Auth | Clerk |
+| Files and documents | sharp, ffmpeg, pdf-lib, mammoth |
+| Smart contract (optional) | Solidity, Hardhat, ethers.js, Polygon |
+| Infrastructure | Docker, Railway (production + staging), GitHub Actions |
+| Payments | UPI (simulated; licensed escrow partner planned) |
 
-## Status
-
-| Done | Next |
-|---|---|
-| ✅ Full escrow flow: quote → accept → lock → deliver → release | 🔜 Real UPI escrow through a licensed partner (simulated today) |
-| ✅ Milestones, disputes, reviewer | 🔜 Emails to clients (quote sent, delivered, auto-release reminder) |
-| ✅ Watermarking, invoices, quote and invoice PDFs | 🔜 Pilot with 20–50 freelancers |
-| ✅ Installable app with push notifications | 🔜 Clerk production instance and a custom domain |
-| ✅ Real sign-in (Clerk) and PostgreSQL, live on Railway | |
-| ✅ Smart-contract escrow, 15/15 tests passing (local chain) | |
-
-**Business model:** 10% fee, charged only when money is released to the freelancer.
-
-## Repo layout
+## Repository layout
 
 ```
 apps/web/              Next.js app: landing, freelancer app, client link (/q/…), reviewer (/review)
-  prisma/              PostgreSQL schema, migrations, demo seed
-  src/lib/jobs.ts      Job rules: quote → accept → lock → deliver → approve, milestones, disputes, timers
-  src/lib/escrow/      Escrow service: mock or on-chain
-  src/lib/watermark.ts Auto-watermark (images, PDFs, Word, video)
-  src/lib/pdf.ts       Quote and invoice PDFs
-packages/shared/       Job state machine, money (paise), GST maths, quote fingerprint, fee
-packages/contracts/    LockdEscrow.sol + MockINR.sol, 15 Hardhat tests, deploy scripts
-demo-video/            The demo video (Remotion), its script and storyboard
-docs/                  Brief, phases, architecture, pitch notes
+  prisma/              schema, migrations, demo seed
+  src/lib/             jobs, escrow, watermarking, PDFs, session
+packages/shared/       state machine, money (paise), GST, quote fingerprint, fee (unit tested)
+packages/contracts/    LockdEscrow.sol, MockINR.sol, 15 Hardhat tests, deploy scripts
+demo-video/            Remotion source for the product demo
+docs/                  brief, phases, architecture, pitch notes
 ```
-
-## Branches and pipeline
-
-```
-ui-ux ───┐
-         ├──► testing ──► main
-backend ─┘     (staging)   (production)
-```
-
-| Branch | Purpose | Deploys to |
-|---|---|---|
-| `ui-ux` | Frontend and design work | — |
-| `backend` | Backend and database work | — |
-| `testing` | `ui-ux` and `backend` merged and tested together | Staging: https://web-staging-0076afd4.up.railway.app (own database, demo mode on) |
-| `main` | Production | https://web-production-2f86fa05.up.railway.app |
-
-How a change ships:
-
-1. Push to `ui-ux` or `backend`. CI runs (tests + production build) and a pull request into `testing` opens automatically.
-2. Merge it once CI passes. Staging redeploys from `testing`; check the change there.
-3. When CI passes on `testing`, a release pull request `testing → main` opens automatically. Merging it deploys to production.
-
-The **Pipeline guard** check rejects pull requests that skip a step (for example `ui-ux → main`).
 
 ## Getting started
 
-Requires Node 20+ (24 recommended), pnpm 10 (`corepack enable`) and Docker for a local Postgres.
+Requires Node 20+ (24 recommended), pnpm 10 (`corepack enable`) and Docker.
 
 ```bash
 pnpm install
-cp .env.example apps/web/.env              # add your Clerk keys
+cp .env.example apps/web/.env              # add Clerk keys
 docker run -d --name lockd-pg -e POSTGRES_PASSWORD=lockd -p 5432:5432 postgres:17
 pnpm --filter web exec prisma migrate deploy
 pnpm --filter web db:seed                  # demo data (wipes the local DB)
 pnpm dev                                   # http://localhost:3000
 ```
 
-Sign up at `/signin`. With `DEMO_MODE=true`, `/demo` signs in the demo freelancer (**demo@lockd.app**) or reviewer (**reviewer@lockd.app**) in one tap. To see the client side, open a job's link in a private window.
+Sign up at `/signin`. With `DEMO_MODE=true`, `/demo` signs in the seeded freelancer (`demo@lockd.app`) or reviewer (`reviewer@lockd.app`) without a password. Open a job's client link in a private window to act as the client.
 
 ```bash
-pnpm test        # shared + contract tests
-pnpm build
+pnpm test        # shared unit tests + contract tests
+pnpm build       # production build
 ```
+
+## Branches and CI/CD
+
+```
+ui-ux ───┐
+         ├──► testing ──► main
+backend ─┘    (staging)   (production)
+```
+
+| Branch | Purpose | Deploys to |
+|---|---|---|
+| `ui-ux` | Frontend work | — |
+| `backend` | Backend and database work | — |
+| `testing` | Integration of both | [Staging](https://web-staging-0076afd4.up.railway.app) (separate database, demo mode on) |
+| `main` | Production | [Production](https://web-production-2f86fa05.up.railway.app) |
+
+- **CI** (`ci.yml`) runs on every push and pull request: install, Prisma generate, shared tests, contract tests, production build.
+- **Pipeline guard** (`pipeline-guard.yml`) fails any pull request that skips a stage: `testing` accepts only `ui-ux` or `backend`, `main` accepts only `testing`.
+- **Auto PRs** (`auto-pr.yml`) open `ui-ux`/`backend → testing` on push, and `testing → main` once CI passes on `testing`.
+- `main` and `testing` are protected: pull request required, `check` and `merge-direction` must pass, no force pushes.
+
+## Status
+
+| Done | Next |
+|---|---|
+| End-to-end escrow flow, milestones, disputes, reviewer | Real UPI escrow through a licensed partner |
+| Watermarking, GST invoices, quote and invoice PDFs | Transactional email (quote sent, delivered, auto-release reminder) |
+| Installable PWA with push notifications | Clerk production instance and custom domain |
+| Clerk auth, PostgreSQL, production and staging on Railway | Pilot with 20–50 freelancers |
+| `LockdEscrow` contract, 15/15 tests on a local chain | |
+
+**Business model:** 10% fee on funds released to the freelancer.
 
 <details>
-<summary><b>Blockchain mode (local chain or Polygon Amoy)</b></summary>
-
-On your computer:
+<summary><b>Chain mode (local Hardhat or Polygon Amoy)</b></summary>
 
 ```bash
-pnpm chain                     # terminal 1: local blockchain on :8545
-pnpm chain:deploy              # terminal 2: deploys and prints the contract addresses
+pnpm chain                     # terminal 1: local chain on :8545
+pnpm chain:deploy              # terminal 2: deploys and prints contract addresses
 ```
 
-In `apps/web/.env` set `ESCROW_MODE="chain"`, paste the two addresses, and set `RELAYER_PRIVATE_KEY` to Hardhat's public test key #0 (in `.env.example`). Then `pnpm --filter web db:reset` and `pnpm dev`. `pnpm chain:fast-forward` moves the chain 8 days ahead to show auto-release.
+In `apps/web/.env` set `ESCROW_MODE="chain"`, the two contract addresses, and `RELAYER_PRIVATE_KEY` (Hardhat's public test key #0, in `.env.example`). Then `pnpm --filter web db:reset` and `pnpm dev`. `pnpm chain:fast-forward` advances the chain 8 days to exercise auto-release.
 
-On Polygon Amoy: create a test-only wallet, fund it from a faucet, set `RELAYER_PRIVATE_KEY` in `packages/contracts/.env`, run `pnpm --filter contracts deploy:amoy`, then point `apps/web/.env` at Amoy (`CHAIN_RPC_URL`, the two addresses, `CHAIN_EXPLORER_URL="https://amoy.polygonscan.com"`).
+For Polygon Amoy: fund a test-only wallet from a faucet, set `RELAYER_PRIVATE_KEY` in `packages/contracts/.env`, run `pnpm --filter contracts deploy:amoy`, then set `CHAIN_RPC_URL`, the addresses and `CHAIN_EXPLORER_URL="https://amoy.polygonscan.com"` in `apps/web/.env`.
 
 </details>
 
 <details>
 <summary><b>Deployment (Railway)</b></summary>
 
-Production runs on Railway, project **lockd**:
+Railway project **lockd** has two environments, `production` (from `main`) and `staging` (from `testing`), each with:
 
-- **web**: built from the root `Dockerfile` on every push to `main`. A volume at `/data` holds uploaded files. On start it runs `prisma migrate deploy`, then `next start`. Health check: `/api/health`.
-- **Postgres**: Railway PostgreSQL, reached over the private network (`DATABASE_URL=${{Postgres.DATABASE_URL}}`).
-- Variables on **web**: `DATABASE_URL`, `APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, the `NEXT_PUBLIC_CLERK_*` URLs, `ESCROW_MODE=mock`, `STORAGE_DIR=/data/storage`, `DEMO_MODE=false`, `TIMERS_INTERVAL_MINUTES`, `CRON_SECRET`, `PORT=3000`.
-- Schema changes: edit `schema.prisma`, run `pnpm --filter web exec prisma migrate dev --name <change>` locally and commit the new migration; the next deploy applies it.
-- Run the container yourself: `docker compose up -d --build` (app + Postgres).
+- **web**: built from the root `Dockerfile`. A volume at `/data` stores uploads. Start command runs `prisma migrate deploy`, then `next start`. Health check: `/api/health`.
+- **Postgres**: reached over the private network (`DATABASE_URL=${{Postgres.DATABASE_URL}}`).
+- Variables: `DATABASE_URL`, `APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_*` URLs, `ESCROW_MODE`, `STORAGE_DIR=/data/storage`, `DEMO_MODE`, `TIMERS_INTERVAL_MINUTES`, `CRON_SECRET`, `PORT=3000`.
+
+Schema changes: edit `schema.prisma`, run `pnpm --filter web exec prisma migrate dev --name <change>`, commit the migration; the next deploy applies it. Local container: `docker compose up -d --build`.
 
 </details>
 
 <details>
 <summary><b>Design system (Astryx theme)</b></summary>
 
-The UI is built on [Astryx](https://github.com/meta/astryx) with a Lockd theme (neutral + indigo accent). To change theme colours, edit `apps/web/src/theme/lockdTheme.ts` and rebuild:
+The UI uses [Astryx](https://github.com/meta/astryx) with a Lockd theme (neutral + indigo accent). Edit `apps/web/src/theme/lockdTheme.ts`, then rebuild:
 
 ```bash
 pnpm --filter web exec astryx theme build src/theme/lockdTheme.ts --out src/theme/built/theme.css
 ```
 
-Design rules: [`apps/web/DESIGN.md`](apps/web/DESIGN.md) · Product context: [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md)
+See [`apps/web/DESIGN.md`](apps/web/DESIGN.md) and [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md).
 
 </details>
 
 ## Docs
 
-[Product brief](docs/Product_Brief.pdf) · [Build phases](docs/PHASES.md) · [Architecture](docs/ARCHITECTURE.md) · [Pitch demo script](docs/PITCH_DEMO.md)
+[Product brief](docs/Product_Brief.pdf) · [Build phases](docs/PHASES.md) · [Architecture](docs/ARCHITECTURE.md) · [Pitch demo script](docs/PITCH_DEMO.md) · [Demo video](https://drive.google.com/file/d/1VMw4sOXJuZI9Znq9JW2l15cyN-Xp81o8/view?usp=sharing)
