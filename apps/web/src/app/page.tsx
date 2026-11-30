@@ -1,136 +1,150 @@
+import Image from "next/image";
 import NextLink from "next/link";
 import { PLATFORM_FEE_BPS } from "@lockd/shared";
-import { ArrowRight, FileText, Fingerprint, Gavel, Link2, Lock, ReceiptText, ShieldCheck, Timer, Droplets } from "lucide-react";
-import { CalendarSticker, CoinSticker, PadlockSticker, PhoneSticker, QuoteSticker } from "@/components/landing/Stickers";
-import { land } from "@/components/landing/fonts";
+import { ArrowRight, Lock } from "lucide-react";
+import { land, landMono } from "@/components/landing/fonts";
 import "@/components/landing/landing.css";
 
 export const metadata = { title: { absolute: "Lockd — get paid for the work you find yourself" } };
 
 const FEE = `${PLATFORM_FEE_BPS / 100}%`;
-const NAV = [
-  { href: "#top", label: "Home" },
-  { href: "#features", label: "Features" },
-  { href: "#how", label: "How it works" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
+
+const WEEK = [
+  { when: "Mon 10:02", text: "You send a quote link on WhatsApp. Line items, GST, terms. One link." },
+  { when: "Mon 10:40", text: "Your client accepts and locks ₹10,000 by UPI. It sits with Lockd. Not with you, not with them." },
+  { when: "Fri 18:15", text: "You deliver. They see watermarked previews, not your files." },
+  { when: "Fri 18:30", text: "They approve. The money is released, the originals unlock, and the GST invoice is already made." },
+  { when: "Day 7", text: "Or they go quiet. Seven days after delivery, it's released to you anyway." },
 ];
 
-const STEPS = [
-  { verb: "Quote", text: "Build the quote with line items, GST and terms. Send one link on WhatsApp." },
-  { verb: "Lock", text: "Your client accepts on their phone and locks the full amount by UPI. Lockd holds it, not you, not them." },
-  { verb: "Deliver", text: "Upload the work. Your client sees watermarked previews until they approve." },
-  { verb: "Get paid", text: "Approval releases the money and makes the invoice. Silence for 7 days releases it anyway." },
-];
-
-const FEATURES = [
-  { icon: Link2, title: "One link, no app", text: "Clients open the quote in any phone browser. No account, no download." },
-  { icon: Lock, title: "Money locked first", text: "Work starts only after the amount is held in escrow." },
-  { icon: Droplets, title: "Auto-watermark", text: "Images, PDFs, Word files and video stay watermarked until release." },
-  { icon: Timer, title: "7-day auto-release", text: "If the client goes quiet after delivery, the money is released to you." },
-  { icon: ReceiptText, title: "GST invoices", text: "A tax invoice with GSTINs and place of supply, made at release." },
-  { icon: FileText, title: "Milestones", text: "Split a big job into 2 to 10 stages, each locked before it starts." },
-  { icon: Fingerprint, title: "Tamper-proof terms", text: "The accepted quote and every delivered file are fingerprinted." },
-  { icon: Gavel, title: "Fair disputes", text: "Either side can freeze the money. A reviewer decides: release, refund or split." },
-];
+const DETAILS = [
+  ["GST invoices", "with GSTINs and place of supply, made the moment you're paid."],
+  ["Milestones", "for the big jobs: two to ten stages, each one locked before it starts."],
+  ["Watermarks", "on images, PDFs, Word files and video until the money moves."],
+  ["Fingerprints", "on the accepted quote and every file, so nobody remembers the deal differently."],
+  ["No app for clients.", "The link opens in any phone browser. No account, no download."],
+  ["Alerts", "when they open the quote, accept, pay and approve."],
+] as const;
 
 const FAQ = [
-  { q: "Does my client need an account?", a: "No. They open your quote link on their phone, accept it and pay by UPI. That's all." },
-  { q: "What if the client never replies after I deliver?", a: "Seven days after delivery, the locked money is released to you automatically, with the invoice." },
-  { q: "What does the client see before paying for the result?", a: "Watermarked previews. The original files unlock the moment the money is released." },
-  { q: "What if something goes wrong?", a: "Either side can raise a dispute, which freezes the money. A Lockd reviewer looks at the quote, the delivery and both sides, then releases, refunds or splits it." },
-  { q: "How much does it cost?", a: `${FEE} of the amount released to you. Nothing to sign up, nothing per quote.` },
-  { q: "Is real money moving today?", a: "Not yet. The UPI step is simulated while we work with a licensed escrow partner. Everything else works end to end." },
+  { q: "Does my client need to sign up?", a: "No. They tap your link, read the quote, accept and pay by UPI. That's the whole client side." },
+  { q: "What if they never reply after I deliver?", a: "Then the clock does the chasing. Seven days after delivery the money is released to you, invoice included." },
+  { q: "Can they just screenshot the work?", a: "They can screenshot a watermark. The clean originals unlock only when the money is released." },
+  { q: "What if we disagree?", a: "Either of you can freeze the money. A Lockd reviewer reads the quote, looks at the delivery, hears both sides once, and releases, refunds or splits." },
+  { q: "Is real money moving today?", a: "Not yet. The UPI step is simulated while we set up a licensed escrow partner. Everything around it works." },
 ];
 
 export default function LandingPage() {
   return (
-    <main className={`lk ${land.variable}`}>
+    <main className={`lk ${land.variable} ${landMono.variable}`}>
+      {/* Hero: the mascot rises from the bottom edge. */}
       <section className="lk-hero" id="top">
         <header className="lk-bar">
           <NextLink href="/" className="lk-logo" aria-label="Lockd home">
-            <span className="lk-logo-mark" aria-hidden>
-              <Lock size={14} strokeWidth={2.75} />
-            </span>
+            <Lock size={18} strokeWidth={2.25} aria-hidden />
             lockd
           </NextLink>
-          <nav className="lk-pill" aria-label="Sections">
-            {NAV.map((n, i) => (
-              <a key={n.href} href={n.href} className={i === 0 ? "is-current" : undefined}>
-                {n.label}
-              </a>
-            ))}
+          <nav className="lk-nav" aria-label="Sections">
+            <a href="#week">How it works</a>
+            <a href="#clients">For clients</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
           </nav>
-          <NextLink href="/app" className="lk-btn-dark">
+          <NextLink href="/app" className="lk-btn lk-btn-ink">
             Open dashboard
           </NextLink>
         </header>
 
-        <div className="lk-stage">
-          <h1 className="lk-word">
-            lockd<span className="lk-dot" aria-hidden />
-            <span className="lk-sr"> — escrow for freelancers</span>
-          </h1>
-          <span className="lk-st lk-st-lock" aria-hidden><PadlockSticker /></span>
-          <span className="lk-st lk-st-coin" aria-hidden><CoinSticker /></span>
-          <span className="lk-st lk-st-cal" aria-hidden><CalendarSticker /></span>
-          <span className="lk-st lk-st-phone" aria-hidden><PhoneSticker /></span>
-          <span className="lk-st lk-st-quote" aria-hidden><QuoteSticker /></span>
-        </div>
-
-        <footer className="lk-hero-foot">
-          <div>
-            <p className="lk-meta">Escrow for freelance work · UPI · 7-day auto-release</p>
-            <p className="lk-tag">
-              Quote. Lock. Invoice.
+        <div className="lk-hero-body">
+          <div className="lk-hero-copy">
+            <h1 className="lk-h1">
+              Lock the money.
               <br />
-              Get paid for the work you find.
+              Then do the work.
+            </h1>
+            <p className="lk-lede">
+              Lockd holds your client&apos;s payment from the moment they say yes. You deliver, they approve, it&apos;s yours. &ldquo;I&apos;ll pay next week&rdquo; stops being your problem.
             </p>
+            <div className="lk-actions">
+              <NextLink href="/app" className="lk-btn lk-btn-primary">
+                Send a quote <ArrowRight size={16} aria-hidden />
+              </NextLink>
+              <span className="lk-mono lk-fee">{FEE} fee · only when you&apos;re paid</span>
+            </div>
           </div>
-          <p className="lk-meta lk-meta-right">{FEE} only when you get paid</p>
-        </footer>
+
+          <div className="lk-mascot">
+            <p className="lk-bubble">
+              ₹10,000 locked.
+              <br />
+              Go make something good.
+            </p>
+            <Image src="/mascot.webp" alt="Lockd's mascot, a fluffy blue monster, waving" width={775} height={800} priority sizes="(min-width: 1024px) 560px, 80vw" />
+          </div>
+        </div>
       </section>
 
-      <section className="lk-sec" id="how">
-        <h2 className="lk-h2">From quote to paid, in four moves.</h2>
-        <ol className="lk-steps">
-          {STEPS.map((s) => (
-            <li key={s.verb}>
-              <span className="lk-step-verb">{s.verb}</span>
-              <span className="lk-step-text">{s.text}</span>
+      {/* The problem, told as the chat everyone has had. */}
+      <section className="lk-sec lk-ghost">
+        <div className="lk-chat" aria-label="A chat where the client stops replying">
+          <p className="lk-msg them">Love it!! Sending the payment tonight</p>
+          <p className="lk-msg me">Thank you! Final files are in the drive</p>
+          <p className="lk-mono lk-gap">4 days later</p>
+          <p className="lk-msg me">Hi! Just checking on the payment?</p>
+          <p className="lk-mono lk-seen">Seen</p>
+          <p className="lk-msg me">Hi again, following up on the invoice</p>
+          <p className="lk-mono lk-seen">Seen</p>
+        </div>
+        <div className="lk-ghost-copy">
+          <h2 className="lk-h2">You&apos;ve had this chat.</h2>
+          <p className="lk-body">
+            You did the work. They loved it. Then: seen, no reply. Lockd exists so the money is settled before your files ever leave your laptop.
+          </p>
+        </div>
+      </section>
+
+      {/* How it works, as one ordinary week. */}
+      <section className="lk-sec" id="week">
+        <h2 className="lk-h2">The same job, with Lockd.</h2>
+        <ol className="lk-week">
+          {WEEK.map((s) => (
+            <li key={s.when}>
+              <span className="lk-mono lk-when">{s.when}</span>
+              <span className="lk-what">{s.text}</span>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="lk-sec" id="features">
-        <h2 className="lk-h2">Everything a deal needs, nothing your client has to install.</h2>
-        <ul className="lk-features">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <li key={title}>
-              <Icon size={20} strokeWidth={2} className="lk-f-icon" aria-hidden />
-              <span>
-                <strong>{title}.</strong> {text}
-              </span>
+      {/* The other side of the deal. */}
+      <section className="lk-sec lk-split" id="clients">
+        <h2 className="lk-h2">Paying a stranger up front is scary too.</h2>
+        <p className="lk-body">
+          If you&apos;re the client, your money goes to Lockd, not to the freelancer. It moves only when you approve the work. If something is off, a real person looks at the quote, the files and both sides before anything is released.
+        </p>
+      </section>
+
+      <section className="lk-sec">
+        <h2 className="lk-h2">The boring parts, handled.</h2>
+        <ul className="lk-details">
+          {DETAILS.map(([k, v]) => (
+            <li key={k}>
+              <strong>{k}</strong> {v}
             </li>
           ))}
         </ul>
       </section>
 
       <section className="lk-sec lk-pricing" id="pricing">
-        <div className="lk-price">
-          <span className="lk-price-num">{FEE}</span>
-          <span className="lk-price-text">
-            of what&apos;s released to you. Charged only when you get paid. No subscription, no per-quote fee.
-          </span>
+        <p className="lk-price">{FEE}</p>
+        <div>
+          <h2 className="lk-h3">Only when you get paid.</h2>
+          <p className="lk-body">No plans, no per-quote charges. If the money doesn&apos;t reach you, we don&apos;t earn either.</p>
         </div>
-        <NextLink href="/app" className="lk-btn-primary">
-          Send your first quote <ArrowRight size={18} aria-hidden />
-        </NextLink>
       </section>
 
       <section className="lk-sec" id="faq">
-        <h2 className="lk-h2">Questions</h2>
+        <h2 className="lk-h2">Fair questions.</h2>
         <div className="lk-faq">
           {FAQ.map((f) => (
             <details key={f.q}>
@@ -141,11 +155,21 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Closing band: the mascot leans in from the side. */}
+      <section className="lk-end">
+        <div className="lk-end-copy">
+          <h2 className="lk-h2">Your next client is one link away.</h2>
+          <NextLink href="/app" className="lk-btn lk-btn-light">
+            Send a quote <ArrowRight size={16} aria-hidden />
+          </NextLink>
+        </div>
+        <Image src="/mascot.webp" alt="" width={775} height={800} className="lk-end-mascot" sizes="(min-width: 768px) 420px, 60vw" />
+      </section>
+
       <footer className="lk-foot">
-        <span className="lk-foot-brand">
-          <ShieldCheck size={16} aria-hidden /> lockd
+        <span className="lk-logo">
+          <Lock size={16} strokeWidth={2.25} aria-hidden /> lockd
         </span>
-        <span>Escrow for the freelance work you find yourself.</span>
         <span className="lk-foot-links">
           <NextLink href="/signin">Sign in</NextLink>
           <a href="https://github.com/mano45sudo-lgtm/lockd">GitHub</a>
