@@ -1,0 +1,25 @@
+{
+  "name": "lockd-demo-video",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts LockdDemo out/lockd-demo.mp4 --codec h264 --crf 18",
+    "still": "remotion still src/index.ts LockdDemo"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.547",
+    "@remotion/google-fonts": "^4.0.547",
+    "culori": "^4.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "^4.0.547",
+    "@remotion/renderer": "^4.0.547",
+    "@types/culori": "^4.0.1",
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}

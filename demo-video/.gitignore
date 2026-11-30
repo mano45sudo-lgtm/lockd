@@ -1,0 +1,6 @@
+node_modules
+out
+# downloaded / generated audio (rebuild with the steps in README.md)
+raw
+public/vo
+public/music
