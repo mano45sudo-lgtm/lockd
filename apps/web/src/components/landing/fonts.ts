@@ -1,5 +1,8 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Schibsted_Grotesk, Young_Serif } from "next/font/google";
 
-/** Landing type: Geist for everything people read, Geist Mono only for timestamps and small data labels. */
-export const land = Geist({ subsets: ["latin"], variable: "--font-land", display: "swap" });
-export const landMono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-land-mono", display: "swap" });
+/**
+ * Landing type. Young Serif: soft, round and a little odd, like the mascot; headlines only.
+ * Schibsted Grotesk: a plain newspaper grotesque for everything people read.
+ */
+export const display = Young_Serif({ subsets: ["latin"], weight: "400", variable: "--font-display", display: "swap" });
+export const text = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-text", display: "swap" });
