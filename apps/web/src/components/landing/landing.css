@@ -47,7 +47,9 @@
 .lk-hero { position: relative; overflow: hidden; background: var(--mist); }
 .lk-bar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 16px; }
 .lk-logo { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
-.lk-logo svg { display: block; width: auto; }
+.lk-brand { display: inline-flex; align-items: center; gap: calc(var(--mark) * 0.28); }
+.lk-brand-mark { display: block; flex: none; }
+.lk-brand-word { font-family: var(--font-display), Georgia, serif; font-size: calc(var(--mark) * 0.74); line-height: 1; letter-spacing: -0.02em; transform: translateY(-0.04em); }
 .lk-nav { display: none; gap: 28px; }
 .lk-nav a { font-size: 0.9375rem; color: var(--ink-2); text-decoration: none; transition: color 160ms ease-out; }
 .lk-nav a:hover { color: var(--ink); }
@@ -88,38 +90,46 @@
 .lk-msg.me { align-self: flex-end; background: var(--indigo); color: #fff !important; border-bottom-right-radius: 4px; }
 .lk-gap { align-self: center; margin: 10px 0; font-size: 0.8125rem; color: var(--ink-3) !important; }
 .lk-seen { align-self: flex-end; margin: -2px 4px 4px 0; font-size: 0.75rem; color: var(--ink-3) !important; }
-.lk-chat-cry { position: absolute; right: -6px; bottom: 0; width: 150px; transform: rotate(4deg); }
+.lk-chat-cry { position: absolute; right: -6px; bottom: 0; width: 130px; transform: rotate(4deg); }
 .lk-ghost-copy { display: grid; gap: 16px; }
 
-/* Week strip */
-.lk-strip { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.lk-panel { display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto auto 1fr; column-gap: 16px; row-gap: 6px; align-items: start; align-content: start; padding: 16px; border-radius: 20px; background: var(--mist); }
-.lk-panel-art { grid-row: 1 / 4; display: grid; place-items: end center; height: 104px; }
-.lk-panel-art img { max-height: 104px; width: auto; }
-.lk-when { font-size: 0.8125rem; font-weight: 600; color: var(--ink-3); }
-.lk-chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #fff; font-size: 0.8125rem; font-weight: 600; box-shadow: 0 1px 2px rgb(20 22 43 / 0.08); }
-.lk-chip svg { color: var(--ink-3); }
-.lk-chip.is-lock { background: var(--indigo); color: #fff; }
-.lk-chip.is-lock svg { color: #fff; }
-.lk-chip.is-paid { background: #dcfce7; color: var(--green); }
-.lk-chip.is-paid svg { color: var(--green); }
-.lk-panel-text { font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
+/* The same chat, with Lockd: system messages sit between the bubbles */
+.lk-with .lk-chat { padding-bottom: 112px; }
+.lk-link { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: rgb(255 255 255 / 0.16); font-size: 0.8125rem; font-weight: 600; }
+.lk-sys { align-self: center; display: inline-flex; align-items: center; gap: 8px; max-width: 92%; margin: 4px 0; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-size: 0.8125rem; font-weight: 600; line-height: 1.35; color: var(--ink-2) !important; text-align: left; }
+.lk-sys svg { flex: none; color: var(--ink-3); }
+.lk-sys.is-lock { background: #eef0ff; border-color: #d9ddff; color: var(--indigo) !important; }
+.lk-sys.is-lock svg { color: var(--indigo); }
+.lk-sys.is-paid { background: #ecfdf3; border-color: #c9f2d8; color: var(--green) !important; }
+.lk-sys.is-paid svg { color: var(--green); }
+.lk-quiet { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; margin: 8px 0 0; padding: 14px 18px 14px 10px; border-radius: 18px; background: var(--mist); font-size: 1rem; line-height: 1.5; color: var(--ink-2) !important; max-width: 46ch; }
+.lk-quiet strong { color: var(--ink); font-weight: 600; }
+.lk-quiet-art { width: 84px; }
 
-/* Clients: money flow */
-.lk-clients-head { display: grid; gap: 20px; }
-.lk-clients-art { width: 120px; }
-.lk-flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; counter-reset: none; }
-.lk-flow li { position: relative; display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; row-gap: 2px; align-items: center; }
-.lk-flow li > :not(.lk-flow-node) { grid-column: 2; }
-.lk-flow strong { font-size: 1.125rem; font-weight: 600; }
-.lk-flow span:not(.lk-flow-node) { font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
-.lk-flow-node { grid-row: 1 / 3; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: #fff; border: 1px solid var(--line); color: var(--ink-2); }
-.lk-flow li.is-vault .lk-flow-node { background: var(--indigo); border-color: var(--indigo); color: #fff; box-shadow: 0 12px 26px rgb(79 70 229 / 0.3); }
-/* the connecting line between nodes */
-.lk-flow li:not(:last-child)::after { content: ""; position: absolute; left: 27px; top: 60px; height: 24px; border-left: 2px dashed var(--mist-2); }
+/* Clients: the payment, tracked like a parcel */
+.lk-track-wrap { position: relative; max-width: 440px; padding-top: 86px; }
+.lk-track-art { position: absolute; right: 22px; top: 0; width: 104px; }
+.lk-track { position: relative; padding: 22px; border-radius: 22px; background: #fff; border: 1px solid var(--line); box-shadow: 0 20px 44px rgb(40 46 110 / 0.08); }
+.lk-track-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lk-track-label { display: block; font-size: 0.8125rem; color: var(--ink-3); }
+.lk-track-amt { display: block; margin-top: 2px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+.lk-track-status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--indigo); color: #fff; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.lk-track-for { margin: 6px 0 22px; font-size: 0.875rem; color: var(--ink-2) !important; }
+.lk-track-line { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.lk-track-line li { position: relative; display: grid; gap: 2px; justify-items: start; padding-right: 8px; font-size: 0.75rem; color: var(--ink-3); }
+.lk-track-line li::before { content: ""; position: absolute; left: 22px; right: 0; top: 10px; border-top: 2px dashed var(--line); }
+.lk-track-line li.is-done::before { border-top: 2px solid var(--indigo); }
+.lk-track-line li:last-child::before { display: none; }
+.lk-track-line strong { margin-top: 8px; font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+.lk-dot { position: relative; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: #fff; border: 2px solid var(--line); color: #fff; }
+.lk-track-line .is-done .lk-dot { background: var(--indigo); border-color: var(--indigo); }
+.lk-track-line .is-now .lk-dot { background: var(--indigo); border-color: var(--indigo); box-shadow: 0 0 0 5px #e4e6ff; }
+.lk-track-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 22px; }
+.lk-track-btn { display: grid; place-items: center; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+.lk-track-btn.is-primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
 
 /* Details */
-.lk-popcorn { width: 170px; }
+.lk-popcorn { width: 150px; }
 .lk-details { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; align-content: start; }
 .lk-details li { display: grid; grid-template-columns: 18px 1fr; gap: 14px; font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); }
 .lk-details strong { color: var(--ink); font-weight: 600; }
@@ -150,9 +160,13 @@
 
 /* Closing: mascot peeking from behind the card's right edge */
 .lk-end { background: var(--mist); overflow: hidden; }
-.lk-end-inner { position: relative; max-width: 1160px; margin: 0 auto; padding: 72px 16px; display: flex; align-items: center; }
+.lk-end-inner { position: relative; max-width: 1160px; margin: 0 auto; padding: 72px 16px; display: flex; align-items: flex-end; }
 .lk-end-card { position: relative; z-index: 2; display: grid; gap: 24px; justify-items: start; flex: 1; padding: 32px 24px; border-radius: 24px; background: #fff; box-shadow: 0 20px 50px rgb(40 46 110 / 0.1); }
-.lk-end-peek { position: relative; z-index: 1; width: 110px; margin-left: -18px; flex: none; }
+/* The peek pose (upscaled 4x from the sheet): its straight left side and gripping hand tuck behind the card's
+   right edge; it stands on the card's baseline and stays shorter than the card, so no cut edge ever shows. */
+.lk-end-wrap { position: relative; flex: 1; margin-right: 128px; }
+.lk-end-wrap .lk-end-card { height: 100%; }
+.lk-peek { position: absolute; z-index: 1; left: 100%; bottom: 18px; height: calc(100% - 48px) !important; width: auto !important; max-width: none !important; transform: translateX(-14px); }
 
 .lk-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; max-width: 1160px; margin: 0 auto; padding: 28px 16px 36px; font-size: 0.875rem; color: var(--ink-2); }
 .lk-foot .lk-logo { font-size: 1.0625rem; }
@@ -166,20 +180,20 @@
   .lk-hero-copy { padding: 40px 32px 0; }
   .lk-stage { height: 520px; }
   .lk-bubble { left: auto; right: -12%; top: 2%; }
-  .lk-chat-cry { right: -34px; width: 164px; }
+  .lk-chat-cry { right: -30px; width: 140px; }
   .lk-sec { padding: 120px 32px; }
   .lk-ghost { grid-template-columns: 400px 1fr; gap: 80px; }
-  .lk-strip { grid-template-columns: repeat(5, 1fr); gap: 12px; }
-  .lk-panel { grid-template-columns: 1fr; grid-template-rows: 132px auto auto 1fr; padding: 18px 16px 20px; row-gap: 10px; }
-  .lk-panel-art { grid-row: auto; height: 132px; }
-  .lk-panel-art img { max-height: 132px; }
+  .lk-with { grid-template-columns: 1fr 400px; }
   .lk-clients { grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
   .lk-details-sec { grid-template-columns: 1fr 1.2fr; gap: 64px; }
   .lk-pricing { grid-template-columns: 1fr 380px; gap: 64px; align-items: end; }
   .lk-faq-art { width: 120px; }
   .lk-end-inner { padding: 100px 32px; }
   .lk-end-card { padding: 48px; }
-  .lk-end-peek { width: 170px; margin-left: -28px; }
+  .lk-end-wrap { margin-right: 168px; }
+  .lk-end-wrap { margin-right: 200px; }
+  .lk-end-wrap .lk-end-card { padding: 72px 56px; }
+  .lk-peek { bottom: 22px; height: calc(100% - 52px) !important; transform: translateX(-18px); }
   .lk-foot { padding: 32px 32px 40px; }
 }
 
