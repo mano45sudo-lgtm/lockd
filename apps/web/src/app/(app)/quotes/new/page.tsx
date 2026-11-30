@@ -18,7 +18,7 @@ export default async function NewQuotePage() {
         </Breadcrumbs>
       }
       title="New quote"
-      description="Build a professional quote with line items, GST and clear terms. Your client gets a link to accept and lock the payment."
+      description="Your client gets one link to accept and lock the payment."
     >
       <NewQuoteForm me={{ name: me.name, gstin: me.gstin, state: me.state }} />
     </AppPage>
