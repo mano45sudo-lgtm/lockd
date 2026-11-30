@@ -1,9 +1,15 @@
 name: CI
 
+# Runs on every pipeline branch and on every pull request between them.
 on:
   push:
-    branches: [main]
+    branches: [main, testing, ui-ux, backend]
   pull_request:
+    branches: [main, testing]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:

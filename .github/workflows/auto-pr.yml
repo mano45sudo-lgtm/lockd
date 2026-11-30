@@ -1,0 +1,57 @@
+name: Pipeline pull requests
+
+# Keeps a pull request open for the next step of the pipeline:
+#   push to ui-ux or backend      -> pull request into testing
+#   CI passes on a push to testing -> pull request into main
+on:
+  push:
+    branches: [ui-ux, backend]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [testing]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  to-testing:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      HEAD: ${{ github.ref_name }}
+    steps:
+      - name: Open (or keep) the pull request into testing
+        run: |
+          if [ "$(git ls-remote --heads https://github.com/${{ github.repository }} testing | wc -l)" = "0" ]; then exit 0; fi
+          if gh pr list -R "${{ github.repository }}" --base testing --head "$HEAD" --state open --json number --jq 'length' | grep -q '^0$'; then
+            if gh api "repos/${{ github.repository }}/compare/testing...$HEAD" --jq '.ahead_by' | grep -q '^0$'; then
+              echo "Nothing new on $HEAD."; exit 0
+            fi
+            gh pr create -R "${{ github.repository }}" --base testing --head "$HEAD" \
+              --title "$HEAD → testing" \
+              --body "Automatic pipeline pull request: merge **$HEAD** into **testing** once CI passes, then test the combined app."               || echo "::warning::Could not open the pull request. Turn on Settings → Actions → General → 'Allow GitHub Actions to create and approve pull requests'."
+          else
+            echo "A pull request from $HEAD into testing is already open."
+          fi
+
+  to-main:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Open (or keep) the pull request into main
+        run: |
+          if gh api "repos/${{ github.repository }}/compare/main...testing" --jq '.ahead_by' | grep -q '^0$'; then
+            echo "testing has nothing new for main."; exit 0
+          fi
+          if gh pr list -R "${{ github.repository }}" --base main --head testing --state open --json number --jq 'length' | grep -q '^0$'; then
+            gh pr create -R "${{ github.repository }}" --base main --head testing \
+              --title "Release: testing → main" \
+              --body "CI passed on **testing**. Merging this deploys to production (Railway)."               || echo "::warning::Could not open the pull request. Turn on Settings → Actions → General → 'Allow GitHub Actions to create and approve pull requests'."
+          else
+            echo "A release pull request is already open."
+          fi
