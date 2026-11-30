@@ -72,6 +72,73 @@ body {
   }
 }
 
+/* New quote: numbered step marker on each section. */
+.step-dot {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Quote document (client page + live preview): Lockd-branded header, amount up front, icon rows. */
+.qd { overflow: hidden; }
+.qd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-5);
+  background: linear-gradient(120deg, var(--color-accent), color-mix(in oklab, var(--color-accent) 70%, #1e1b4b));
+  color: var(--color-on-accent);
+}
+.qd-brand { display: inline-flex; align-items: center; gap: 8px; }
+.qd-mark { display: block; width: auto !important; height: 34px !important; }
+.qd-word {
+  display: block;
+  height: 18px;
+  aspect-ratio: 542 / 169;
+  background: currentColor;
+  -webkit-mask: url(/brand/wordmark.png) center / contain no-repeat;
+  mask: url(/brand/wordmark.png) center / contain no-repeat;
+}
+.qd-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 500; opacity: 0.92; white-space: nowrap; }
+.qd-amount { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.qd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.qd-muted-ico { color: var(--color-text-secondary); flex: none; }
+.qd-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.qd-ico { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; background: var(--color-background-muted, color-mix(in oklab, currentColor 7%, transparent)); color: var(--color-text-secondary); }
+.qd-ico.is-accent { background: color-mix(in oklab, var(--color-accent) 12%, transparent); color: var(--color-accent); }
+.qd-panel { padding: var(--spacing-4); border-radius: var(--radius-lg, 14px); background: color-mix(in oklab, var(--color-accent) 6%, transparent); }
+.qd-note { padding-left: var(--spacing-3); border-left: 0; }
+.qd-foot { color: var(--color-text-secondary); }
+
 /* One line item: description on its own line, then unit, rate, quantity and amount. */
 .item-row {
   width: 100%;

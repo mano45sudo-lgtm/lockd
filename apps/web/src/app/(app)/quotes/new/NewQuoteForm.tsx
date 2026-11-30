@@ -53,15 +53,33 @@ const SUGGESTIONS: { label: string; item: ItemDraft }[] = [
 const STATE_OPTIONS = INDIAN_STATES.map((s) => ({ value: s, label: s }));
 const UNIT_OPTIONS = UNITS.map((u) => ({ value: u, label: u === "fixed" ? "Fixed" : `Per ${UNIT_LABEL[u]}` }));
 
-function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+/**
+ * A numbered step of the form. `summary` makes it collapsible: closed, it shows one line of the
+ * current settings and an Edit button (the fields keep their values while closed).
+ */
+function Section({ step, title, hint, summary, children }: { step: number; title: string; hint?: string; summary?: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(!summary);
   return (
     <Card padding={6}>
       <VStack gap={5}>
-        <VStack gap={1}>
-          <Heading level={4}>{title}</Heading>
-          <Text color="secondary">{description}</Text>
-        </VStack>
-        {children}
+        <HStack gap={3} vAlign="center" hAlign="between">
+          <HStack gap={3} vAlign="center">
+            <span className="step-dot" aria-hidden>
+              {step}
+            </span>
+            <VStack gap={0}>
+              <Heading level={4}>{title}</Heading>
+              {hint && open && (
+                <Text type="supporting" color="secondary">
+                  {hint}
+                </Text>
+              )}
+              {summary && !open && <Text color="secondary">{summary}</Text>}
+            </VStack>
+          </HStack>
+          {summary && <Button label={open ? "Done" : "Edit"} variant="ghost" size="sm" onClick={() => setOpen((o) => !o)} />}
+        </HStack>
+        {open && children}
       </VStack>
     </Card>
   );
@@ -178,12 +196,12 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
 
       <section className="quote-layout">
         <VStack gap={5}>
-          <Section title="Client" description="Who this quote is for. Add business details if they need a GST invoice.">
+          <Section step={1} title="Client">
             <Two>
               <TextInput label="Client name" isRequired value={clientName} onChange={setClientName} placeholder="Asha Rao" />
-              <TextInput label="Company" isOptional value={company} onChange={setCompany} placeholder="Asha Bakery" />
-              <TextInput label="Email" isOptional type="email" value={clientEmail} onChange={setClientEmail} placeholder="owner@ashabakery.in" />
-              <TextInput label="Phone" isOptional type="tel" value={clientPhone} onChange={setClientPhone} placeholder="98xxxxxx10" />
+              <TextInput label="Company" value={company} onChange={setCompany} placeholder="Asha Bakery" />
+              <TextInput label="Email" type="email" value={clientEmail} onChange={setClientEmail} placeholder="owner@ashabakery.in" />
+              <TextInput label="Phone" type="tel" value={clientPhone} onChange={setClientPhone} placeholder="98xxxxxx10" />
             </Two>
             <CheckboxInput label="Client is a GST-registered business" value={clientIsBusiness} onChange={setClientIsBusiness} />
             {clientIsBusiness && (
@@ -194,7 +212,7 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
             )}
           </Section>
 
-          <Section title="Project" description="Clear scope is what settles “that's not what we discussed”.">
+          <Section step={2} title="Project">
             <TextInput label="Project title" isRequired value={project} onChange={setProject} placeholder="Brand identity for Asha Bakery" />
             <Two>
               <TextArea
@@ -204,25 +222,24 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
                 value={scope}
                 onChange={setScope}
                 placeholder={"Logo with 3 initial concepts\nColour palette and fonts\nFinal files: PNG, SVG, PDF"}
-                description="One deliverable per line."
+                description="One per line."
               />
               <TextArea
                 label="Not included"
-                isOptional
+               
                 rows={5}
                 value={exclusions}
                 onChange={setExclusions}
                 placeholder={"Printing\nSocial media templates\nWebsite design"}
-                description="Saying what's out of scope prevents scope creep."
               />
             </Two>
             <Two>
-              <DateInput label="Start date" isOptional value={startDate} onChange={(v) => setStartDate(v)} min={inDays(0)} hasClear />
+              <DateInput label="Start date" value={startDate} onChange={(v) => setStartDate(v)} min={inDays(0)} hasClear />
               <DateInput label="Delivery deadline" isRequired value={deadline} onChange={(v) => setDeadline(v)} min={inDays(0)} />
             </Two>
           </Section>
 
-          <Section title="Line items" description="Break the price into what you'll do. Quantity and unit for hourly or per-item work.">
+          <Section step={3} title="Price">
             <VStack gap={3}>
               {items.map((it, i) => (
                 <Card key={i} variant="muted" padding={3}>
@@ -257,10 +274,7 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
               ))}
               <HStack gap={2} vAlign="center" wrap="wrap">
                 <Button label="Add item" variant="secondary" size="sm" icon={<Plus size={14} />} isDisabled={items.length >= 30} onClick={() => setItems((cur) => [...cur, blankItem()])} />
-                <Text type="supporting" color="secondary">
-                  Quick add:
-                </Text>
-                {SUGGESTIONS.map((s) => (
+                                {SUGGESTIONS.map((s) => (
                   <Button
                     key={s.label}
                     label={s.label}
@@ -273,7 +287,11 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
             </VStack>
           </Section>
 
-          <Section title="Discount & GST" description="Not GST-registered? Leave GST off; most freelancers under ₹20 lakh a year aren't required to charge it.">
+          <Section
+            step={4}
+            title="Discount & GST"
+            summary={[discountKind === "none" ? "No discount" : discountKind === "percent" ? `${num(discountValue)}% off` : `${formatINR(rupeesToPaise(num(discountValue)))} off`, gstOn ? `GST ${rateBps / 100}%` : "No GST"].join(" · ")}
+          >
             <Two>
               <Selector
                 label="Discount"
@@ -296,7 +314,7 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
                 />
               )}
             </Two>
-            <CheckboxInput label="Charge GST (I'm GST-registered)" value={gstOn} onChange={setGstOn} />
+            <CheckboxInput label="Charge GST (only if you're registered)" value={gstOn} onChange={setGstOn} />
             {gstOn && (
               <Two>
                 <TextInput label="Your GSTIN" isRequired value={gstin} onChange={(v) => setGstin(v.toUpperCase())} placeholder="29ABCDE1234F1Z5" />
@@ -308,7 +326,6 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
                   onChange={(v) => setClientState(v ?? "")}
                   placeholder="Same as mine"
                   hasSearch
-                  description="Same state: CGST + SGST. Different state: IGST."
                 />
                 <Selector
                   label="GST rate"
@@ -316,12 +333,12 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
                   value={String(rateBps)}
                   onChange={(v) => setRateBps(Number(v) || 1800)}
                 />
-                <TextInput label="SAC code" isOptional value={sac} onChange={setSac} placeholder="e.g. 998391" description="The services code for your work. Check with your CA." />
+                <TextInput label="SAC code" value={sac} onChange={setSac} placeholder="e.g. 998391" />
               </Two>
             )}
           </Section>
 
-          <Section title="Payment" description="How much your client locks in escrow by UPI before you start.">
+          <Section step={5} title="Payment" hint="Locked by UPI before you start.">
             <SegmentedControl label="How the client pays" value={mode} onChange={(v) => setMode(v as "single" | "milestones")}>
               <SegmentedControlItem value="single" label="One payment" />
               <SegmentedControlItem value="milestones" label="Milestones" />
@@ -335,11 +352,11 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
                   setLock(v ?? null);
                 }}
                 min={1}
-                description="Defaults to the full total. Anything less is paid only when the client approves."
+                description="Less than the total? The rest is paid on approval."
               />
             ) : (
               <VStack gap={3}>
-                <Text color="secondary">Each stage is locked in full before you start it, so no more than one stage is ever unpaid.</Text>
+                <Text color="secondary">Each stage is locked before you start it.</Text>
                 {stages.map((st, i) => (
                   <HStack key={i} gap={2} vAlign="center">
                     <Text color="secondary" hasTabularNumbers>
@@ -379,10 +396,14 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
             )}
           </Section>
 
-          <Section title="Terms" description="The standard terms clients expect, written into the quote so nobody argues later.">
+          <Section
+            step={6}
+            title="Terms"
+            summary={`${num(revisions)} revision${num(revisions) === 1 ? "" : "s"} · ${killFee === "0" ? "no cancellation fee" : `${killFee}% if cancelled`} · valid ${validDays} days`}
+          >
             <Two>
               <NumberInput label="Revision rounds included" value={revisions} onChange={(v) => setRevisions(v ?? null)} min={0} max={20} />
-              <NumberInput label="Each extra revision (₹)" isOptional value={extraRevision} onChange={(v) => setExtraRevision(v ?? null)} min={0} placeholder="500" />
+              <NumberInput label="Each extra revision (₹)" value={extraRevision} onChange={(v) => setExtraRevision(v ?? null)} min={0} placeholder="500" />
               <Selector
                 label="Cancellation fee"
                 options={[
@@ -404,10 +425,10 @@ export function NewQuoteForm({ me }: { me: { name: string; gstin: string | null;
                 onChange={(v) => setValidDays(v ?? "14")}
               />
             </Two>
-            <CheckboxInput label="Ownership of the final work passes to the client only after full payment" value={ipOnFullPayment} onChange={setIpOnFullPayment} />
+            <CheckboxInput label="Client owns the work only after full payment" value={ipOnFullPayment} onChange={setIpOnFullPayment} />
             <TextArea
               label="Note to client"
-              isOptional
+             
               rows={3}
               value={notes}
               onChange={setNotes}
