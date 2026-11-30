@@ -1,7 +1,7 @@
 import Image from "next/image";
 import NextLink from "next/link";
 import { PLATFORM_FEE_BPS, feeFor, formatINR } from "@lockd/shared";
-import { ArrowRight, BadgeCheck, Droplets, Fingerprint, Layers, Link2, Lock, ReceiptText, Smartphone, Timer, BellRing } from "lucide-react";
+import { ArrowRight, BadgeCheck, BellRing, Check, Droplets, Fingerprint, Layers, Link2, Lock, ReceiptText, Smartphone } from "lucide-react";
 import { display, text } from "@/components/landing/fonts";
 import { Logo } from "@/components/landing/Logo";
 import "@/components/landing/landing.css";
@@ -12,11 +12,12 @@ const FEE = `${PLATFORM_FEE_BPS / 100}%`;
 const JOB = 10_000_00; // ₹10,000 in paise, the example job used across the page
 const CUT = feeFor(JOB);
 
-/** Mascot poses cut from the character sheet (public/landing), with their pixel sizes. */
+/**
+ * Mascot poses cut from the character sheet (public/landing), with their pixel sizes.
+ * The sheet is small (about 250px per pose), so poses are shown at 150px or less to stay sharp;
+ * anything bigger uses the full-resolution mascot (/mascot.webp).
+ */
 const POSE = {
-  phone: [390, 462],
-  sparkle: [458, 514],
-  run: [462, 454],
   jump: [530, 476],
   sleep: [410, 406],
   cry: [466, 392],
@@ -24,21 +25,12 @@ const POSE = {
   popcorn: [498, 404],
   heart: [424, 464],
   question: [450, 492],
-  peek: [280, 426],
 } as const;
 
 function Pose({ name, className, alt = "" }: { name: keyof typeof POSE; className?: string; alt?: string }) {
   const [w, h] = POSE[name];
-  return <Image src={`/landing/${name}.webp`} alt={alt} width={w} height={h} className={className} sizes="240px" />;
+  return <Image src={`/landing/${name}.webp`} alt={alt} width={w} height={h} className={className} sizes="160px" />;
 }
-
-const WEEK = [
-  { pose: "phone", when: "Mon 10:02", chip: { icon: Link2, label: "Quote sent" }, text: "You send one quote link on WhatsApp. Line items, GST and terms are inside." },
-  { pose: "sparkle", when: "Mon 10:40", chip: { icon: Lock, label: `${formatINR(JOB)} locked`, tone: "lock" }, text: "Your client accepts and pays by UPI. Lockd holds it. Not you, not them." },
-  { pose: "run", when: "Fri 18:15", chip: { icon: Droplets, label: "Watermarked" }, text: "You deliver. They see watermarked previews, never the clean files." },
-  { pose: "jump", when: "Fri 18:30", chip: { icon: BadgeCheck, label: "Paid + invoiced", tone: "paid" }, text: "They approve. Money released, originals unlocked, GST invoice made." },
-  { pose: "sleep", when: "Day 7", chip: { icon: Timer, label: "Auto-released" }, text: "Or they go quiet. A week after delivery it's released to you anyway." },
-] as const;
 
 const DETAILS = [
   { icon: ReceiptText, k: "GST invoices", v: "with GSTINs and place of supply, made the moment you're paid." },
@@ -64,7 +56,7 @@ export default function LandingPage() {
       <section className="lk-hero" id="top">
         <header className="lk-bar">
           <NextLink href="/" className="lk-logo" aria-label="Lockd home">
-            <Logo size={34} />
+            <Logo size={40} />
           </NextLink>
           <nav className="lk-nav" aria-label="Sections">
             <a href="#week">How it works</a>
@@ -80,18 +72,16 @@ export default function LandingPage() {
         <div className="lk-hero-body">
           <div className="lk-hero-copy">
             <h1 className="lk-h1">
-              Money first.
-              <br />
-              <em>Masterpiece</em> after.
+              No more &ldquo;I&apos;ll pay you <em>tomorrow</em>.&rdquo;
             </h1>
             <p className="lk-lede">
-              Your client locks the full amount by UPI before you lift a finger. You deliver, they approve, it lands with you. And if they vanish for a week? It lands anyway.
+              Your client puts the money with Lockd before you start. You do the work you&apos;re proud of, they say yes, and it&apos;s yours. If they go quiet, it&apos;s still yours a week later.
             </p>
             <div className="lk-actions">
               <NextLink href="/app" className="lk-btn lk-btn-primary">
-                Lock your first job <ArrowRight size={16} aria-hidden />
+                Send your first quote <ArrowRight size={16} aria-hidden />
               </NextLink>
-              <span className="lk-fee">We take {FEE}, and only after you&apos;re paid.</span>
+              <span className="lk-fee">{FEE} fee, only when you get paid.</span>
             </div>
           </div>
 
@@ -101,11 +91,11 @@ export default function LandingPage() {
             </div>
             <div className="lk-hero-mascot">
               <p className="lk-bubble">
-                I&apos;m holding ₹10,000 for you.
+                Got your ₹10,000.
                 <br />
-                Go cook.
+                It&apos;s safe with me.
               </p>
-              <Image src="/mascot.webp" alt="Lockd's mascot, a fluffy blue monster, waving" width={775} height={800} priority sizes="(min-width: 1024px) 420px, 60vw" />
+              <Image src="/mascot.webp" alt="Lockd's mascot, a fluffy blue monster, waving" width={775} height={800} priority sizes="(min-width: 1024px) 470px, 62vw" />
             </div>
           </div>
         </div>
@@ -133,60 +123,95 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- How it works: one week, as a strip of panels ---------- */}
-      <section className="lk-sec" id="week">
-        <h2 className="lk-h2">The same job, with Lockd.</h2>
-        <ol className="lk-strip">
-          {WEEK.map((s) => {
-            const Icon = s.chip.icon;
-            return (
-              <li key={s.when} className="lk-panel">
-                <span className="lk-panel-art">
-                  <Pose name={s.pose} />
-                </span>
-                <span className="lk-when">{s.when}</span>
-                <span className={`lk-chip ${"tone" in s.chip ? `is-${s.chip.tone}` : ""}`}>
-                  <Icon size={14} strokeWidth={2.25} aria-hidden /> {s.chip.label}
-                </span>
-                <span className="lk-panel-text">{s.text}</span>
-              </li>
-            );
-          })}
-        </ol>
+      {/* ---------- How it works: the same job, the same chat, with Lockd in it ---------- */}
+      <section className="lk-sec lk-ghost lk-with" id="week">
+        <div className="lk-ghost-copy">
+          <h2 className="lk-h2">Same job. Same client. Different ending.</h2>
+          <p className="lk-body">
+            You still talk on WhatsApp. Lockd just sits in the middle of the deal: the money is locked before you start, your files stay watermarked until they say yes, and the invoice makes itself.
+          </p>
+          <p className="lk-quiet">
+            <Pose name="sleep" className="lk-quiet-art" />
+            <span>
+              <strong>And if they go quiet?</strong> Seven days after you deliver, the money is released to you anyway. Nobody chases anybody.
+            </span>
+          </p>
+        </div>
+        <div className="lk-chat-wrap">
+          <div className="lk-chat" aria-label="The same chat, with Lockd">
+            <p className="lk-gap">Mon</p>
+            <p className="lk-msg me">
+              Hi Meera! Here&apos;s the quote for the menu and posts
+              <span className="lk-link">
+                <Link2 size={13} aria-hidden /> lockd.app/q/8lmw4W
+              </span>
+            </p>
+            <p className="lk-sys is-lock">
+              <Lock size={14} aria-hidden /> Meera locked {formatINR(JOB)}. Lockd is holding it.
+            </p>
+            <p className="lk-msg them">Done! Can&apos;t wait to see it</p>
+            <p className="lk-gap">Fri</p>
+            <p className="lk-msg me">Delivered! Previews are on the link</p>
+            <p className="lk-sys">
+              <Droplets size={14} aria-hidden /> Previews shared, watermarked until approval
+            </p>
+            <p className="lk-msg them">Love it!! Approving now</p>
+            <p className="lk-sys is-paid">
+              <BadgeCheck size={14} aria-hidden /> {formatINR(JOB - CUT)} released to you. Invoice INV-0001 is ready.
+            </p>
+          </div>
+          <Pose name="jump" className="lk-chat-cry" />
+        </div>
       </section>
 
-      {/* ---------- The client's side, as a money flow ---------- */}
+      {/* ---------- The client's side: track your money like an order ---------- */}
       <section className="lk-sec lk-clients" id="clients">
-        <div className="lk-clients-head">
-          <Pose name="nervous" className="lk-clients-art" />
-          <div className="lk-stack">
-            <h2 className="lk-h2">Paying a stranger up front is scary too.</h2>
-            <p className="lk-body">If you&apos;re the client, your money never goes straight to the freelancer. It waits with Lockd until you&apos;ve seen the work.</p>
+        <div className="lk-stack">
+          <h2 className="lk-h2">Paying a stranger up front is scary too.</h2>
+          <p className="lk-body">
+            If you&apos;re the client, your money never goes straight to the freelancer. You can see exactly where it is, the way you&apos;d track a parcel, and it only moves when you say so.
+          </p>
+        </div>
+        <div className="lk-track-wrap">
+          <Pose name="nervous" className="lk-track-art" />
+          <div className="lk-track" aria-label="Example: tracking a ₹10,000 payment">
+            <div className="lk-track-head">
+              <div>
+                <span className="lk-track-label">Your payment</span>
+                <strong className="lk-track-amt">{formatINR(JOB)}</strong>
+              </div>
+              <span className="lk-track-status">
+                <Lock size={13} aria-hidden /> With Lockd
+              </span>
+            </div>
+            <p className="lk-track-for">Cafe menu + Instagram posts · Riya Sharma</p>
+            <ol className="lk-track-line">
+              <li className="is-done">
+                <span className="lk-dot">
+                  <Check size={12} strokeWidth={3} aria-hidden />
+                </span>
+                <strong>Paid by you</strong>
+                <span>Mon, 10:40</span>
+              </li>
+              <li className="is-now">
+                <span className="lk-dot">
+                  <Lock size={12} strokeWidth={2.5} aria-hidden />
+                </span>
+                <strong>Held safely</strong>
+                <span>Nobody can touch it</span>
+              </li>
+              <li>
+                <span className="lk-dot" />
+                <strong>To Riya</strong>
+                <span>When you approve</span>
+              </li>
+            </ol>
+            <div className="lk-track-actions" aria-hidden>
+              <span className="lk-track-btn is-primary">Approve and release</span>
+              <span className="lk-track-btn">Something&apos;s off</span>
+            </div>
           </div>
         </div>
-        <ol className="lk-flow" aria-label="Where the client's money goes">
-          <li>
-            <span className="lk-flow-node">
-              <Smartphone size={22} aria-hidden />
-            </span>
-            <strong>You pay {formatINR(JOB)}</strong>
-            <span>by UPI, from the quote link</span>
-          </li>
-          <li className="is-vault">
-            <span className="lk-flow-node">
-              <Lock size={26} aria-hidden />
-            </span>
-            <strong>Lockd holds it</strong>
-            <span>The freelancer can see it&apos;s there. Nobody can touch it.</span>
-          </li>
-          <li>
-            <span className="lk-flow-node">
-              <BadgeCheck size={22} aria-hidden />
-            </span>
-            <strong>You approve, it moves</strong>
-            <span>Something off? Freeze it, and a reviewer decides.</span>
-          </li>
-        </ol>
       </section>
 
       {/* ---------- The details, with the mascot watching ---------- */}
@@ -251,7 +276,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- Closing: the mascot peeks out from behind the card ---------- */}
+      {/* ---------- Closing: the full-resolution mascot stands behind the card, leaning out ---------- */}
       <section className="lk-end">
         <div className="lk-end-inner">
           <div className="lk-end-card">
@@ -260,13 +285,13 @@ export default function LandingPage() {
               Send a quote <ArrowRight size={16} aria-hidden />
             </NextLink>
           </div>
-          <Pose name="peek" className="lk-end-peek" />
+          <Image src="/mascot.webp" alt="" width={775} height={800} className="lk-end-peek" sizes="(min-width: 768px) 340px, 200px" />
         </div>
       </section>
 
       <footer className="lk-foot">
         <span className="lk-logo">
-          <Logo size={26} />
+          <Logo size={32} />
         </span>
         <span className="lk-foot-links">
           <NextLink href="/signin">Sign in</NextLink>
