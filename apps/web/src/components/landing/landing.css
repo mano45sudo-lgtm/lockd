@@ -35,7 +35,9 @@
 }
 
 /* Page frame (plain CSS; the landing keeps its own look, outside the app's design system). */
-.lk-page { position: relative; overflow: hidden; min-height: 100dvh; display: flex; flex-direction: column; background: #fff; }
+.lk-page { position: relative; overflow: hidden; min-height: 100dvh; display: flex; flex-direction: column; background: #fff; color-scheme: light; }
+/* The landing is always light: keep the app's dark-mode text colours (white h1/p) off it. */
+.lk-page :is(h1, h2, h3, p, li) { color: inherit; }
 .lk-page a, .lk-page button { font-family: inherit; }
 .lk-abs { position: absolute; display: block; }
 .lk-sun { top: 16px; right: -16px; transform: rotate(10deg); }
