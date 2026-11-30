@@ -3,6 +3,7 @@ import NextLink from "next/link";
 import { PLATFORM_FEE_BPS, feeFor, formatINR } from "@lockd/shared";
 import { ArrowRight, BadgeCheck, Droplets, Fingerprint, Layers, Link2, Lock, ReceiptText, Smartphone, Timer, BellRing } from "lucide-react";
 import { display, text } from "@/components/landing/fonts";
+import { Logo } from "@/components/landing/Logo";
 import "@/components/landing/landing.css";
 
 export const metadata = { title: { absolute: "Lockd — get paid for the work you find yourself" } };
@@ -63,8 +64,7 @@ export default function LandingPage() {
       <section className="lk-hero" id="top">
         <header className="lk-bar">
           <NextLink href="/" className="lk-logo" aria-label="Lockd home">
-            <Lock size={18} strokeWidth={2.25} aria-hidden />
-            lockd
+            <Logo size={34} />
           </NextLink>
           <nav className="lk-nav" aria-label="Sections">
             <a href="#week">How it works</a>
@@ -80,18 +80,18 @@ export default function LandingPage() {
         <div className="lk-hero-body">
           <div className="lk-hero-copy">
             <h1 className="lk-h1">
-              Lock the money.
+              Money first.
               <br />
-              <em>Then</em> do the work.
+              <em>Masterpiece</em> after.
             </h1>
             <p className="lk-lede">
-              Lockd holds your client&apos;s payment from the moment they say yes. You deliver, they approve, it&apos;s yours. &ldquo;I&apos;ll pay next week&rdquo; stops being your problem.
+              Your client locks the full amount by UPI before you lift a finger. You deliver, they approve, it lands with you. And if they vanish for a week? It lands anyway.
             </p>
             <div className="lk-actions">
               <NextLink href="/app" className="lk-btn lk-btn-primary">
-                Send a quote <ArrowRight size={16} aria-hidden />
+                Lock your first job <ArrowRight size={16} aria-hidden />
               </NextLink>
-              <span className="lk-fee">{FEE} fee, only when you&apos;re paid</span>
+              <span className="lk-fee">We take {FEE}, and only after you&apos;re paid.</span>
             </div>
           </div>
 
@@ -101,9 +101,9 @@ export default function LandingPage() {
             </div>
             <div className="lk-hero-mascot">
               <p className="lk-bubble">
-                Money&apos;s locked.
+                I&apos;m holding ₹10,000 for you.
                 <br />
-                Go make something good.
+                Go cook.
               </p>
               <Image src="/mascot.webp" alt="Lockd's mascot, a fluffy blue monster, waving" width={775} height={800} priority sizes="(min-width: 1024px) 420px, 60vw" />
             </div>
@@ -266,7 +266,7 @@ export default function LandingPage() {
 
       <footer className="lk-foot">
         <span className="lk-logo">
-          <Lock size={16} strokeWidth={2.25} aria-hidden /> lockd
+          <Logo size={26} />
         </span>
         <span className="lk-foot-links">
           <NextLink href="/signin">Sign in</NextLink>
