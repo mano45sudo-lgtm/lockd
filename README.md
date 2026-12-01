@@ -155,7 +155,16 @@ backend ─┘    (staging)   (production)
 | Watermarking, GST invoices, quote and invoice PDFs | Transactional email (quote sent, delivered, auto-release reminder) |
 | Installable PWA with push notifications | Clerk production instance and custom domain |
 | Clerk auth, PostgreSQL, production and staging on Railway | Pilot with 20–50 freelancers |
-| `LockdEscrow` contract, 15/15 tests on a local chain | |
+| `LockdEscrow` contract, 15/15 tests, deployed to Polygon Amoy | |
+
+**Live on Polygon Amoy (testnet, chain id 80002):**
+
+| Contract | Address |
+|---|---|
+| `LockdEscrow` | [`0xcD33180522088E051Ecf1bB9536c752676c6967b`](https://amoy.polygonscan.com/address/0xcD33180522088E051Ecf1bB9536c752676c6967b) |
+| `MockINR` (rupee stand-in, 2 decimals) | [`0x1908FB753dc6b7FAa71ff76A945cfE175d10eDe0`](https://amoy.polygonscan.com/address/0x1908FB753dc6b7FAa71ff76A945cfE175d10eDe0) |
+
+Operator, arbiter and fee recipient are the Lockd relayer wallet; the full record is in [`packages/contracts/deployments/amoy.json`](packages/contracts/deployments/amoy.json).
 
 **Business model:** 10% fee on funds released to the freelancer.
 
@@ -169,7 +178,7 @@ pnpm chain:deploy              # terminal 2: deploys and prints contract address
 
 In `apps/web/.env` set `ESCROW_MODE="chain"`, the two contract addresses, and `RELAYER_PRIVATE_KEY` (Hardhat's public test key #0, in `.env.example`). Then `pnpm --filter web db:reset` and `pnpm dev`. `pnpm chain:fast-forward` advances the chain 8 days to exercise auto-release.
 
-For Polygon Amoy: fund a test-only wallet from a faucet, set `RELAYER_PRIVATE_KEY` in `packages/contracts/.env`, run `pnpm --filter contracts deploy:amoy`, then set `CHAIN_RPC_URL`, the addresses and `CHAIN_EXPLORER_URL="https://amoy.polygonscan.com"` in `apps/web/.env`.
+For Polygon Amoy: fund a test-only wallet from a faucet, set `RELAYER_PRIVATE_KEY` in `packages/contracts/.env`, run `pnpm chain:deploy:amoy`, then set `CHAIN_RPC_URL`, the addresses and `CHAIN_EXPLORER_URL="https://amoy.polygonscan.com"` in `apps/web/.env`.
 
 </details>
 

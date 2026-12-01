@@ -1,0 +1,11 @@
+{
+  "network": "amoy",
+  "chainId": 80002,
+  "token": "0x1908FB753dc6b7FAa71ff76A945cfE175d10eDe0",
+  "escrow": "0xcD33180522088E051Ecf1bB9536c752676c6967b",
+  "operator": "0x1F7298C3c39137f785E83791154E7fC36C8AaAd9",
+  "arbiter": "0x1F7298C3c39137f785E83791154E7fC36C8AaAd9",
+  "feeRecipient": "0x1F7298C3c39137f785E83791154E7fC36C8AaAd9",
+  "feeBps": 1000,
+  "deployedAt": "2026-12-01T01:58:41.230Z"
+}

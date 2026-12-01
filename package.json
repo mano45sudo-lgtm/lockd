@@ -16,6 +16,7 @@
     "contracts:test": "pnpm --filter contracts test",
     "chain": "pnpm --filter contracts node",
     "chain:deploy": "pnpm --filter contracts deploy:local",
+    "chain:deploy:amoy": "pnpm --filter contracts deploy:amoy",
     "chain:fast-forward": "pnpm --filter contracts fast-forward"
   },
   "devDependencies": {
